@@ -1,0 +1,991 @@
+﻿@model HomePageViewModel
+
+@{
+    ViewData["Title"] = "Anasayfa";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+@* ==============================================
+   MASAÜSTÜ: Ana Slider (Carousel)
+   ============================================== *@
+<div id="carouselExampleCaptions" style="max-width: 1250px;" class="carousel slide mt-4 w-100 mx-auto d-none d-md-block" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-indicators">
+        @foreach (var item in Model.homeSlider.Select((value, index) => new { value, index }))
+        {
+            <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="@item.index"
+                    class="@(item.index == 0 ? "active" : "")"
+                    aria-current="@(item.index == 0 ? "true" : "false")"
+                    aria-label="Slide @(item.index + 1)"></button>
+        }
+    </div>
+    <div class="carousel-inner rounded-4" style="background: rgb(0,128,0);">
+        @foreach (var item in Model.homeSlider.Select((value, index) => new { value, index }))
+        {
+            <div class="carousel-item @(item.index == 0 ? "active" : "")">
+                <div class="d-flex align-items-center justify-content-between mx-auto my-5 p-3 bg-white rounded-4" style="width: 95%; min-height: 450px;">
+                    <div class="text-start p-4 mb-5" style="width: 50%;">
+                        <h1>@item.value.TitleTurkish</h1>
+                        <p class="fw-bold">@item.value.DescriptionTurkish<br /></p>
+                        <a href="@(item.value.ButtonUrl.StartsWith("http") ? item.value.ButtonUrl : "https://" + item.value.ButtonUrl)">
+                            <h3 class="btn btn-dark rounded-5">@item.value.ButtonTextTurkish</h3>
+                        </a>
+                    </div>
+                    <img src="@item.value.ImageUrl" class="w-50 h-25 object-fit-cover rounded-5"
+                         style="border-left: 2px solid #fff;"
+                         alt="@item.value.TitleTurkish">
+                </div>
+            </div>
+        }
+    </div>
+    <div style="position: relative; top: -45px;" class="container mt-0">
+        <div class="d-flex flex-wrap justify-content-center gap-3 overflow-auto">
+            @foreach (var item in Model.homeSlider.Select((value, index) => new { value, index }))
+            {
+                <img src="@item.value.ImageUrl"
+                     class="carousel-thumb @(item.index == 0 ? "active-thumbnail" : "")"
+                     data-bs-target="#carouselExampleCaptions"
+                     data-bs-slide-to="@item.index"
+                     style="width: 55px; height: 40px; object-fit: cover; cursor: pointer; border: 2px solid white; border-radius: 8px;" />
+            }
+        </div>
+    </div>
+    <button style="top: 60%; left: 0%;" class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button style="top: 60%; right: 0%;" class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+@* ==============================================
+   MASAÜSTÜ: Kategori 1 (Mobilya)
+   ============================================== *@
+<div class="product-section container mt-1 d-none d-md-block" style="max-width: 1270px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mx-4">@Model.FirstSideCategoryName</h2>
+        <div class="mx-3">
+            <button class="scrollLeft btn btn-outline-secondary me-2"><i class="fa-solid fa-arrow-left"></i></button>
+            <button class="scrollRight btn btn-outline-secondary"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+    <div class="position-relative px-3">
+        <div class="productCarousel d-flex overflow-auto" style="scroll-behavior: smooth; gap: 1rem; max-width: 100%; padding-bottom: 10px;">
+            @foreach (var item in Model.FirstSideProducts)
+            {
+                <div class="card flex-shrink-0 productcardshw">
+                    <a asp-controller="ProductDetail" asp-action="Index" asp-route-id="@item.Id">
+                        <img src="@item.ImageUrl" class="card-img-top rounded fixed-img" alt="@item.NameTurkish">
+                    </a>
+                    <div class="card-body p-2">
+                        <strong>@(item.CompanyName ?? "Marka Yok")</strong>
+                        <p class="mb-0 small">@item.NameTurkish</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* ==============================================
+   MASAÜSTÜ: Kategori 2 (Aydınlatma)
+   ============================================== *@
+<div class="product-section container mt-5 d-none d-md-block" style="max-width: 1270px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mx-4">@Model.SecondSideCategoryName</h2>
+        <div class="mx-3">
+            <button class="scrollLeft btn btn-outline-secondary me-2"><i class="fa-solid fa-arrow-left"></i></button>
+            <button class="scrollRight btn btn-outline-secondary"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+    <div class="position-relative px-3">
+        <div class="productCarousel d-flex overflow-auto" style="scroll-behavior: smooth; gap: 1rem; max-width: 100%; padding-bottom: 10px;">
+            @foreach (var item in Model.SecondSideProducts)
+            {
+                <div class="card flex-shrink-0 productcardshw">
+                    <a asp-controller="ProductDetail" asp-action="Index" asp-route-id="@item.Id">
+                        <img src="@item.ImageUrl" class="card-img-top rounded fixed-img" alt="@item.NameTurkish">
+                    </a>
+                    <div class="card-body p-2">
+                        <strong>@(item.CompanyName ?? "Marka Yok")</strong>
+                        <p class="mb-0 small">@item.NameTurkish</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* ==============================================
+   MASAÜSTÜ: Kategori 3 (Dekorasyon)
+   ============================================== *@
+<div class="product-section container mt-5 d-none d-md-block" style="max-width: 1270px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mx-4">@Model.ThirdSideCategoryName</h2>
+        <div class="mx-3">
+            <button class="scrollLeft btn btn-outline-secondary me-2"><i class="fa-solid fa-arrow-left"></i></button>
+            <button class="scrollRight btn btn-outline-secondary"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+    <div class="position-relative px-3">
+        <div class="productCarousel d-flex overflow-auto" style="scroll-behavior: smooth; gap: 1rem; max-width: 100%; padding-bottom: 10px;">
+            @foreach (var item in Model.ThirdSideProducts)
+            {
+                <div class="card flex-shrink-0 productcardshw">
+                    <a asp-controller="ProductDetail" asp-action="Index" asp-route-id="@item.Id">
+                        <img src="@item.ImageUrl" class="card-img-top rounded fixed-img" alt="@item.NameTurkish">
+                    </a>
+                    <div class="card-body p-2">
+                        <strong>@(item.CompanyName ?? "Marka Yok")</strong>
+                        <p class="mb-0 small">@item.NameTurkish</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* ==============================================
+   MOBİL: Kayan Kategoriler (768px altı)
+   ============================================== *@
+<div id="categoryBarContainer" class="d-block d-md-none mb-0 mt-3 mx-auto">
+    <div id="categoryBar">
+    </div>
+</div>
+
+@* ==============================================
+   MOBİL: Swiper (768px altı)
+   ============================================== *@
+<div class="swiper mySwiper mx-auto mt-4 d-block d-md-none">
+    <div class="swiper-wrapper">
+        @foreach (var item in Model.homeSlider)
+        {
+            <div class="swiper-slide">
+                <img src="@item.ImageUrl" class="w-100 rounded-4" style="height: 250px; object-fit: cover;" />
+                <div class="card-caption p-3 bg-light rounded-3 mt-2">
+                    <h5 class="mb-1">@item.TitleTurkish</h5>
+                    <p class="mb-1">@item.DescriptionTurkish</p>
+                    <a asp-controller="CategoryPage" asp-action="Index" class="btn btn-dark btn-sm rounded-5">
+                        @item.ButtonTextTurkish
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="swiper-pagination mt-2"></div>
+</div>
+
+@* ==============================================
+   YENİ ÖZELLİK: Mobil Liste Seçme Modal
+   ============================================== *@
+<div class="modal fade" id="mobileListSelectionModal" tabindex="-1" aria-labelledby="mobileListSelectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="mobileListSelectionModalLabel">
+                    <i class="fa-regular fa-bookmark me-2"></i>Liste Seçin
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary w-100" id="mobileCreateNewListBtn">
+                        <i class="fa-solid fa-plus me-2"></i>Yeni Liste Oluştur
+                    </button>
+                </div>
+
+                <div id="mobileCreateListForm" class="d-none mb-3">
+                    <div class="card border-primary">
+                        <div class="card-body">
+                            <h6 class="card-title mb-3">
+                                <i class="fa-solid fa-plus-circle me-2"></i>Yeni Liste Oluştur
+                            </h6>
+                            <div class="mb-3">
+                                <label for="mobileNewListNameInput" class="form-label">Liste Adı</label>
+                                <input type="text" class="form-control" id="mobileNewListNameInput"
+                                       placeholder="Örn: Favori Ürünlerim" maxlength="50">
+                                <div class="form-text">En fazla 50 karakter</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-primary flex-grow-1" id="mobileConfirmCreateListBtn">
+                                    <i class="fa-solid fa-check me-2"></i>Oluştur
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="mobileCancelCreateListBtn">
+                                    <i class="fa-solid fa-times me-2"></i>İptal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <div id="mobileListLoadingSpinner" class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Listeleriniz yükleniyor...</p>
+                </div>
+
+                <div id="mobileListContainer" style="display: none;"></div>
+
+                <div id="mobileNoListsMessage" style="display: none;" class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Henüz liste oluşturmadınız. Yukarıdaki butona tıklayarak yeni bir liste oluşturabilirsiniz.
+                </div>
+
+                <div id="mobileErrorMessage" style="display: none;" class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span id="mobileErrorMessageText">Listeler yüklenirken bir hata oluştu.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ==============================================
+   MOBİL: Ürün Kartları (Tüm Kategoriler)
+   (Bookmark Butonu Eklendi)
+   ============================================== *@
+
+<div class="fw-bold mt-3 mx-3 d-block d-md-none"><h1>@Model.FirstSideCategoryName</h1></div>
+<div class="scrolling-products d-md-none mt-0">
+    @foreach (var item in Model.FirstSideProducts)
+    {
+        <div class="product-card" style="width: 140px; min-width: 140px;">
+            <a asp-controller="MobileProductDetail" asp-action="Index" asp-route-id="@item.Id" asp-route-companyId="@item.Companyid">
+                <img class="w-100" style="height: 140px; object-fit: cover;" src="@item.ImageUrl" alt="Ürün">
+            </a>
+            <button class="bookmark mobile-bookmark-btn" data-product-id="@item.Id"><i class="fa-regular fa-bookmark"></i></button>
+            <div class="product-title" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 6px 2px 6px; font-size: 0.85rem;">
+                @item.CompanyName
+            </div>
+            <div class="product-desc mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; height: 2.4em; padding: 0 6px 6px 6px; font-size: 0.8rem;" title="@item.NameTurkish">
+                @item.NameTurkish
+            </div>
+        </div>
+    }
+</div>
+
+<div class="fw-bold mt-3 mx-3 d-block d-md-none"><h1>@Model.SecondSideCategoryName</h1></div>
+<div class="scrolling-products d-md-none mt-0">
+    @foreach (var item in Model.SecondSideProducts)
+    {
+        <div class="product-card" style="width: 140px; min-width: 140px;">
+            <a asp-controller="MobileProductDetail" asp-action="Index" asp-route-id="@item.Id" asp-route-companyId="@item.Companyid">
+                <img class="w-100" style="height: 140px; object-fit: cover;" src="@item.ImageUrl" alt="Ürün">
+            </a>
+            <button class="bookmark mobile-bookmark-btn" data-product-id="@item.Id"><i class="fa-regular fa-bookmark"></i></button>
+            <div class="product-title" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 6px 2px 6px; font-size: 0.85rem;">
+                @item.CompanyName
+            </div>
+            <div class="product-desc mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; height: 2.4em; padding: 0 6px 6px 6px; font-size: 0.8rem;" title="@item.NameTurkish">
+                @item.NameTurkish
+            </div>
+        </div>
+    }
+</div>
+
+<div class="fw-bold mt-2 mx-3 d-block d-md-none"><h1>@Model.ThirdSideCategoryName</h1></div>
+<div class="scrolling-products d-md-none mt-0">
+    @foreach (var item in Model.ThirdSideProducts)
+    {
+        <div class="product-card" style="width: 140px; min-width: 140px;">
+            <a asp-controller="MobileProductDetail" asp-action="Index" asp-route-id="@item.Id" asp-route-companyId="@item.Companyid">
+                <img class="w-100" style="height: 140px; object-fit: cover;" src="@item.ImageUrl" alt="Ürün">
+            </a>
+            <button class="bookmark mobile-bookmark-btn" data-product-id="@item.Id"><i class="fa-regular fa-bookmark"></i></button>
+            <div class="product-title" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 6px 2px 6px; font-size: 0.85rem;">
+                @item.CompanyName
+            </div>
+            <div class="product-desc mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; height: 2.4em; padding: 0 6px 6px 6px; font-size: 0.8rem;" title="@item.NameTurkish">
+                @item.NameTurkish
+            </div>
+        </div>
+    }
+</div>
+
+@* ==============================================
+   ORTAK: Hero Content
+   ============================================== *@
+<div style="background-color:#dbeefc;" class="w-100 text-black mx-auto rounded-md-4 rounded-4">
+    <div class="px-3 py-4 mx-3">
+        @foreach (var item in Model.heroContent)
+        {
+            <h1 class="fw-bold">@item.Maintitle</h1>
+            <a asp-controller="Register" asp-action="Index" class="btn btn-light text-black fw-bold rounded-5 mt-2">
+                @item.Buttontext
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        }
+    </div>
+</div>
+
+@* ==============================================
+   ORTAK: Öne Çıkan Firmalar
+   ============================================== *@
+<div class="w-100 my-4 mx-auto mobile-wrapper">
+    <h3 class="fw-bold mb-3 mx-2">Öne çıkan firmalar</h3>
+    <div class="scroll-container d-flex gap-3 scroll-hidden overflow-auto">
+        @if (Model?.FeaturedCompanies != null && Model.FeaturedCompanies.Any())
+        {
+            @foreach (var company in Model.FeaturedCompanies)
+            {
+                <div class="company-card rounded-4 mb-1 shadow-sm bg-white">
+                    <div class="position-relative">
+                        <a asp-controller="MobileFirms" asp-action="MobileFirmDetail" asp-route-id="@company.Companyid">
+                            <img src="@company.CoverImageUrl" class="top-img rounded-top-4" alt="@company.Companyname">
+                        </a>
+                        <a asp-controller="MobileFirms" asp-action="MobileFirmDetail" asp-route-id="@company.Companyid">
+                            <img src="@company.Logourl" class="logo-img rounded-circle border border-white mb-3" alt="@company.Companyname Logo">
+                        </a>
+                    </div>
+                    <div class="p-3 text-center">
+                        <div class="fw-bold fs-5">@company.Companyname</div>
+                        <div class="text-muted">@company.CityName / @company.CountryName</div>
+                        <a href="@(company.Buttonurl.StartsWith("http") ? company.Buttonurl : "https://" + company.Buttonurl)"
+                           style="background-color:#f0f0f0;"
+                           class="btn rounded-5 fw-semibold mt-2 px-4">
+                            @company.Buttontext
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center p-4">
+                <p>Henüz öne çıkan firma bulunmuyor.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    window.addEventListener('load', function() {
+        const companyCards = document.querySelectorAll('.company-card');
+        companyCards.forEach(function(card) {
+            const links = card.querySelectorAll('a[href*="/MobileFirms/MobileFirmDetail"]');
+            links.forEach(function(link) {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const currentHref = this.getAttribute('href');
+                    const urlParts = currentHref.split('/');
+                    const companyId = urlParts[urlParts.length - 1];
+                    let targetUrl;
+                    const isMobile = window.innerWidth < 768;
+                    if (isMobile) {
+                        targetUrl = '/MobileFirms/MobileFirmDetail/' + companyId;
+                    } else {
+                        targetUrl = '/Company/FirmDetail/' + companyId;
+                    }
+                    window.location.href = targetUrl;
+                });
+            });
+        });
+    });
+</script>
+
+@* ==============================================
+   MASAÜSTÜ: Paket Ürünler
+   ============================================== *@
+<div class="product-section container mt-5 d-none d-md-block" style="max-width: 1200px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold">Paket Ürünler</h4>
+        <div>
+            <button class="scrollLeft btn btn-outline-secondary me-2"><i class="fa-solid fa-arrow-left"></i></button>
+            <button class="scrollRight btn btn-outline-secondary"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+    <div class="position-relative px-2">
+        <div class="productCarousel d-flex overflow-auto" style="scroll-behavior: smooth; gap: 1rem; padding-bottom: 10px;">
+            @if (Model?.ProductPackages != null && Model.ProductPackages.Any())
+            {
+                @foreach (var package in Model.ProductPackages)
+                {
+                    <div class="package-card1 border rounded-4 bg-white p-4 flex-shrink-0" style="width: 100%;">
+                        <div class="d-flex mb-3">
+                            @for (int i = 0; i < Math.Min(3, package.ProductImages.Count); i++)
+                            {
+                                <img src="@package.ProductImages[i]" class="rounded-circle me-2" style="width: 80px; height: 80px; object-fit: cover;" />
+                            }
+                            @if (package.ProductCount > 3)
+                            {
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                    <span class="text-center small">+@(package.ProductCount - 3)<br />ürün</span>
+                                </div>
+                            }
+                        </div>
+                        <h6 class="fw-bold">@package.PackageName</h6>
+                        <p class="text-muted small mb-3">@package.Description</p>
+                        <div class="d-flex gap-2">
+                            <a href="@package.Buttonurl" class="btn btn-light rounded-5 fw-semibold px-4 py-2">@package.Buttontext</a>
+                            <a asp-controller="ProductPackage" asp-action="Index" asp-route-id="@package.Id" class="btn btn-primary rounded-5 fw-semibold px-4 py-2">Pakete Git</a>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center p-4"><p>Henüz paket ürün bulunmuyor.</p></div>
+            }
+        </div>
+    </div>
+</div>
+
+@* Script: Firma ID yönlendirme kontrolü *@
+<script>
+    (function () {
+        const threshold = 768;
+        let lastViewType = null;
+        function getCurrentViewType() { return window.innerWidth < threshold ? 'mobile' : 'desktop'; }
+        function getFirmIdFromUrl() {
+            const match = window.location.pathname.match(/\/(?:Company\/FirmDetail|MobileFirms\/MobileFirmDetail)\/(\d+)/);
+            return match ? match[1] : null;
+        }
+        function getCurrentPageType() {
+            if (window.location.pathname.includes('/Company/FirmDetail')) return 'desktop';
+            if (window.location.pathname.includes('/MobileFirms/MobileFirmDetail')) return 'mobile';
+            return null;
+        }
+        function checkRedirect() {
+            const currentView = getCurrentViewType();
+            const currentPage = getCurrentPageType();
+            const firmId = getFirmIdFromUrl();
+            if (!firmId || !currentPage) return;
+            if (currentView !== currentPage && currentView !== lastViewType) {
+                lastViewType = currentView;
+                if (currentView === 'mobile') { window.location.href = `/MobileFirms/MobileFirmDetail/${firmId}`; }
+                else { window.location.href = `/Company/FirmDetail/${firmId}`; }
+            }
+        }
+        lastViewType = getCurrentViewType();
+        checkRedirect();
+        setInterval(checkRedirect, 200);
+    })();
+</script>
+
+@* ==============================================
+   MOBİL: Paket Ürünler Slider (YENİ ÖZELLİK)
+   ============================================== *@
+<div class="container mt-5 d-block d-md-none">
+    <h4 class="fw-bold mb-3">Paket Ürünler</h4>
+    <div id="packageProductCarousel" class="carousel slide" data-bs-ride="carousel">
+        @if (Model?.ProductPackages != null && Model.ProductPackages.Any())
+        {
+            <div class="carousel-indicators">
+                @for (int i = 0; i < Model.ProductPackages.Count; i++)
+                {
+                    <button type="button" data-bs-target="#packageProductCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @(i + 1)"></button>
+                }
+            </div>
+        }
+        <div class="carousel-inner">
+            @if (Model?.ProductPackages != null && Model.ProductPackages.Any())
+            {
+                @foreach (var package in Model.ProductPackages)
+                {
+                    <div class="carousel-item @(package == Model.ProductPackages.First() ? "active" : "")">
+                        <div class="package-card-mobile border rounded-4 bg-white p-4">
+                            <div class="d-flex mb-3 justify-content-center">
+                                @for (int i = 0; i < Math.Min(3, package.ProductImages.Count); i++)
+                                {
+                                    <img src="@package.ProductImages[i]" class="rounded-circle me-2" style="width: 80px; height: 80px; object-fit: cover;" />
+                                }
+                                @if (package.ProductCount > 3)
+                                {
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                        <span class="text-center small">+@(package.ProductCount - 3)<br />ürün</span>
+                                    </div>
+                                }
+                            </div>
+                            <h6 class="fw-bold text-center">@package.PackageName</h6>
+                            <p class="text-muted small mb-3 text-center">@package.Description</p>
+                            <div class="d-flex gap-2 flex-column">
+                                <a asp-controller="ProductPackage" asp-action="Index" asp-route-id="@package.Id" class="btn btn-primary rounded-5 fw-semibold px-4 py-2 w-100">Pakete Git</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="carousel-item active">
+                    <div class="text-center p-4"><p>Henüz paket ürün bulunmuyor.</p></div>
+                </div>
+            }
+        </div>
+        @if (Model?.ProductPackages != null && Model.ProductPackages.Count > 1)
+        {
+            <button class="carousel-control-prev" type="button" data-bs-target="#packageProductCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#packageProductCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        }
+    </div>
+</div>
+
+@* ==============================================
+   MASAÜSTÜ: Tekil Firma Showcase
+   ============================================== *@
+<div class="d-none d-md-block mx-auto text-black w-100 py-4 mt-4 justify-content-between"
+     style="background-color: #ffdfd6; border-radius: 2rem; max-width: 1170px; min-height: 280px;">
+    @foreach (var item in Model.CompanyShowcase)
+    {
+        <div class="d-flex justify-content-between align-items-center flex-nowrap mb-4">
+            <div class="flex-grow-0 mx-4" style="min-width: 250px; max-width: 480px;">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="@item.Logourl" alt="Logo" class="rounded-circle me-3" style="width: 70px; height: 70px;">
+                    <div>
+                        <div class="fw-bold">@item.Companyname</div>
+                        <div class="text-muted fst-italic" style="font-size: 0.9rem;">@item.CityName / @item.CountryName</div>
+                    </div>
+                </div>
+                <h3 class="mb-3 fs-5" style="line-height: 1.5;">@item.Showcasetext</h3>
+                <a href="@item.Buttonurl">
+                    <button class="btn btn-light fw-semibold rounded-pill px-5 py-2 d-inline-flex align-items-center gap-2">
+                        @item.Buttontext <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </a>
+            </div>
+            <div class="d-flex overflow-auto flex-nowrap mx-4 gap-2" style="max-width: 600px;">
+                @foreach (var img in item.ProductImages)
+                {
+                    <div class="product-thumb" style="min-width: 100px; max-width: 180px;">
+                        <img src="@img" class="rounded-3 img-fluid" style="aspect-ratio: 1/1; object-fit: cover;">
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@* ==============================================
+   MASAÜSTÜ: Kategori 4 (Dekorasyon 2)
+   ============================================== *@
+<div class="product-section container mt-5 d-none d-md-block" style="max-width: 1270px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mx-4">@Model.FourthSideCategoryName</h2>
+        <div class="mx-3">
+            <button class="scrollLeft btn btn-outline-secondary me-2"><i class="fa-solid fa-arrow-left"></i></button>
+            <button class="scrollRight btn btn-outline-secondary"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+    <div class="position-relative px-3">
+        <div class="productCarousel d-flex overflow-auto" style="scroll-behavior: smooth; gap: 1rem; max-width: 100%; padding-bottom: 10px;">
+            @foreach (var item in Model.FourthSideProducts)
+            {
+                <div class="card flex-shrink-0 productcardshw">
+                    <a asp-controller="ProductDetail" asp-action="Index" asp-route-id="@item.Id">
+                        <img src="@item.ImageUrl" class="card-img-top rounded fixed-img" alt="@item.NameTurkish">
+                    </a>
+                    <div class="card-body p-2">
+                        <strong>@(item.CompanyName ?? "Marka Yok")</strong>
+                        <p class="mb-0 small">@item.NameTurkish</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* ==============================================
+   MOBİL: Firma Kartı Tekil
+   ============================================== *@
+@if (Model.CompanyShowcase != null && Model.CompanyShowcase.Any())
+{
+    foreach (var item in Model.CompanyShowcase)
+    {
+        <div class="company-card mx-auto text-black w-100 p-1 d-md-none mb-4" style="background-color: #ffe5e5; border-radius: 1rem;">
+            <div class="d-flex align-items-center mb-3 m-3">
+                <img src="@item.Logourl" alt="Logo" class="rounded-circle me-3" style="width: 50px; height: 50px;">
+                <div>
+                    <div class="fw-bold">@item.Companyname</div>
+                    <div class="text-muted fst-italic" style="font-size: 0.9rem;">@item.CityName / @item.CountryName</div>
+                </div>
+            </div>
+            <p class="mb-3 mx-3">@item.Showcasetext</p>
+            <div class="d-flex justify-content-center align-items-center">
+                <a href="@item.Buttonurl" class="btn btn-dark w-100 rounded-pill fw-semibold d-flex justify-content-center align-items-center gap-2 m-2">
+                    @item.Buttontext <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="d-flex justify-content-center gap-3 mt-3 m-2 overflow-auto">
+                @foreach (var img in item.ProductImages)
+                {
+                    <div class="product-thumb rounded-3" style="width: 30%; min-width: 90px;">
+                        <img src="@img" alt="Ürün" class="rounded-4 img-fluid" style="aspect-ratio: 1/1; object-fit: cover;">
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+@* ==============================================
+   MOBİL: Kategori 4 Ürün Kartları
+   ============================================== *@
+<div class="fw-bold mt-4 mx-3 d-block d-md-none"><h1>@Model.FourthSideCategoryName</h1></div>
+<div class="scrolling-products d-md-none mt-0">
+    @foreach (var item in Model.FourthSideProducts)
+    {
+        <div class="product-card" style="width: 140px; min-width: 140px;">
+            <a asp-controller="MobileProductDetail" asp-action="Index" asp-route-id="@item.Id">
+                <img class="w-100" style="height: 140px; object-fit: cover;" src="@item.ImageUrl" alt="Ürün">
+            </a>
+            <button class="bookmark mobile-bookmark-btn" data-product-id="@item.Id"><i class="fa-regular fa-bookmark"></i></button>
+            <div class="product-title" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 6px 2px 6px; font-size: 0.85rem;">
+                @item.CompanyName
+            </div>
+            <div class="product-desc mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; height: 2.4em; padding: 0 6px 6px 6px; font-size: 0.8rem;" title="@item.NameTurkish">
+                @item.NameTurkish
+            </div>
+        </div>
+    }
+</div>
+
+@* ==============================================
+   ORTAK: Makaleler (Masaüstü ve Mobil)
+   ============================================== *@
+<div class="container py-5 d-none d-md-block">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-semibold">Makaleler</h2>
+        <a asp-controller="Article" asp-action="Index" class="text-muted text-decoration-none small">Tümünü Gör</a>
+    </div>
+    <style>
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }</style>
+    <div class="row g-4">
+        @foreach (var item in Model.ArticlesContent.Where(x => x.Isactive == true))
+        {
+            <div class="col-md-3">
+                <div class="card h-100">
+                    <a asp-controller="Article" asp-action="ArticleDetail" asp-route-id="@item.Id" class="text-decoration-none">
+                        <img src="@item.Thumbnailurl" class="card-img-top" alt="...">
+                    </a>
+                    <div class="card-body">
+                        <span class="badge makalecolors mb-2 text-white">@item.Category</span>
+                        <a asp-controller="Article" asp-action="ArticleDetail" asp-route-id="@item.Id" class="text-decoration-none text-dark">
+                            <h6 class="card-title">@item.Title</h6>
+                        </a>
+                        <p class="card-text text-muted small">
+                            <a asp-controller="Article" asp-action="ArticleDetail" asp-route-id="@item.Id" class="text-decoration-none text-muted">
+                                <strong>Devamını Oku</strong> • @item.Readtime dk.
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.ArticlesContent != null && Model.ArticlesContent.Any(x => x.Isactive == true))
+{
+    <div class="w-100 d-md-none my-2 mx-0">
+        <h5 class="fw-bold mb-3 mx-3">Makaleler</h5>
+        <div class="d-flex overflow-auto scroll-hidden gap-2 pb-0 px-2 mx-2" style="scroll-snap-type: x mandatory;">
+            @foreach (var item in Model.ArticlesContent.Where(x => x.Isactive == true))
+            {
+                <div class="card border-0 flex-shrink-0" style="width: 200px; min-width: 200px; scroll-snap-align: start;">
+                    <a asp-controller="MobileArticles" asp-action="MobileArticlesDetail" asp-route-id="@item.Id">
+                        <img src="@item.Thumbnailurl" class="rounded-4 w-100" style="height: 120px; object-fit: cover;" alt="Makale görseli" />
+                    </a>
+                    <div class="card-body px-0">
+                        <p class="card-text fw-medium mb-1" style="font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; height: 2.6em;" title="@item.Title">
+                            @item.Title
+                        </p>
+                        <div class="text-muted" style="font-size: 0.8rem;">
+                            <span class="fw-semibold">Devamını Oku</span> &nbsp;•&nbsp; @item.Readtime dk.
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@* Mobil Bottom Menu *@
+@{
+    @Html.Partial("_BottomNav")
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
+
+<script>
+    // 1. Masaüstü Slider Scripti
+    document.addEventListener('DOMContentLoaded', function() {
+        const carousel = document.querySelector('#carouselExampleCaptions');
+        if (carousel) {
+            const thumbnails = document.querySelectorAll('.carousel-thumb');
+            const carouselInstance = new bootstrap.Carousel(carousel, {
+                interval: 5000,
+                wrap: true,
+                keyboard: true,
+                pause: 'hover'
+            });
+
+            thumbnails.forEach((thumb, index) => {
+                thumb.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    carouselInstance.to(index);
+                });
+            });
+
+            carousel.addEventListener('slide.bs.carousel', function(event) {
+                thumbnails.forEach(thumb => {
+                    thumb.classList.remove('active-thumbnail');
+                });
+                if (thumbnails[event.to]) {
+                    thumbnails[event.to].classList.add('active-thumbnail');
+                }
+            });
+
+            carousel.addEventListener('mouseenter', function() {
+                carouselInstance.pause();
+            });
+
+            carousel.addEventListener('mouseleave', function() {
+                carouselInstance.cycle();
+            });
+        }
+    });
+
+    // 2. Kategorileri Çekme ve Mobil Bookmark İşlemleri
+    $(document).ready(function () {
+        // Kategorileri Çek
+        $.ajax({
+            type: "POST",
+            url: "/Category/GetAllCategories",
+            contentType: "application/json",
+            data: JSON.stringify([]),
+            success: function (response) {
+                if (response.status && response.response) {
+                    var categories = JSON.parse(response.response);
+                    $('#categoryBar').empty();
+                    categories.forEach(function (cat) {
+                        if (cat.Maincategoryid === 0) {
+                            var categoryItem = `
+                                <a href="/MobileCategoryPage/MainCategoryProducts/${cat.Id}" class="categoryItem">
+                                    <img class="rounded-4" src="${cat.Categoryimageurl || 'https://via.placeholder.com/150'}" alt="${cat.Nameturkish}" />
+                                    <p>${cat.Nameturkish}</p>
+                                </a>
+                            `;
+                            $('#categoryBar').append(categoryItem);
+                        }
+                    });
+                } else {
+                    console.error("Kategori alınamadı:", response.message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX hatası:", error);
+            }
+        });
+
+        // 3. Mobil Bookmark ve Liste İşlemleri (YENİ EKLENEN KISIM)
+        var mobileListModal;
+        var currentProductId;
+
+        // Mobil bookmark butonlarına tıklandığında
+        $('.mobile-bookmark-btn').on('click', function (e) {
+            e.preventDefault();
+            currentProductId = $(this).data('product-id');
+            console.log("Mobil bookmark butonuna tıklandı, ürün ID:", currentProductId);
+
+            mobileListModal = new bootstrap.Modal(document.getElementById('mobileListSelectionModal'));
+            mobileListModal.show();
+            resetMobileModalState();
+            loadMobileUserLists();
+        });
+
+        function resetMobileModalState() {
+            $('#mobileCreateListForm').addClass('d-none');
+            $('#mobileCreateNewListBtn').removeClass('d-none');
+            $('#mobileNewListNameInput').val('');
+        }
+
+        $('#mobileCreateNewListBtn').on('click', function () {
+            $(this).addClass('d-none');
+            $('#mobileCreateListForm').removeClass('d-none');
+            $('#mobileNewListNameInput').focus();
+        });
+
+        $('#mobileCancelCreateListBtn').on('click', function () {
+            $('#mobileCreateListForm').addClass('d-none');
+            $('#mobileCreateNewListBtn').removeClass('d-none');
+            $('#mobileNewListNameInput').val('');
+        });
+
+        $('#mobileNewListNameInput').on('keypress', function(e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                $('#mobileConfirmCreateListBtn').click();
+            }
+        });
+
+        $('#mobileConfirmCreateListBtn').on('click', function () {
+            var listName = $('#mobileNewListNameInput').val().trim();
+            if (!listName) {
+                Swal.fire({ icon: 'warning', title: 'Uyarı', text: 'Lütfen bir liste adı girin!', confirmButtonText: 'Tamam' });
+                return;
+            }
+            if (listName.length > 50) {
+                Swal.fire({ icon: 'warning', title: 'Uyarı', text: 'Liste adı en fazla 50 karakter olabilir!', confirmButtonText: 'Tamam' });
+                return;
+            }
+            createMobileNewList(listName);
+        });
+
+        function createMobileNewList(listName) {
+            var $btn = $('#mobileConfirmCreateListBtn');
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Oluşturuluyor...');
+
+            $.ajax({
+                url: '@Url.Action("CreateUserList", "ProductDetail")',
+                type: 'POST',
+                data: { listName: listName },
+                success: function (res) {
+                    $btn.prop('disabled', false).html('<i class="fa-solid fa-check me-2"></i>Oluştur');
+                    if (!res) { Swal.fire('Hata', 'Sunucudan yanıt alınamadı!', 'error'); return; }
+                    if (typeof res === 'string') { try { res = JSON.parse(res); } catch(e) {} }
+
+                    var isSuccess = res.Status === true || res.status === true;
+                    if (isSuccess) {
+                        Swal.fire({ icon: 'success', title: 'Başarılı!', text: res.Message || 'Liste oluşturuldu.', timer: 1500, showConfirmButton: false })
+                            .then(() => {
+                                $('#mobileCreateListForm').addClass('d-none');
+                                $('#mobileCreateNewListBtn').removeClass('d-none');
+                                $('#mobileNewListNameInput').val('');
+                                loadMobileUserLists();
+                            });
+                    } else {
+                        var errorMsg = res.Message || 'Liste oluşturulamadı!';
+                        if (res.Code === 401) {
+                            errorMsg = 'Lütfen önce giriş yapın.';
+                            setTimeout(() => { window.location.href = '/Account/Login'; }, 2000);
+                        }
+                        Swal.fire('Hata', errorMsg, 'error');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $btn.prop('disabled', false).html('<i class="fa-solid fa-check me-2"></i>Oluştur');
+                    Swal.fire('Hata', 'Sunucu hatası: ' + error, 'error');
+                }
+            });
+        }
+
+        function loadMobileUserLists() {
+            $('#mobileListLoadingSpinner').show();
+            $('#mobileListContainer').hide();
+            $('#mobileNoListsMessage').hide();
+            $('#mobileErrorMessage').hide();
+
+            $.ajax({
+                url: '@Url.Action("GetAllUserLists", "ProductDetail")',
+                type: 'POST',
+                contentType: 'application/json',
+                success: function (response) {
+                    $('#mobileListLoadingSpinner').hide();
+                    if (response.status && response.response) {
+                        var lists = JSON.parse(response.response);
+                        if (lists && lists.length > 0) {
+                            displayMobileLists(lists);
+                        } else {
+                            $('#mobileNoListsMessage').show();
+                        }
+                    } else {
+                         if (response.code === 401) {
+                            $('#mobileErrorMessageText').text('Lütfen önce giriş yapın.');
+                            $('#mobileErrorMessage').show();
+                            setTimeout(() => { window.location.href = '/Account/Login'; }, 2000);
+                        } else {
+                            $('#mobileErrorMessageText').text(response.message || 'Listeler yüklenemedi.');
+                            $('#mobileErrorMessage').show();
+                        }
+                    }
+                },
+                error: function () {
+                    $('#mobileListLoadingSpinner').hide();
+                    $('#mobileErrorMessageText').text('Bir hata oluştu.');
+                    $('#mobileErrorMessage').show();
+                }
+            });
+        }
+
+        function displayMobileLists(lists) {
+            var container = $('#mobileListContainer');
+            container.empty();
+            $.each(lists, function (index, list) {
+                var listItem = $('<div>')
+                    .addClass('list-item border rounded p-3 mb-2')
+                    .css({ 'cursor': 'pointer', 'transition': 'all 0.2s ease-in-out' })
+                    .html(
+                        '<div class="d-flex justify-content-between align-items-center">' +
+                            '<div>' +
+                                '<h6 class="mb-1"><i class="fa-solid fa-list me-2 text-primary"></i>' + escapeHtml(list.ListName || 'İsimsiz') + '</h6>' +
+                                '<small class="text-muted"><i class="fa-solid fa-box me-1"></i>' + (list.ItemCount || 0) + ' ürün</small>' +
+                            '</div>' +
+                            '<i class="fas fa-chevron-right text-muted"></i>' +
+                        '</div>'
+                    );
+                listItem.hover(function() { $(this).css({'background-color': '#f8f9fa'}); }, function() { $(this).css({'background-color': ''}); });
+                listItem.on('click', function () { addMobileProductToList(list.ListName, currentProductId); });
+                container.append(listItem);
+            });
+            container.show();
+        }
+
+        function addMobileProductToList(listName, productId) {
+            $('#mobileListContainer').html('<div class="text-center py-4"><div class="spinner-border text-primary"></div><p class="mt-2 text-muted">Ekleniyor...</p></div>');
+            $.ajax({
+                url: '@Url.Action("AddProductToUserList", "ProductDetail")',
+                type: 'POST',
+                data: { productId: productId, listName: listName },
+                success: function (response) {
+                    if (response.Status || response.status) {
+                        showMobileSuccessMessage(response.Message || 'Ürün eklendi!');
+                        setTimeout(() => { mobileListModal.hide(); }, 1500);
+                    } else {
+                        showMobileErrorMessage(response.Message || 'Hata oluştu.');
+                        setTimeout(() => { loadMobileUserLists(); }, 2000);
+                    }
+                },
+                error: function () {
+                    showMobileErrorMessage('Bir hata oluştu.');
+                    setTimeout(() => { loadMobileUserLists(); }, 2000);
+                }
+            });
+        }
+
+        function showMobileSuccessMessage(message) {
+            $('#mobileListContainer').html('<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>' + escapeHtml(message) + '</div>');
+        }
+
+        function showMobileErrorMessage(message) {
+            $('#mobileListContainer').html('<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>' + escapeHtml(message) + '</div>');
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    });
+</script>

@@ -1,0 +1,203 @@
+﻿@{
+    ViewData["Title"] = "Ürün Dökümanı Ekle";
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    int productId = (int)ViewBag.ProductId;
+}
+
+<div class="container mt-4">
+    <h3>Ürün Dökümanı Ekle</h3>
+
+    <form id="documentForm" novalidate>
+        <input type="hidden" id="ProductId" value="@productId" />
+
+        <div class="mb-3">
+            <label for="DocumentName" class="form-label">Belge Adı <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="DocumentName" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="TitleTurkish" class="form-label">Başlık (TR)</label>
+            <input type="text" class="form-control" id="TitleTurkish" />
+        </div>
+
+        <div class="mb-3">
+            <label for="TitleEnglish" class="form-label">Başlık (EN)</label>
+            <input type="text" class="form-control" id="TitleEnglish" />
+        </div>
+
+        <!-- Belge Dosyası -->
+        <div class="mb-3">
+            <label class="form-label">Belge Yükle <span class="text-danger">*</span></label>
+            <div class="d-flex gap-2 align-items-center">
+                <input type="file" id="fileInput" class="form-control" style="max-width:340px"
+                       accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*" />
+                <button type="button" id="btnUpload" class="btn btn-outline-dark">Yükle</button>
+            </div>
+            <input type="hidden" id="DocumentUrl" />
+            <div id="fileInfo" class="small mt-2" style="display:none">
+                <a id="fileLink" href="#" target="_blank" rel="noopener">Yüklenen dosyayı aç</a>
+            </div>
+            <div id="fileError" class="text-danger small mt-1" style="display:none">Lütfen bir dosya seçip yükleyin.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Döküman Ekle</button>
+    </form>
+
+    <hr class="my-4" />
+
+    <h5>Eklenen Dökümanlar</h5>
+    <ul id="addedDocumentsList" class="list-group mb-3"></ul>
+
+    <button id="btnSaveAndContinue" class="btn btn-success float-end">Kaydet ve Devam Et</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function isOk(res){ return res && (res.status === true || res.Status === true || res.success === true); }
+    function pickFileUrl(res){
+        var r = res.Response || res.response || res;
+        if(!r) return null;
+        if(r.fileUrl) return r.fileUrl;
+        if(r.filePath){
+            try { return new URL(r.filePath, window.location.origin).href; }
+            catch(e){ return r.filePath; }
+        }
+        if(res.fileUrl) return res.fileUrl;
+        if(res.filePath){
+            try { return new URL(res.filePath, window.location.origin).href; }
+            catch(e){ return res.filePath; }
+        }
+        return null;
+    }
+
+    $(function () {
+        var addedDocuments = [];
+
+        // Dosya yükle
+        $('#btnUpload').on('click', function () {
+            $('#fileError').hide();
+
+            var f = $('#fileInput')[0].files[0];
+            if (!f) { $('#fileError').show(); return; }
+
+            var fd = new FormData();
+            fd.append("file", f);
+
+            var $btn = $(this), old = $btn.text();
+            $btn.prop('disabled', true).text('Yükleniyor...');
+
+            $.ajax({
+                url: '/Home/UploadFile',
+                type: 'POST',
+                data: fd,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (isOk(res)) {
+                        var url = pickFileUrl(res);
+                        if (!url) {
+                            Swal.fire("Hata", "Yükleme başarılı ama URL alınamadı.", "error");
+                            return;
+                        }
+                        $('#DocumentUrl').val(url);
+                        $('#fileLink').attr('href', url);
+                        $('#fileInfo').show();
+                        Swal.fire("Başarılı", "Dosya başarıyla yüklendi.", "success");
+                    } else {
+                        Swal.fire("Hata", res.message || res.Message || "Yükleme başarısız.", "error");
+                    }
+                },
+                error: function (_, __, err) {
+                    Swal.fire("Hata", "Yükleme sırasında hata: " + (err || ''), "error");
+                },
+                complete: function () {
+                    $btn.prop('disabled', false).text(old);
+                }
+            });
+        });
+
+        // Form submit
+        $('#documentForm').on('submit', function (e) {
+            e.preventDefault();
+
+            var productId  = $('#ProductId').val();
+            var name       = ($('#DocumentName').val() || '').trim();
+            var titleTr    = ($('#TitleTurkish').val() || '').trim();
+            var titleEn    = ($('#TitleEnglish').val() || '').trim();
+            var docUrl     = ($('#DocumentUrl').val() || '').trim();
+
+            if (!name || !docUrl) {
+                if (!docUrl) $('#fileError').show();
+                Swal.fire("Uyarı", "Lütfen 'Belge Adı'nı girin ve dosya yükleyin.", "warning");
+                return;
+            }
+
+            var data = [
+                { key: "_productid",    value: productId },
+                { key: "_documentname", value: name },
+                { key: "_titleturkish", value: titleTr },
+                { key: "_titleenglish", value: titleEn },
+                { key: "_documenturl",  value: docUrl }
+            ];
+
+            var $btn = $(this).find('button[type=submit]'), old = $btn.text();
+            $btn.prop('disabled', true).text('Kaydediliyor...');
+
+            $.ajax({
+                url: '/CompanyProducts/AddDocument',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function (response) {
+                    var res = (typeof response === "string") ? JSON.parse(response) : response;
+                    if (res && (res.status === true || res.Status === true)) {
+                        addedDocuments.push({ name: name, url: docUrl });
+                        updateAddedDocumentsList();
+                        $('#documentForm')[0].reset();
+                        $('#DocumentUrl').val('');
+                        $('#fileInfo').hide();
+                        Swal.fire("Başarılı", "Döküman başarıyla eklendi.", "success");
+                    } else {
+                        Swal.fire("Hata", res.message || res.Message || "Kayıt başarısız.", "error");
+                    }
+                },
+                error: function () {
+                    Swal.fire("Hata", "Sunucu hatası oluştu.", "error");
+                },
+                complete: function () {
+                    $btn.prop('disabled', false).text(old);
+                }
+            });
+        });
+
+        function updateAddedDocumentsList() {
+            var $list = $('#addedDocumentsList').empty();
+            if (!addedDocuments.length) return;
+            addedDocuments.forEach(function (doc) {
+                var li = '<li class="list-group-item d-flex justify-content-between align-items-center">' +
+                         '<span>' + doc.name + '</span>' +
+                         '<a class="btn btn-sm btn-outline-primary" href="' + doc.url + '" target="_blank" rel="noopener">Görüntüle</a>' +
+                         '</li>';
+                $list.append(li);
+            });
+        }
+
+        $('#btnSaveAndContinue').on('click', function () {
+            var productId = $('#ProductId').val();
+            Swal.fire({
+                title: "Devam edilsin mi?",
+                text: "Resim ekleme ekranına yönlendirileceksiniz.",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Evet",
+                cancelButtonText: "Vazgeç"
+            }).then((r) => {
+                if (r.isConfirmed) {
+                    window.location.href = '/CompanyProducts/AddImage/' + productId;
+                }
+            });
+        });
+    });
+</script>

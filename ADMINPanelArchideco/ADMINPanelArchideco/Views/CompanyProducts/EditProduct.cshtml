@@ -1,0 +1,146 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    var productId = ViewBag.ProductId ?? "";
+}
+
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-dark">Firmalar</a></li>
+            <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-dark">Moroco</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Ürün Düzenle</li>
+        </ol>
+    </nav>
+
+    <form id="productForm" novalidate>
+        <input type="hidden" id="Productid" value="@productId" />
+        <input type="hidden" id="Companyid" value="" />
+
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Ürün Bilgileri</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="Nameturkish" class="form-label">Ürün adı (Türkçe)*</label>
+                        <input type="text" class="form-control" id="Nameturkish" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="Nameenglish" class="form-label">Ürün adı (İngilizce)*</label>
+                        <input type="text" class="form-control" id="Nameenglish" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="Productcode" class="form-label">Ürün Kodu*</label>
+                        <input type="text" class="form-control" id="Productcode" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="Minorder" class="form-label">Minimum Sipariş Sayısı*</label>
+                        <input type="number" min="1" class="form-control" id="Minorder" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="Deliverytime" class="form-label">Teslim Süresi (Gün)*</label>
+                        <input type="number" min="1" class="form-control" id="Deliverytime" required />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Ürün Açıklaması</h5>
+                <div class="mb-3">
+                    <label for="Descriptionturkish" class="form-label">Açıklama (Türkçe)*</label>
+                    <textarea class="form-control" id="Descriptionturkish" rows="4" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="Descriptionenglish" class="form-label">Açıklama (İngilizce)*</label>
+                    <textarea class="form-control" id="Descriptionenglish" rows="4" required></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mb-4">
+            <button type="button" id="btnSave" class="btn btn-primary rounded-4">
+                <i class="fas fa-save me-2"></i>Kaydet
+            </button>
+        </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(function () {
+        var productId = $("#Productid").val();
+
+        if (productId) {
+            $.ajax({
+                type: "POST",
+                url: "/CompanyProducts/GetProductById",
+                contentType: "application/json",
+                data: JSON.stringify([{ key: "_productId", value: productId }]),
+                success: function (res) {
+                    if (typeof res === "string") res = JSON.parse(res);
+                    if (res.status) {
+                        var product = JSON.parse(res.response);
+                        $("#Nameturkish").val(product.Nameturkish || "");
+                        $("#Nameenglish").val(product.Nameenglish || "");
+                        $("#Productcode").val(product.Productcode || "");
+                        $("#Minorder").val(product.Minorder || 1);
+                        $("#Deliverytime").val(product.Deliverytime || 1);
+                        $("#Descriptionturkish").val(product.Descriptionturkish || "");
+                        $("#Descriptionenglish").val(product.Descriptionenglish || "");
+                        $("#Companyid").val(product.Companyid || "");
+                    } else {
+                        alert("Ürün bulunamadı!");
+                    }
+                },
+                error: function () {
+                    alert("Ürün bilgileri alınamadı (sunucu hatası)!");
+                }
+            });
+        }
+
+
+        $("#btnSave").click(function () {
+            if (!$("#productForm")[0].checkValidity()) {
+                $("#productForm")[0].reportValidity();
+                return;
+            }
+
+            var data = [
+                { key: "_productId", value: $("#Productid").val() },
+                { key: "_companyId", value: $("#Companyid").val() },
+                { key: "_nameTurkish", value: $("#Nameturkish").val() },
+                { key: "_nameEnglish", value: $("#Nameenglish").val() },
+                { key: "_productCode", value: $("#Productcode").val() },
+                { key: "_minOrder", value: $("#Minorder").val() },
+                { key: "_deliveryTime", value: $("#Deliverytime").val() },
+                { key: "_descriptionTurkish", value: $("#Descriptionturkish").val() },
+                { key: "_descriptionEnglish", value: $("#Descriptionenglish").val() }
+            ];
+
+            $.ajax({
+                type: "POST",
+                url: "/CompanyProducts/UpdateProduct",
+                contentType: "application/json",
+                data: JSON.stringify(data),
+                success: function (res) {
+                    if (typeof res === "string") res = JSON.parse(res);
+                    if (res.status) {
+                        var product = JSON.parse(res.response);
+                        if (product && product.Id) {
+                            window.history.back();
+                        } else {
+                            alert("Ürün ID alınamadı.");
+                        }
+                    } else {
+                        alert("Hata: " + (res.Message || "Ürün güncelleme başarısız."));
+                    }
+                },
+                error: function () {
+                    alert("Ürün güncelleme sırasında sunucu hatası oluştu.");
+                }
+            });
+        });
+    });
+</script>

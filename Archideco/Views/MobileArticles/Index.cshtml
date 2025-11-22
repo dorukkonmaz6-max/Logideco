@@ -1,0 +1,246 @@
+﻿@{
+    ViewData["Title"] = "Makaleler";
+}
+
+@model List<Archideco.DAL.Entities.Article>
+
+@functions {
+    // Hem mobil hem masaüstü için ortak temizleme fonksiyonu
+    public string StripHtmlTags(string input)
+    {
+        if (string.IsNullOrEmpty(input))
+            return "";
+
+        // 1. Önce HTML etiketlerini (<p>, <br> vs) sil
+        var noTags = System.Text.RegularExpressions.Regex.Replace(input, "<.*?>", string.Empty);
+
+        // 2. Sonra HTML kodlarını (T&uuml;rkiye -> Türkiye) düzelt
+        return System.Net.WebUtility.HtmlDecode(noTags);
+    }
+}
+
+<div class="container-fluid p-0 d-md-none">
+    <div class="bg-white border-bottom">
+        <div class="p-3">
+            <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-dark">
+                <i class="fas fa-chevron-left me-2"></i>
+                <span class="fw-bold text-dark text-decoration-none">Makaleler</span>
+            </a>
+        </div>
+        <ul class="nav nav-tabs border-0" role="tablist"></ul>
+    </div>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="tum-makaleler">
+            <div class="px-3 py-2">
+
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <div class="card border-0 mb-3">
+                            <a asp-controller="MobileArticles" asp-action="MobileArticlesDetail" asp-route-id="@item.Id">
+                                <img src="@(!string.IsNullOrEmpty(item.Thumbnailurl) ? item.Thumbnailurl : "/images/default-thumbnail.jpg")"
+                                     class="card-img-top rounded"
+                                     alt="@item.Title"
+                                     style="height: 200px; object-fit: cover;">
+                            </a>
+                            <div class="card-body px-0">
+                                <div class="d-flex gap-2 mb-2">
+                                    <span class="badge bg-dark px-3 py-1">@item.Category</span>
+                                </div>
+                                <h5 class="card-title fw-bold mb-1">
+                                    @{
+                                        // Temizlenmiş ve Decode edilmiş metin
+                                        var cleanContent = StripHtmlTags(item.Title ?? item.Content);
+                                        // Not: Başlık olarak Title kullanmak daha mantıklı olabilir ama Content istiyorsan burayı item.Content yapabilirsin.
+                                        // Senin kodunda Content kullanıyordun, o yüzden Content üzerinden gidiyorum:
+                                        var contentPlain = StripHtmlTags(item.Content);
+
+                                        var summary = contentPlain.Length > 65
+                                        ? contentPlain.Substring(0, 65) + "..."
+                                        : contentPlain;
+                                    }
+                                    @summary
+                                </h5>
+                                <p class="text-muted small mb-0">@item.Readtime dakika okuma</p>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">Henüz makale bulunmuyor.</div>
+                }
+
+                <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+                    <button class="btn btn-outline-secondary rounded-3 px-4" disabled>Önceki</button>
+                    <span class="text-muted">1/41</span>
+                    <button class="btn btn-danger rounded-3 px-4">Sonraki</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="organik">
+            <div class="px-3 py-5 text-center">
+                <i class="fas fa-leaf fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Organik kategorisinde içerik yok</h5>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="aydinlatma">
+            <div class="px-3 py-5 text-center">
+                <i class="fas fa-lightbulb fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Aydınlatma kategorisinde içerik yok</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-none d-md-block">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Makaleler - Archideco</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link href="~/css/HArticles.css" rel="stylesheet" />
+    </head>
+    <body>
+        <div class="breadcrumb-section">
+            <div class="container">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#">Archideco</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Makaleler</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <section class="main-section">
+            <div class="container">
+                <h1 class="page-title">Makaleler</h1>
+
+                <div class="category-slider-wrapper">
+                    <div class="slider-control prev"><i class="fas fa-chevron-left"></i></div>
+                    <div class="slider-control next"><i class="fas fa-chevron-right"></i></div>
+                    <div class="category-slider">
+                        <div class="category-card">
+                            <a><img src="https://help.gardeningexpress.co.uk/wp-content/uploads/2022/12/My-project-2-8-1024x683.png" alt="Tüm Makaleler" /></a>
+                            <div class="category-overlay"><span class="category-name">TÜM MAKALELER</span></div>
+                        </div>
+                        <div class="category-card">
+                            <img src="https://lifehacker.com/imagery/articles/01HF2H60DRQMRM4ANW2TEXB42H/hero-image.fill.size_1200x675.jpg" alt="Aydınlatma" />
+                            <div class="category-overlay"><span class="category-name">AYDINLATMA</span></div>
+                        </div>
+                        <div class="category-card">
+                            <img src="https://hips.hearstapps.com/hmg-prod/images/riverside-park-in-manhattan-royalty-free-image-1645633352.jpg" alt="Dış Alan" />
+                            <div class="category-overlay"><span class="category-name">DIŞ ALAN</span></div>
+                        </div>
+                        <div class="category-card">
+                            <img src="https://www.plazacubes.com/wp-content/uploads/2023/11/DSCF9351_HDR-scaled.jpg" alt="Ofis" />
+                            <div class="category-overlay"><span class="category-name">OFİS</span></div>
+                        </div>
+                        <div class="category-card">
+                            <img src="https://dogahospital.com/wp-content/uploads/elementor/thumbs/health-r00al5y1yguhxvgtjor0k6h9v5jzx64thizmk1d2ko.png.webp" alt="Sağlık" />
+                            <div class="category-overlay"><span class="category-name">SAĞLIK</span></div>
+                        </div>
+                        <div class="category-card">
+                            <img src="https://miro.medium.com/v2/resize:fit:1400/1*Cj619pQGDMDtIxvQi5YQ4g.png" alt="Eğitim" />
+                            <div class="category-overlay"><span class="category-name">EĞİTİM</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var article in Model)
+                        {
+                            <div class="col-md-4 mt-3">
+                                <div class="article-card">
+                                    <div class="article-image">
+                                        <a asp-controller="Article" asp-action="ArticleDetail" asp-route-id="@article.Id">
+                                            <img src="@(!string.IsNullOrEmpty(article.Thumbnailurl) ? article.Thumbnailurl : "/images/default-thumbnail.jpg")" alt="@article.Title" />
+                                        </a>
+                                        <div class="article-tags">
+                                            <span class="tag">@article.Category</span>
+                                        </div>
+                                    </div>
+                                    <div class="article-content">
+                                        <div class="article-meta">@($"{article.Readtime ?? 0} dakika okuma")</div>
+                                        <h3 class="article-title">@article.Title</h3>
+                                        <p class="article-excerpt">
+                                            @{
+                                                var plainTextDesktop = StripHtmlTags(article.Content);
+                                                var previewDesktop = plainTextDesktop.Length > 150 ? plainTextDesktop.Substring(0, 150) + "..." : plainTextDesktop;
+                                            }
+                                            @previewDesktop
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p>Henüz makale bulunmamaktadır.</p>
+                    }
+                </div>
+            </div>
+        </section>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/HArticles.js"></script>
+    </body>
+</div>
+
+@Html.Partial("_BottomNav")
+
+<style>
+    .tab-underline {
+        border-bottom: 2px solid #000;
+    }
+
+    .card {
+        transition: transform 0.2s;
+    }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+    .badge {
+        font-weight: normal;
+        font-size: 12px;
+    }
+
+    .btn-outline-secondary {
+        border-color: #dee2e6;
+        color: #6c757d;
+    }
+
+        .btn-outline-secondary:disabled {
+            opacity: 0.5;
+        }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.nav-link').forEach(tab => {
+            tab.addEventListener('click', function() {
+                this.closest('.nav-tabs').querySelectorAll('.nav-link').forEach(t => {
+                    t.classList.remove('tab-underline', 'text-dark');
+                    t.classList.add('text-muted');
+                });
+                this.classList.add('tab-underline', 'text-dark');
+                this.classList.remove('text-muted');
+            });
+        });
+    });
+</script>

@@ -1,0 +1,275 @@
+﻿@{
+    ViewData["Title"] = "Firma Katalogları";
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+<div class="container my-4">
+    <h3 class="mb-3">Firma Katalogları</h3>
+
+    <div class="d-flex justify-content-end mb-3">
+        <button class="btn btn-sm rounded-5" style="background-color: #ff7b54; color: white;" data-bs-toggle="modal" data-bs-target="#catalogModal">+ Yeni Katalog Ekle</button>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Katalog Adı</th>
+                <th>Kapak Görseli</th>
+                <th>PDF</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody id="catalogTableBody">
+            <tr><td colspan="5" class="text-center">Yükleniyor...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="catalogModal" tabindex="-1" aria-labelledby="catalogModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="catalogForm" novalidate enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="catalogModalLabel">Katalog Bilgileri</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="catalogId" />
+
+                    <div class="mb-3">
+                        <label for="catalogName" class="form-label">Katalog Adı <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="catalogName" required />
+                    </div>
+
+                    <!-- Kapak Görseli Upload -->
+                    <div class="mb-3">
+                        <label class="form-label">Kapak Görseli</label>
+                        <input type="file" id="imageFile" accept="image/*" class="form-control" />
+                        <input type="hidden" id="imageUrl" />
+                        <div class="mt-2" id="imagePreview"></div>
+                    </div>
+
+                    <!-- PDF Upload -->
+                    <div class="mb-3">
+                        <label class="form-label">PDF Dosyası <span class="text-danger">*</span></label>
+                        <input type="file" id="pdfFile" accept="application/pdf" class="form-control" />
+                        <input type="hidden" id="pdfUrl" />
+                        <div class="mt-2" id="pdfPreview"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+<script>
+    function getCompanyId() {
+        return new URLSearchParams(window.location.search).get("id") || new URLSearchParams(window.location.search).get("_id");
+    }
+
+    // ✅ UploadFile fonksiyonu (controller URL'sini direkt alır, ekleme yapmaz)
+    function uploadFile(file, successCallback, errorCallback) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        $.ajax({
+            url: '/Home/UploadFile',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                if (response.success) {
+                    // 🔥 Controller’dan dönen tam URL direkt atanır
+                    successCallback(response.filePath);
+                } else {
+                    errorCallback(response.message);
+                }
+            },
+            error: function () {
+                errorCallback("Sunucu hatası oluştu.");
+            }
+        });
+    }
+
+    // Görsel yükleme
+    $("#imageFile").on("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        uploadFile(file, function (url) {
+            $("#imageUrl").val(url);
+            $("#imagePreview").html(`<img src="${url}" alt="Kapak" style="width:80px; height:100px; object-fit:cover;" />`);
+        }, function (err) {
+            alert("Görsel yükleme hatası: " + err);
+        });
+    });
+
+    // PDF yükleme
+    $("#pdfFile").on("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+        if (file.type !== "application/pdf") {
+            alert("Lütfen PDF dosyası seçin.");
+            return;
+        }
+
+        uploadFile(file, function (url) {
+            $("#pdfUrl").val(url);
+            $("#pdfPreview").html(`<a href="${url}" target="_blank" class="btn btn-sm btn-outline-primary">PDF Görüntüle</a>`);
+        }, function (err) {
+            alert("PDF yükleme hatası: " + err);
+        });
+    });
+
+    // Katalogları listele
+    function loadCatalogs() {
+        const companyId = getCompanyId();
+        const paramList = [{ Key: "_companyid", Value: companyId.toString() }];
+
+        $.ajax({
+            url: "/CompanyCatalog/GetCatalogsByCompanyId",
+            method: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(paramList),
+            success: function (res) {
+                let catalogs = [];
+                try { catalogs = JSON.parse(res.response || "[]"); } catch { }
+                let html = "";
+                catalogs.forEach(catalog => {
+                    html += `
+                        <tr>
+                            <td>${catalog.Id}</td>
+                            <td>${catalog.Title}</td>
+                            <td><img src="${catalog.Imageurl}" style="width:60px; height:80px; object-fit:cover;" /></td>
+                            <td><a href="${catalog.Fileurl}" target="_blank" class="btn btn-sm btn-outline-primary">PDF</a></td>
+                            <td>
+                                <button class="btn btn-sm btn-warning me-2" onclick="editCatalog(${catalog.Id})">Düzenle</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteCatalog(${catalog.Id}, event)">Sil</button>
+                            </td>
+                        </tr>`;
+                });
+                $("#catalogTableBody").html(html || '<tr><td colspan="5" class="text-center text-muted">Katalog bulunamadı.</td></tr>');
+            }
+        });
+    }
+
+    // Düzenleme
+    function editCatalog(id) {
+        $.ajax({
+            url: "/CompanyCatalog/GetCompanyCatalogById",
+            method: "POST",
+            contentType: "application/json",
+            data: JSON.stringify([{ Key: "_id", Value: id.toString() }]),
+            success: function (res) {
+                let catalog = {};
+                try { catalog = typeof res.response === "string" ? JSON.parse(res.response) : res.response; } catch { }
+
+                $('#catalogModalLabel').text('Katalog Düzenle');
+                $('#catalogId').val(catalog.Id);
+                $('#catalogName').val(catalog.Title);
+                $('#imageUrl').val(catalog.Imageurl || "");
+                $('#pdfUrl').val(catalog.Fileurl || "");
+
+                if (catalog.Imageurl) {
+                    $("#imagePreview").html(`<img src="${catalog.Imageurl}" style="width:80px; height:100px; object-fit:cover;" />`);
+                }
+                if (catalog.Fileurl) {
+                    $("#pdfPreview").html(`<a href="${catalog.Fileurl}" target="_blank" class="btn btn-sm btn-outline-primary">PDF Görüntüle</a>`);
+                }
+
+                $('#catalogModal').modal('show');
+            }
+        });
+    }
+
+    // Silme
+    function deleteCatalog(id, event) {
+        if (!confirm("Bu katalog kalıcı olarak silinecek. Emin misiniz?")) return;
+
+        $.ajax({
+            url: "/CompanyCatalog/DeleteCompanyCatalogById",
+            method: "POST",
+            contentType: "application/json",
+            data: JSON.stringify([{ Key: "_id", Value: id.toString() }]),
+            success: function (res) {
+                if (res.status) {
+                    loadCatalogs();
+                    alert("Katalog silindi!");
+                } else {
+                    alert("Hata: " + res.message);
+                }
+            }
+        });
+    }
+
+    // Kaydetme
+    function saveCatalog() {
+        const catalogId = $("#catalogId").val();
+        const companyId = getCompanyId();
+        const title = $("#catalogName").val().trim();
+        const imageUrl = $("#imageUrl").val();
+        const pdfUrl = $("#pdfUrl").val();
+
+        if (!title || !pdfUrl) {
+            alert("Katalog adı ve PDF dosyası zorunludur.");
+            return;
+        }
+
+        const paramList = [
+            { Key: "_companyid", Value: companyId.toString() },
+            { Key: "_title", Value: title },
+            { Key: "_imageurl", Value: imageUrl },
+            { Key: "_fileurl", Value: pdfUrl }
+        ];
+        if (catalogId) paramList.push({ Key: "_id", Value: catalogId });
+
+        const url = catalogId ? "/CompanyCatalog/UpdateCompanyCatalogById" : "/CompanyCatalog/AddCompanyCatalog";
+
+        $.ajax({
+            url: url,
+            method: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(paramList),
+            success: function (res) {
+                if (res.status) {
+                    $("#catalogModal").modal("hide");
+                    resetForm();
+                    loadCatalogs();
+                    alert("Katalog kaydedildi!");
+                } else {
+                    alert("Hata: " + res.message);
+                }
+            }
+        });
+    }
+
+    function resetForm() {
+        $("#catalogForm")[0].reset();
+        $("#catalogId").val("");
+        $("#imageUrl, #pdfUrl").val("");
+        $("#imagePreview, #pdfPreview").empty();
+        $("#catalogModalLabel").text("Yeni Katalog Ekle");
+    }
+
+    $(document).ready(function () {
+        loadCatalogs();
+
+        $("#catalogForm").on("submit", function (e) {
+            e.preventDefault();
+            saveCatalog();
+        });
+
+        $("#catalogModal").on("hidden.bs.modal", function () {
+            resetForm();
+        });
+    });
+</script>

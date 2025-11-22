@@ -1,0 +1,185 @@
+﻿@{
+    ViewData["Title"] = "Ürün Görselleri Düzenle";
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    int productId = (int)ViewBag.ProductId;
+}
+
+<div class="container mt-4">
+    <h3>Ürün Görselleri Düzenle</h3>
+
+    <!-- ✅ Görsel Yükleme Formu -->
+    <form id="uploadForm" enctype="multipart/form-data" class="mb-4">
+        <div class="mb-3">
+            <label for="fileInput" class="form-label">Görsel Seç</label>
+            <input type="file" name="file" id="fileInput" class="form-control" accept="image/*" />
+        </div>
+        <div id="uploadStatus" class="mt-2 text-muted small"></div>
+    </form>
+
+    <!-- ✅ Görsel Bilgileri Formu -->
+    <form id="imageForm">
+        <input type="hidden" id="ProductId" value="@productId" />
+        <input type="hidden" id="ImageUrl" /> <!-- Otomatik doldurulacak -->
+
+        <div class="mb-3">
+            <label for="ImageName" class="form-label">Görsel Adı</label>
+            <input type="text" class="form-control" id="ImageName" />
+        </div>
+
+        <div class="mb-3">
+            <label for="AltTextTurkish" class="form-label">Alt Text (TR)</label>
+            <input type="text" class="form-control" id="AltTextTurkish" />
+        </div>
+
+        <div class="mb-3">
+            <label for="AltTextEnglish" class="form-label">Alt Text (EN)</label>
+            <input type="text" class="form-control" id="AltTextEnglish" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnAddImage" disabled>Görsel Ekle</button>
+    </form>
+
+    <div class="mt-4">
+        <h5>Eklenen Görseller</h5>
+        <ul id="imageList" class="list-group"></ul>
+    </div>
+
+    <button id="btnContinue" class="btn btn-success mt-3 float-end">Kaydet ve Devam Et</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        var productId = $('#ProductId').val();
+
+        loadImages();
+
+        function loadImages() {
+            $.ajax({
+                url: '/CompanyProducts/GetImagesByProductId',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify([{ key: "_productid", value: productId }]),
+                success: function (res) {
+                    $('#imageList').empty();
+                    var response = typeof res.response === "string" ? JSON.parse(res.response) : res.response;
+
+                    if (res.status && response && response.length > 0) {
+                        response.forEach(function (img) {
+                            $('#imageList').append(
+                                `<li class="list-group-item d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
+                                        <img src="${img.Imageurl}" alt="${img.Imagename || "Ürün Görseli"}"
+                                             style="height: 50px; width: auto; margin-right: 10px;" />
+                                        <div>
+                                            ${img.Imagename ? img.Imagename + '<br/>' : ''}
+                                            <span class="text-muted small">${img.Alttextturkish || ""}</span>
+                                            <a href="${img.Imageurl}" class="ms-2" target="_blank">Görseli Aç</a>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteImage('${img.Id}')">Sil</button>
+                                </li>`
+                            );
+                        });
+                    } else {
+                        $('#imageList').append('<li class="list-group-item text-muted">Henüz görsel eklenmemiş.</li>');
+                    }
+                },
+                error: function () {
+                    $('#imageList').append('<li class="list-group-item text-danger">Görseller yüklenemedi.</li>');
+                }
+            });
+        }
+
+        // 🔹 Dosya seçilince otomatik yükle
+        $("#fileInput").change(function () {
+            var file = $("#fileInput")[0].files[0];
+            if (!file) return;
+
+            var formData = new FormData();
+            formData.append("file", file);
+
+            $("#uploadStatus").text("Yükleniyor...");
+
+            $.ajax({
+                url: '/Home/UploadFile',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.success) {
+                        $("#uploadStatus").html(`<span class="text-success">${response.message}</span>`);
+                        $("#ImageUrl").val(response.filePath); // ✅ URL otomatik yazılıyor
+                        $("#btnAddImage").prop("disabled", false); // ekleme aktif
+                    } else {
+                        $("#uploadStatus").html(`<span class="text-danger">${response.message}</span>`);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Hata: " + error);
+                    $("#uploadStatus").html(`<span class="text-danger">Yükleme başarısız.</span>`);
+                }
+            });
+        });
+
+        // 🔹 Görsel ekleme
+        $('#imageForm').on('submit', function (e) {
+            e.preventDefault();
+
+            var data = [
+                { key: "_productid", value: $('#ProductId').val() },
+                { key: "_imagename", value: $('#ImageName').val() },
+                { key: "_alttextturkish", value: $('#AltTextTurkish').val() },
+                { key: "_alttextenglish", value: $('#AltTextEnglish').val() },
+                { key: "_imageurl", value: $('#ImageUrl').val() }
+            ];
+
+            $.ajax({
+                url: '/CompanyProducts/AddProductImage',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function (res) {
+                    if (res.status) {
+                        $('#imageForm')[0].reset();
+                        $("#btnAddImage").prop("disabled", true);
+                        $("#uploadStatus").text("");
+                        $("#fileInput").val("");
+                        loadImages();
+                    } else {
+                        alert("Hata: " + res.message);
+                    }
+                },
+                error: function () {
+                    alert("Sunucu hatası oluştu.");
+                }
+            });
+        });
+
+        // 🔹 Görsel silme
+        window.deleteImage = function (imageId) {
+            if (!confirm("Bu görseli silmek istediğinize emin misiniz?")) return;
+            $.ajax({
+                url: '/CompanyProducts/DeleteImageById',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify([{ key: "_id", value: String(imageId) }]),
+                success: function (res) {
+                    if (res.status) {
+                        loadImages();
+                    } else {
+                        alert("Hata: " + res.message);
+                    }
+                },
+                error: function () {
+                    alert("Silme işlemi sırasında hata oluştu.");
+                }
+            });
+        }
+
+        $('#btnContinue').click(function () {
+            window.history.back();
+        });
+    });
+</script>

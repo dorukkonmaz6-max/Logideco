@@ -1,0 +1,127 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Giriş Yap - Archideco</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/Alogin.css" />
+</head>
+<body>
+    <div class="bg-left"></div>
+    <div class="bg-right"></div>
+
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <div class="login-logo">
+                <img src="~/images/logo.PNG" alt="Logo" />
+            </div>
+            <h5 class="mt-3 text-start">Giriş Yap</h5>
+            <p class="text-muted text-start">Archideco Portalına giriş yapın</p>
+        </div>
+
+        <!-- Uyarı -->
+        <div id="loginAlert" class="alert d-none" role="alert"></div>
+
+        <form id="loginForm" method="post" action="/Home/Index">
+            <div class="mb-3">
+                <label class="form-label">E-posta Adresiniz</label>
+                <!-- Controller param adı: _userName -->
+                <input type="email" id="tbEmail" name="_userName" class="form-control rounded-5" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Şifre</label>
+                <!-- Controller param adı: _password -->
+                <input type="password" id="tbPassword" name="_password" class="form-control rounded-5" required />
+            </div>
+
+            <div class="mb-3 d-flex justify-content-between align-items-center">
+                <div class="form-check remember-me">
+                    <input class="form-check-input" type="checkbox" id="rememberMe" checked />
+                    <label class="form-check-label" for="rememberMe">Beni Hatırla</label>
+                </div>
+            </div>
+            <a href="#" class="forgot-pass text-primary mb-4">Şifreni unuttun mu?</a>
+
+            <div class="recaptcha-box">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="notRobot" />
+                    <label class="form-check-label" for="notRobot">I'm not a robot</label>
+                </div>
+                <small class="text-muted d-block mt-1">reCAPTCHA<br /><a href="#">Privacy</a> - <a href="#">Terms</a></small>
+            </div>
+
+            <button type="submit" id="loginBtn" class="btn login-btn w-100 text-white rounded-5">GİRİŞ YAP</button>
+        </form>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        (function () {
+            const $form = $('#loginForm');
+            const $btn = $('#loginBtn');
+            const $alert = $('#loginAlert');
+
+            function showAlert(type, text) {
+                $alert.removeClass('d-none alert-danger alert-success')
+                      .addClass('alert-' + type)
+                      .text(text);
+            }
+            function clearAlert() {
+                $alert.addClass('d-none').text('');
+            }
+
+            $form.on('submit', function (e) {
+                e.preventDefault();
+                clearAlert();
+
+                const email = $('#tbEmail').val()?.trim();
+                const password = $('#tbPassword').val()?.trim();
+                const robotOk = $('#notRobot').is(':checked');
+
+                if (!email || !password) {
+                    showAlert('danger', 'E-posta ve şifre zorunludur.');
+                    return;
+                }
+                if (!robotOk) {
+                    showAlert('danger', 'Lütfen robot olmadığınızı onaylayın.');
+                    return;
+                }
+
+                $btn.prop('disabled', true).text('Giriş yapılıyor...');
+
+                $.ajax({
+                    url: '/Login/UserLogin',
+                    method: 'POST',
+                    dataType: 'json',
+                    data: {
+                        _userName: email,
+                        _password: password,
+                    }
+                })
+                .done(function (res) {
+                    const ok = (res && (res.Status === true || res.status === true));
+                    const msg = (res && (res.Message || res.message)) || '';
+
+                    if (ok) {
+                        // Cookie’ler controller’da set ediliyor → /Home/Index’e geç
+                        window.location.href = '/Home/Index';
+                    } else {
+                        showAlert('danger', msg || 'Email veya şifre hatalı.');
+                    }
+                })
+                .fail(function () {
+                    showAlert('danger', 'Sunucuya ulaşılamadı. Lütfen tekrar deneyin.');
+                })
+                .always(function () {
+                    $btn.prop('disabled', false).text('GİRİŞ YAP');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

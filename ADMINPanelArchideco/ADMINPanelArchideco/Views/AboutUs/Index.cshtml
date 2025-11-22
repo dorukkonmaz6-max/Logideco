@@ -1,0 +1,197 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+<head>
+    <link href="~/css/Aaboutus.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+
+    <style>
+        .swal2-popup {
+            background: #ffff !important;
+            color: #333 !important;
+        }
+
+        .swal2-title, .swal2-icon {
+            color: #ff4d00 !important;
+        }
+
+        .swal2-styled.swal2-confirm {
+            background-color: #ff4d00 !important;
+        }
+
+        .swal2-styled.swal2-cancel {
+            background-color: #ffb8a5 !important;
+        }
+
+        .section {
+            background: #fff;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #eee;
+        }
+
+        .is-invalid + .invalid-feedback {
+            display: block;
+        }
+
+        #preview {
+            max-width: 400px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<div class="container py-1">
+    <h3 class="mb-4">Hakkımızda</h3>
+
+    <form id="aboutUsForm" novalidate>
+        <input type="hidden" id="aboutUsId" />
+        <input type="hidden" id="imageurl" />
+
+        <div class="section rounded-4">
+            <h5>Görsel Yükle <span class="text-muted">(1200 x 288)</span> <span class="text-danger">*</span></h5>
+
+            <div class="input-group mt-2">
+                <input type="file" class="form-control" id="fileInput" accept="image/*" />
+                <button type="button" class="btn btn-primary" id="btnUpload">Yükle</button>
+            </div>
+
+            <div class="mt-3">
+                <img id="preview" src="#" alt="Yüklenen Görsel Önizleme" class="d-none" />
+            </div>
+        </div>
+
+        <div class="section rounded-4">
+            <h5>Hakkımızda Yazısı (Türkçe) <span class="text-danger">*</span></h5>
+            <textarea class="form-control" rows="8" id="contentturkish" required></textarea>
+            <div class="invalid-feedback">Bu alan zorunludur.</div>
+        </div>
+
+        <div class="section rounded-4">
+            <h5>Hakkımızda Metni (İngilizce) <span class="text-danger">*</span></h5>
+            <textarea class="form-control" rows="8" id="contentenglish" required></textarea>
+            <div class="invalid-feedback">This field is required.</div>
+        </div>
+
+        <div class="text-end mt-3">
+            <button type="submit" class="btn btn-dark rounded-5">Kaydet</button>
+        </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function setInvalid($el, show) {
+        if (show) $el.addClass('is-invalid');
+        else $el.removeClass('is-invalid');
+    }
+
+    function validateForm() {
+        const $tr = $('#contentturkish');
+        const $en = $('#contentenglish');
+        const $img = $('#imageurl');
+        let ok = true;
+
+        if (($img.val() || '').trim().length === 0) ok = false;
+        setInvalid($tr, ($tr.val() || '').trim().length === 0);
+        setInvalid($en, ($en.val() || '').trim().length === 0);
+
+        if (($tr.val() || '').trim().length === 0 || ($en.val() || '').trim().length === 0) ok = false;
+
+        if (!ok) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Eksik Alanlar',
+                text: 'Lütfen tüm alanları doldurun ve bir görsel yükleyin.'
+            });
+        }
+
+        return ok;
+    }
+
+    $(document).ready(function () {
+        // Mevcut verileri getir
+        $.post('/AboutUs/GetAllAboutUs', {}, function (response) {
+            if (response.status) {
+                var aboutList = JSON.parse(response.response || '[]');
+                if (aboutList.length > 0) {
+                    var about = aboutList[0];
+                    $("#aboutUsId").val(about.Id || '');
+                    $("#contentturkish").val(about.Contentturkish || '');
+                    $("#contentenglish").val(about.Contentenglish || '');
+                    $("#imageurl").val(about.Imageurl || '');
+                    if (about.Imageurl) {
+                        $("#preview").attr("src", about.Imageurl).removeClass("d-none");
+                    }
+                }
+            }
+        });
+
+        // Görsel yükleme
+        $("#btnUpload").click(function () {
+            var file = $("#fileInput")[0].files[0];
+            if (!file) {
+                Swal.fire('Uyarı', 'Lütfen bir dosya seçin.', 'warning');
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append("file", file);
+
+            $.ajax({
+                url: '/Home/UploadFile',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (res.success) {
+                        $("#imageurl").val(res.filePath);
+                        $("#preview").attr("src", res.filePath).removeClass("d-none");
+                        Swal.fire('Başarılı', 'Dosya başarıyla yüklendi.', 'success');
+                    } else {
+                        Swal.fire('Hata', res.message || 'Dosya yüklenemedi.', 'error');
+                    }
+                },
+                error: function (xhr, status, err) {
+                    Swal.fire('Hata', 'Sunucu hatası: ' + (err || status), 'error');
+                }
+            });
+        });
+
+        // Form gönderimi
+        $("#aboutUsForm").submit(function (e) {
+            e.preventDefault();
+            if (!validateForm()) return;
+
+            var data = {
+                id: $("#aboutUsId").val(),
+                imageUrl: $("#imageurl").val().trim(),
+                contentTurkish: $("#contentturkish").val().trim(),
+                contentEnglish: $("#contentenglish").val().trim()
+            };
+
+            $.post('/AboutUs/UpdateAboutUsById', data, function (response) {
+                if (response.status) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Başarılı',
+                        text: 'Hakkımızda bilgisi güncellendi.',
+                        confirmButtonText: 'Tamam'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire('Hata', response.message || 'Güncelleme başarısız.', 'error');
+                }
+            }).fail((xhr, status, error) => {
+                Swal.fire('Hata', 'Sunucu hatası: ' + (error || status), 'error');
+            });
+        });
+    });
+</script>

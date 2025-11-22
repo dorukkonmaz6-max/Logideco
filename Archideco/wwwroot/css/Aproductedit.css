@@ -1,0 +1,35 @@
+﻿
+body {
+    background-color: #f8f9fa;
+}
+
+.imagewidth {
+    max-width: 100px;
+}
+  
+.section {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+}
+
+.form-label {
+    font-weight: 500;
+}
+
+.table th,
+.table td {
+    vertical-align: middle;
+}
+
+.img-preview {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 0.25rem;
+    border: 1px solid #ddd;
+}
+
+

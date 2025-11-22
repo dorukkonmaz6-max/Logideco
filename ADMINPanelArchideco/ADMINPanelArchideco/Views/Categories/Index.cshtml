@@ -1,0 +1,928 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kategoriler</title>
+
+    <link href="~/css/Acategories.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .sub-category-icon {
+            width: 25px;
+            height: 25px;
+            object-fit: cover;
+            border-radius: 3px;
+        }
+
+        .btn-xs {
+            padding: 2px 6px;
+            font-size: 0.65rem;
+        }
+
+            .btn-xs i {
+                font-size: 0.6rem;
+            }
+
+        .upload-section {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .upload-section:hover {
+                border-color: #007bff;
+                background-color: #f8f9fa;
+            }
+
+            .upload-section.dragover {
+                border-color: #007bff;
+                background-color: #e3f2fd;
+                transform: scale(1.02);
+            }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+            .file-input-wrapper input[type=file] {
+                display: none;
+            }
+
+        .upload-btn {
+            cursor: pointer;
+        }
+
+        .drag-text {
+            color: #6c757d;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .image-preview {
+            max-width: 150px;
+            max-height: 150px;
+            object-fit: contain;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .upload-progress {
+            display: none;
+            margin-top: 10px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+            padding-right: 0px !important;
+        }
+
+        .modal-backdrop {
+            z-index: 1040;
+        }
+
+        .modal {
+            z-index: 1050;
+        }
+
+        .current-category-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #007bff;
+        }
+
+            .current-category-info h6 {
+                margin-bottom: 10px;
+                color: #495057;
+                font-weight: 600;
+            }
+
+            .current-category-info p {
+                margin: 5px 0;
+                color: #6c757d;
+                font-size: 14px;
+            }
+
+            .current-category-info strong {
+                color: #212529;
+            }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="mb-0">Kategoriler</h5>
+            <button type="button" id="yeniKategoriBtn" class="btn btn-warning px-4 rounded-5">
+                <i class="fas fa-plus me-2"></i>Yeni Ana Kategori Ekle
+            </button>
+        </div>
+        <div id="categoryList" class="mt-3"></div>
+    </div>
+
+    <!-- Ana Kategori Ekleme Modalı -->
+    <div class="modal fade" id="kategoriModal" tabindex="-1" aria-labelledby="kategoriModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3 rounded-4">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Yeni Ana Kategori Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="kategoriEkleForm">
+                        <input type="text" id="NameTurkish" class="form-control rounded-pill mb-2" placeholder="Kategori Adı (Türkçe)*" />
+                        <input type="text" id="NameEnglish" class="form-control rounded-pill mb-2" placeholder="Kategori Adı (İngilizce)*" />
+
+                        <div class="upload-section" id="mainCategoryUpload">
+                            <div class="file-input-wrapper">
+                                <input type="file" id="mainCategoryFile" accept="image/*" />
+                                <label for="mainCategoryFile" class="btn btn-outline-primary upload-btn">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i>Görsel Seç
+                                </label>
+                                <div class="drag-text">veya görseli buraya sürükleyin</div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">Önerilen boyut: 288x288px</small>
+                            </div>
+                            <div class="upload-progress">
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="image-preview-container"></div>
+                        </div>
+
+                        <input type="hidden" id="Categoryimageurl" />
+
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-dark px-4 rounded-pill">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                                Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alt Kategori Ekleme Modalı -->
+    <div class="modal fade" id="altKategoriModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3 rounded-4">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Alt Kategori Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="altKategoriForm">
+                        <input type="hidden" id="altKategoriAnaId" />
+                        <input type="text" id="altKategoriAdTr" class="form-control rounded-pill mb-2" placeholder="Alt Kategori Adı (Türkçe)*" />
+                        <input type="text" id="altKategoriAdEn" class="form-control rounded-pill mb-2" placeholder="Alt Kategori Adı (İngilizce)*" />
+
+                        <div class="upload-section" id="subCategoryUpload">
+                            <div class="file-input-wrapper">
+                                <input type="file" id="subCategoryFile" accept="image/*" />
+                                <label for="subCategoryFile" class="btn btn-outline-primary upload-btn">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i>Görsel Seç
+                                </label>
+                                <div class="drag-text">veya görseli buraya sürükleyin</div>
+                            </div>
+                            <div class="upload-progress">
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="image-preview-container"></div>
+                        </div>
+
+                        <input type="hidden" id="altKategoriGorselUrl" />
+
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                                Ekle
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kategori Düzenleme Modalı -->
+    <div class="modal fade" id="kategoridüzenleModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3 rounded-4">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Kategori Düzenle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="current-category-info" id="currentCategoryInfo" style="display: none;">
+                        <h6><i class="fas fa-info-circle me-2"></i>Mevcut Kategori Bilgileri</h6>
+                        <p><strong>Türkçe Adı:</strong> <span id="currentNameTr"></span></p>
+                        <p><strong>İngilizce Adı:</strong> <span id="currentNameEn"></span></p>
+                        <div id="currentImageContainer"></div>
+                    </div>
+
+                    <form id="kategoriDuzenleForm">
+                        <input type="hidden" id="duzenleKategoriId" />
+                        <input type="text" id="duzenleKategoriAdTr" class="form-control rounded-pill mb-2" placeholder="Kategori Adı (Türkçe)*" />
+                        <input type="text" id="duzenleKategoriAdEn" class="form-control rounded-pill mb-2" placeholder="Kategori Adı (İngilizce)*" />
+
+                        <div class="upload-section" id="editCategoryUpload">
+                            <div class="file-input-wrapper">
+                                <input type="file" id="editCategoryFile" accept="image/*" />
+                                <label for="editCategoryFile" class="btn btn-outline-primary upload-btn">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i>Yeni Görsel Seç
+                                </label>
+                                <div class="drag-text">veya görseli buraya sürükleyin</div>
+                            </div>
+                            <div class="upload-progress">
+                                <div class="progress">
+                                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="image-preview-container"></div>
+                        </div>
+
+                        <input type="hidden" id="duzenleKategoriGorselUrl" />
+
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-dark px-4 rounded-pill">
+                                <span class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                                Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            let kategoriModalInstance = null;
+            let altKategoriModalInstance = null;
+            let duzenleModalInstance = null;
+
+            function initializeModals() {
+                kategoriModalInstance = new bootstrap.Modal(document.getElementById('kategoriModal'));
+                altKategoriModalInstance = new bootstrap.Modal(document.getElementById('altKategoriModal'));
+                duzenleModalInstance = new bootstrap.Modal(document.getElementById('kategoridüzenleModal'));
+            }
+
+            function closeModal(modalInstance) {
+                if (modalInstance) {
+                    modalInstance.hide();
+                }
+                setTimeout(cleanupBackdrops, 150);
+            }
+
+            function cleanupBackdrops() {
+                const backdrops = document.querySelectorAll('.modal-backdrop');
+                backdrops.forEach(backdrop => {
+                    backdrop.remove();
+                });
+                document.body.classList.remove('modal-open');
+                document.body.style.paddingRight = '';
+                document.body.style.overflow = '';
+            }
+
+            function uploadFile(file, progressCallback, successCallback, errorCallback) {
+                if (!file) {
+                    errorCallback("Dosya seçilmedi.");
+                    return;
+                }
+
+                if (!file.type.startsWith('image/')) {
+                    errorCallback("Lütfen bir görsel dosyası seçin.");
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    errorCallback("Dosya boyutu 5MB'dan küçük olmalıdır.");
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("file", file);
+
+                $.ajax({
+                    url: '/Home/UploadFile',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    xhr: function () {
+                        const xhr = new window.XMLHttpRequest();
+                        xhr.upload.addEventListener("progress", function (evt) {
+                            if (evt.lengthComputable) {
+                                const percentComplete = (evt.loaded / evt.total) * 100;
+                                progressCallback(percentComplete);
+                            }
+                        }, false);
+                        return xhr;
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            // Controller'dan gelen filePath tam URL, onu kullan
+                            successCallback(response.filePath, response.fileName);
+                        } else {
+                            errorCallback("Upload hatası: " + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        errorCallback("Sunucu hatası: " + error);
+                    }
+                });
+            }
+
+            function setupUploadHandlers(fileInputId, uploadSectionId, urlInputId) {
+                const fileInput = $('#' + fileInputId);
+                const uploadSection = $('#' + uploadSectionId);
+                const urlInput = $('#' + urlInputId);
+
+                fileInput.on('change', function () {
+                    const file = this.files[0];
+                    if (file) {
+                        handleFileUpload(file, uploadSection, urlInput);
+                    }
+                });
+
+                uploadSection.on('click', function (e) {
+                    if (!$(e.target).closest('.image-preview-container').length) {
+                        fileInput.click();
+                    }
+                });
+
+                uploadSection.on('dragover', function (e) {
+                    e.preventDefault();
+                    $(this).addClass('dragover');
+                });
+
+                uploadSection.on('dragleave', function (e) {
+                    e.preventDefault();
+                    $(this).removeClass('dragover');
+                });
+
+                uploadSection.on('drop', function (e) {
+                    e.preventDefault();
+                    $(this).removeClass('dragover');
+                    const files = e.originalEvent.dataTransfer.files;
+                    if (files.length > 0) {
+                        handleFileUpload(files[0], uploadSection, urlInput);
+                    }
+                });
+            }
+
+            function handleFileUpload(file, uploadSection, urlInput) {
+                const progressBar = uploadSection.find('.progress-bar');
+                const uploadProgress = uploadSection.find('.upload-progress');
+                const previewContainer = uploadSection.find('.image-preview-container');
+
+                uploadProgress.show();
+                progressBar.css('width', '0%');
+
+                uploadFile(
+                    file,
+                    function (percent) {
+                        progressBar.css('width', percent + '%');
+                    },
+                    function (fullUrl, fileName) {
+                        urlInput.val(fullUrl);
+                        previewContainer.html(`<img src="${fullUrl}" class="image-preview" alt="Preview" />`);
+                        uploadProgress.hide();
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Başarılı!',
+                            text: 'Görsel başarıyla yüklendi',
+                            timer: 2000,
+                            showConfirmButton: false,
+                            toast: true,
+                            position: 'top-end'
+                        });
+                    },
+                    function (error) {
+                        uploadProgress.hide();
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Hata!',
+                            text: error,
+                            confirmButtonText: 'Tamam'
+                        });
+                    }
+                );
+            }
+
+            function loadCategories() {
+                $.ajax({
+                    url: '/Categories/GetAllCategories',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify([]),
+                    success: function (response) {
+                        if (response.status) {
+                            const cats = JSON.parse(response.response || '[]');
+                            if (!cats.length) {
+                                $('#categoryList').html('<div class="alert alert-warning">Kategori bulunamadı.</div>');
+                                return;
+                            }
+
+                            const main = cats.filter(c => c.Maincategoryid === 0);
+                            const subs = {};
+                            cats.forEach(c => {
+                                if (c.Maincategoryid !== 0) {
+                                    subs[c.Maincategoryid] = subs[c.Maincategoryid] || [];
+                                    subs[c.Maincategoryid].push(c);
+                                }
+                            });
+
+                            let html = '<div class="row">';
+                            main.forEach(m => {
+                                html += `
+                                <div class="col-md-4 mb-4">
+                                    <div class="card h-100 shadow-sm">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <button class="btn btn-sm btn-outline-secondary me-2 edit-category-btn"
+                                                    data-id="${m.Id}" data-nameturkish="${m.Nameturkish}"
+                                                    data-nameenglish="${m.Nameenglish}" data-imageurl="${m.Categoryimageurl}">
+                                                    <i class="fas fa-pen"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger me-2 delete-category-btn" data-id="${m.Id}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                                <img src="${m.Categoryimageurl}" class="category-icon me-2" onerror="this.src='https://dummyimage.com/288x288/000/fff&text=No+Image'" />
+                                                <h6 class="mb-0">${m.Nameturkish}</h6>
+                                            </div>
+                                            <ul class="list-group list-group-flush">`;
+
+                                const children = subs[m.Id] || [];
+                                if (children.length) {
+                                    children.forEach(s => {
+                                        html += `
+                                            <li class="list-group-item px-2 py-1 d-flex align-items-center">
+                                                <button class="btn btn-xs btn-outline-secondary me-2 edit-subcategory-btn"
+                                                    data-id="${s.Id}" data-nameturkish="${s.Nameturkish}"
+                                                    data-nameenglish="${s.Nameenglish}" data-imageurl="${s.Categoryimageurl}">
+                                                    <i class="fas fa-pen"></i>
+                                                </button>
+                                                <button class="btn btn-xs btn-outline-danger me-2 delete-category-btn" data-id="${s.Id}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                                <img src="${s.Categoryimageurl}" class="sub-category-icon me-2" onerror="this.src='https://dummyimage.com/288x288/000/fff&text=No+Image'" />
+                                                ${s.Nameturkish}
+                                            </li>`;
+                                    });
+                                } else {
+                                    html += `<li class="list-group-item text-muted">Alt kategori yok</li>`;
+                                }
+
+                                html += `</ul>
+                                    <div class="text-end mt-2">
+                                        <button class="btn btn-sm btn-primary add-subcategory-btn" data-mainid="${m.Id}">
+                                            <i class="fas fa-plus me-1"></i> Alt Kategori Ekle
+                                        </button>
+                                    </div>
+                                </div></div></div>`;
+                            });
+                            html += '</div>';
+                            $('#categoryList').html(html);
+                        } else {
+                            $('#categoryList').html('<div class="alert alert-danger">Kategori bilgisi alınamadı.</div>');
+                        }
+                    },
+                    error: () => {
+                        $('#categoryList').html('<div class="alert alert-danger">Sunucu hatası oluştu.</div>');
+                    }
+                });
+            }
+
+            function resetModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    const form = modal.querySelector('form');
+                    if (form) form.reset();
+
+                    const previewContainers = modal.querySelectorAll('.image-preview-container');
+                    previewContainers.forEach(container => {
+                        container.innerHTML = '';
+                    });
+
+                    const progressBars = modal.querySelectorAll('.progress-bar');
+                    progressBars.forEach(bar => {
+                        bar.style.width = '0%';
+                    });
+
+                    const uploadProgress = modal.querySelectorAll('.upload-progress');
+                    uploadProgress.forEach(progress => {
+                        progress.style.display = 'none';
+                    });
+
+                    const fileInputs = modal.querySelectorAll('input[type="file"]');
+                    fileInputs.forEach(input => {
+                        input.value = '';
+                    });
+
+                    const uploadSections = modal.querySelectorAll('.upload-section');
+                    uploadSections.forEach(section => {
+                        section.classList.remove('dragover');
+                    });
+
+                    const submitButtons = modal.querySelectorAll('button[type="submit"]');
+                    submitButtons.forEach(button => {
+                        button.disabled = false;
+                    });
+
+                    const spinners = modal.querySelectorAll('.spinner-border');
+                    spinners.forEach(spinner => {
+                        spinner.classList.add('d-none');
+                    });
+
+                    const currentInfo = modal.querySelector('#currentCategoryInfo');
+                    if (currentInfo) {
+                        currentInfo.style.display = 'none';
+                    }
+                }
+            }
+
+            function setupEventHandlers() {
+                $('#yeniKategoriBtn').on('click', function() {
+                    resetModal('kategoriModal');
+                    kategoriModalInstance.show();
+                });
+
+                $(document).on('click', '.add-subcategory-btn', function () {
+                    const mainId = $(this).data('mainid');
+                    $('#altKategoriAnaId').val(mainId);
+                    resetModal('altKategoriModal');
+                    altKategoriModalInstance.show();
+                });
+
+                $(document).on('click', '.edit-category-btn, .edit-subcategory-btn', function () {
+                    const btn = $(this);
+                    const id = btn.data('id');
+                    const nameTurkish = btn.data('nameturkish');
+                    const nameEnglish = btn.data('nameenglish');
+                    const imageUrl = btn.data('imageurl');
+
+                    resetModal('kategoridüzenleModal');
+
+                    $('#currentCategoryInfo').show();
+                    $('#currentNameTr').text(nameTurkish);
+                    $('#currentNameEn').text(nameEnglish);
+                    $('#currentImageContainer').html(`
+                        <p><strong>Mevcut Görsel:</strong></p>
+                        <img src="${imageUrl}" class="image-preview" alt="Mevcut görsel" />
+                    `);
+
+                    $('#duzenleKategoriId').val(id);
+                    $('#duzenleKategoriAdTr').val(nameTurkish);
+                    $('#duzenleKategoriAdEn').val(nameEnglish);
+                    $('#duzenleKategoriGorselUrl').val(imageUrl);
+
+                    const previewContainer = $('#editCategoryUpload .image-preview-container');
+                    if (imageUrl && imageUrl !== 'https://dummyimage.com/288x288/000/fff&text=Kategori') {
+                        previewContainer.html(`<img src="${imageUrl}" class="image-preview" alt="Mevcut görsel" />`);
+                    }
+
+                    duzenleModalInstance.show();
+                });
+
+                $(document).on('click', '.delete-category-btn', function () {
+                    const id = $(this).data('id');
+                    Swal.fire({
+                        title: 'Emin misiniz?',
+                        text: "Bu kategoriyi silmek istediğinize emin misiniz?",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Evet, Sil!',
+                        cancelButtonText: 'İptal'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: '/Categories/DeleteCategoryById',
+                                type: 'POST',
+                                contentType: 'application/json',
+                                data: JSON.stringify([{ Key: "_id", Value: id.toString() }]),
+                                success: res => {
+                                    if (res.status) {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Silindi!',
+                                            text: 'Kategori başarıyla silindi.',
+                                            timer: 2000,
+                                            showConfirmButton: false
+                                        });
+                                        loadCategories();
+                                    } else {
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Hata!',
+                                            text: 'Silinemedi: ' + (res.message || ''),
+                                            confirmButtonText: 'Tamam'
+                                        });
+                                    }
+                                },
+                                error: () => {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Hata!',
+                                        text: 'Sunucu hatası oluştu.',
+                                        confirmButtonText: 'Tamam'
+                                    });
+                                }
+                            });
+                        }
+                    });
+                });
+
+                $('#kategoriEkleForm').on('submit', function (e) {
+                    e.preventDefault();
+                    const tr = $('#NameTurkish').val().trim();
+                    const en = $('#NameEnglish').val().trim();
+                    const img = $('#Categoryimageurl').val().trim();
+
+                    if (!tr || !en) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Uyarı!',
+                            text: 'Gerekli alanlar boş olamaz.',
+                            confirmButtonText: 'Tamam'
+                        });
+                        return;
+                    }
+
+                    if (!img) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Uyarı!',
+                            text: 'Lütfen bir görsel yükleyin.',
+                            confirmButtonText: 'Tamam'
+                        });
+                        return;
+                    }
+
+                    const submitButton = $(this).find('button[type="submit"]');
+                    const spinner = submitButton.find('.spinner-border');
+
+                    submitButton.prop('disabled', true);
+                    spinner.removeClass('d-none');
+
+                    const params = [
+                        { Key: "_nameturkish", Value: tr },
+                        { Key: "_nameenglish", Value: en },
+                        { Key: "_categoryimageurl", Value: img }
+                    ];
+
+                    $.ajax({
+                        url: '/Categories/AddCategory',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify(params),
+                        success: res => {
+                            if (res.status) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Başarılı!',
+                                    text: 'Ana kategori başarıyla eklendi.',
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                                closeModal(kategoriModalInstance);
+                                loadCategories();
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Hata!',
+                                    text: 'Eklenemedi: ' + (res.message || ''),
+                                    confirmButtonText: 'Tamam'
+                                });
+                            }
+                        },
+                        error: () => {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Hata!',
+                                text: 'Sunucu hatası oluştu.',
+                                confirmButtonText: 'Tamam'
+                            });
+                        },
+                        complete: function () {
+                            submitButton.prop('disabled', false);
+                            spinner.addClass('d-none');
+                        }
+                    });
+                });
+
+                $('#altKategoriForm').on('submit', function (e) {
+                    e.preventDefault();
+                    const nameTr = $('#altKategoriAdTr').val().trim();
+                    const nameEn = $('#altKategoriAdEn').val().trim();
+                    const imageUrl = $('#altKategoriGorselUrl').val().trim();
+                    const mainId = $('#altKategoriAnaId').val().trim();
+
+                    if (!nameTr || !nameEn || !mainId) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Uyarı!',
+                            text: 'Lütfen tüm gerekli alanları doldurun.',
+                            confirmButtonText: 'Tamam'
+                        });
+                        return;
+                    }
+
+                    if (!imageUrl) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Uyarı!',
+                            text: 'Lütfen bir görsel yükleyin.',
+                            confirmButtonText: 'Tamam'
+                        });
+                        return;
+                    }
+
+                    const submitButton = $(this).find('button[type="submit"]');
+                    const spinner = submitButton.find('.spinner-border');
+
+                    submitButton.prop('disabled', true);
+                    spinner.removeClass('d-none');
+
+                    const params = [
+                        { Key: "_nameturkish", Value: nameTr },
+                        { Key: "_nameenglish", Value: nameEn },
+                        { Key: "_categoryimageurl", Value: imageUrl },
+                        { Key: "_maincategoryid", Value: mainId }
+                    ];
+
+                    $.ajax({
+                        url: '/Categories/AddSubCategory',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify(params),
+                        success: function (response) {
+                            if (response.status) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Başarılı!',
+                                    text: 'Alt kategori başarıyla eklendi.',
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                                closeModal(altKategoriModalInstance);
+                                loadCategories();
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Hata!',
+                                    text: response.Message || 'Bilinmeyen hata oluştu.',
+                                    confirmButtonText: 'Tamam'
+                                });
+                            }
+                        },
+                        error: function (xhr) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Hata!',
+                                text: 'Sunucu hatası: ' + xhr.responseText,
+                                confirmButtonText: 'Tamam'
+                            });
+                        },
+                        complete: function () {
+                            submitButton.prop('disabled', false);
+                            spinner.addClass('d-none');
+                        }
+                    });
+                });
+
+                $('#kategoriDuzenleForm').on('submit', function (e) {
+                    e.preventDefault();
+                    const id = $('#duzenleKategoriId').val();
+                    const tr = $('#duzenleKategoriAdTr').val().trim();
+                    const en = $('#duzenleKategoriAdEn').val().trim();
+                    const img = $('#duzenleKategoriGorselUrl').val().trim();
+
+                    if (!tr || !en) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Uyarı!',
+                            text: 'Gerekli alanlar boş olamaz.',
+                            confirmButtonText: 'Tamam'
+                        });
+                        return;
+                    }
+
+                    if (!img) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Uyarı!',
+                            text: 'Lütfen bir görsel yükleyin.',
+                            confirmButtonText: 'Tamam'
+                        });
+                        return;
+                    }
+
+                    const submitButton = $(this).find('button[type="submit"]');
+                    const spinner = submitButton.find('.spinner-border');
+
+                    submitButton.prop('disabled', true);
+                    spinner.removeClass('d-none');
+
+                    const params = [
+                        { Key: "_id", Value: id },
+                        { Key: "_nameturkish", Value: tr },
+                        { Key: "_nameenglish", Value: en },
+                        { Key: "_categoryimageurl", Value: img }
+                    ];
+
+                    $.ajax({
+                        url: '/Categories/UpdateCategoryById',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify(params),
+                        success: res => {
+                            if (res.status) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Başarılı!',
+                                    text: 'Kategori başarıyla güncellendi.',
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                                closeModal(duzenleModalInstance);
+                                loadCategories();
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Hata!',
+                                    text: 'Güncellenemedi: ' + (res.message || ''),
+                                    confirmButtonText: 'Tamam'
+                                });
+                            }
+                        },
+                        error: (xhr, status, error) => {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Hata!',
+                                text: 'Sunucu hatası oluştu: ' + error,
+                                confirmButtonText: 'Tamam'
+                            });
+                        },
+                        complete: function () {
+                            submitButton.prop('disabled', false);
+                            spinner.addClass('d-none');
+                        }
+                    });
+                });
+            }
+
+            function initializePage() {
+                initializeModals();
+                setupUploadHandlers('mainCategoryFile', 'mainCategoryUpload', 'Categoryimageurl');
+                setupUploadHandlers('subCategoryFile', 'subCategoryUpload', 'altKategoriGorselUrl');
+                setupUploadHandlers('editCategoryFile', 'editCategoryUpload', 'duzenleKategoriGorselUrl');
+                setupEventHandlers();
+                loadCategories();
+                cleanupBackdrops();
+            }
+
+            initializePage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    var companyId = ViewBag.CompanyId ?? "";
+}
+
+<div class="container-fluid py-4">
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-dark">Firmalar</a></li>
+            <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-dark">Moroco</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Ürün Ekle</li>
+        </ol>
+    </nav>
+
+    <form id="productForm" novalidate>
+        <input type="hidden" id="Companyid" value="@companyId" />
+
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Ürün Bilgileri</h5>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="Nameturkish" class="form-label">Ürün adı (Türkçe)*</label>
+                        <input type="text" class="form-control" id="Nameturkish" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="Nameenglish" class="form-label">Ürün adı (İngilizce)*</label>
+                        <input type="text" class="form-control" id="Nameenglish" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="Productcode" class="form-label">Ürün Kodu*</label>
+                        <input type="text" class="form-control" id="Productcode" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="Minorder" class="form-label">Minimum Sipariş Sayısı*</label>
+                        <input type="number" min="1" class="form-control" id="Minorder" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="Deliverytime" class="form-label">Teslim Süresi (Gün)*</label>
+                        <input type="number" min="1" class="form-control" id="Deliverytime" required />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Ürün Açıklaması</h5>
+
+                <div class="mb-3">
+                    <label for="Descriptionturkish" class="form-label">Açıklama (Türkçe)*</label>
+                    <textarea class="form-control" id="Descriptionturkish" rows="4" required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="Descriptionenglish" class="form-label">Açıklama (İngilizce)*</label>
+                    <textarea class="form-control" id="Descriptionenglish" rows="4" required></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mb-4">
+            <button type="button" id="btnSave" class="btn btn-primary rounded-4">
+                <i class="fas fa-save me-2"></i>Devam Et
+            </button>
+        </div>
+    </form>
+</div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(function () {
+            $("#btnSave").click(function () {
+                if (!$("#productForm")[0].checkValidity()) {
+                    $("#productForm")[0].reportValidity();
+                    return;
+                }
+
+                var data = [
+                    { key: "_companyId", value: $("#Companyid").val() },
+                    { key: "_nameTurkish", value: $("#Nameturkish").val() },
+                    { key: "_nameEnglish", value: $("#Nameenglish").val() },
+                    { key: "_productCode", value: $("#Productcode").val() },
+                    { key: "_minOrder", value: $("#Minorder").val() },
+                    { key: "_deliveryTime", value: $("#Deliverytime").val() },
+                    { key: "_descriptionTurkish", value: $("#Descriptionturkish").val() },
+                    { key: "_descriptionEnglish", value: $("#Descriptionenglish").val() }
+                ];
+
+                $.ajax({
+                    type: "POST",
+                    url: "/CompanyProducts/AddNewProduct",
+                    contentType: "application/json",
+                    data: JSON.stringify(data),
+                        success: function(res) {
+                        if (typeof res === "string") {
+                            res = JSON.parse(res);
+                        }
+
+                        if (res.status) {
+                            var product = JSON.parse(res.response);
+
+                            if (product && product.Id) {
+                                window.location.href = '/CompanyProducts/SelectProductCategory/' + product.Id;
+                            } else {
+                                alert("Ürün ID alınamadı.");
+                            }
+                        } else {
+                            alert("Hata: " + (res.Message || "Ürün ekleme başarısız."));
+                        }
+                    },
+
+                });
+            });
+        });
+    </script>
+

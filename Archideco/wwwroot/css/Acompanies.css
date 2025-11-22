@@ -1,0 +1,22 @@
+﻿.btn-peach {
+    background-color: #f18e7e;
+    color: white;
+}
+
+.btn-peach:hover {
+    background-color: #e27868;
+    color: white;
+}
+
+.company-logo {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #000;
+    border-color: #000;
+}
+

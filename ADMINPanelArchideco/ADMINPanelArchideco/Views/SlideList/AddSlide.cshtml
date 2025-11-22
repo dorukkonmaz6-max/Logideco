@@ -1,0 +1,191 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+<div class="container my-1">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">Anasayfa</li>
+            <li class="breadcrumb-item">Slider</li>
+            <li class="breadcrumb-item active" aria-current="page">Slide Ekle</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-body">
+
+            <form id="slideAddForm">
+                <h5 class="mb-3">Slide Ekle</h5>
+
+                <!-- Görsel Yükleme -->
+                <div class="mb-3">
+                    <label class="form-label">Slider Görseli</label>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.gif,.svg">
+                        <button type="button" id="btnUpload" class="btn btn-outline-dark">Yükle</button>
+                    </div>
+
+                    <input type="hidden" id="imageUrl" />
+
+                    <div id="imgPreviewWrap" class="mt-2" style="display:none;">
+                        <img id="imgPreview" src="" alt="Önizleme" style="max-height:120px;border-radius:8px;">
+                        <div class="small text-muted mt-1" id="imgInfo"></div>
+                    </div>
+                </div>
+
+                <!-- Başlıklar -->
+                <div class="mb-3">
+                    <label for="titleTr" class="form-label">Başlık (Türkçe)</label>
+                    <input type="text" class="form-control rounded-5" id="titleTr" required>
+                </div>
+                <div class="mb-3">
+                    <label for="titleEn" class="form-label">Başlık (İngilizce)</label>
+                    <input type="text" class="form-control rounded-5" id="titleEn" required>
+                </div>
+
+                <!-- Açıklamalar -->
+                <div class="mb-3">
+                    <label for="descTr" class="form-label">Açıklama (Türkçe)</label>
+                    <input type="text" class="form-control rounded-5" id="descTr" required>
+                </div>
+                <div class="mb-3">
+                    <label for="descEn" class="form-label">Açıklama (İngilizce)</label>
+                    <input type="text" class="form-control rounded-5" id="descEn" required>
+                </div>
+
+                <!-- Buton Yazıları -->
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="buttonTextTr" class="form-label">Buton Yazısı (Türkçe)</label>
+                        <input type="text" class="form-control rounded-5" id="buttonTextTr" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="buttonTextEn" class="form-label">Buton Yazısı (İngilizce)</label>
+                        <input type="text" class="form-control rounded-5" id="buttonTextEn" required>
+                    </div>
+                </div>
+
+                <!-- Buton Link -->
+                <div class="mb-3">
+                    <label for="buttonUrl" class="form-label">Buton Yönlendirme Linki</label>
+                    <input type="url" class="form-control rounded-5" id="buttonUrl" required>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-dark rounded-5 ms-auto">Yayınla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Libs -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // SweetAlert temel ayarları
+    const swalBase = Swal.mixin({
+        confirmButtonColor: "#ff4d00",
+        cancelButtonColor: "#6c757d",
+        buttonsStyling: true
+    });
+
+    // ApiResult uyumlu kontrol
+    function isOk(res) {
+        return res && (res.Status === true || res.status === true || res.success === true);
+    }
+
+    // Backend tam URL döndürdüğü için sadece direkt alıyoruz
+    function pickFileUrl(res) {
+        const r = res.Response || res.response || res;
+        if (!r) return null;
+        if (r.fileUrl) return r.fileUrl;
+        if (r.filePath) return r.filePath; // Tam URL
+        return null;
+    }
+
+    $(function () {
+        // 🔹 Görsel Yükleme
+        $("#btnUpload").on("click", function () {
+            const f = $("#fileInput")[0].files[0];
+            if (!f) {
+                swalBase.fire("Uyarı", "Lütfen bir dosya seçin.", "warning");
+                return;
+            }
+
+            const fd = new FormData();
+            fd.append("file", f);
+
+            $.ajax({
+                url: "/Home/UploadFile",
+                type: "POST",
+                data: fd,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (isOk(res)) {
+                        const url = pickFileUrl(res);
+                        if (!url) {
+                            swalBase.fire("Hata", "Yükleme başarılı ama URL alınamadı.", "error");
+                            return;
+                        }
+
+                        $("#imageUrl").val(url);
+                        $("#imgPreview").attr("src", url);
+                        $("#imgInfo").text(url);
+                        $("#imgPreviewWrap").show();
+
+                        swalBase.fire("Başarılı", "Görsel yüklendi.", "success");
+                    } else {
+                        swalBase.fire("Hata", res.Message || res.message || "Yükleme başarısız.", "error");
+                    }
+                },
+                error: () => swalBase.fire("Hata", "Sunucuya ulaşılamadı.", "error")
+            });
+        });
+
+        // 🔹 Slide Ekleme
+        $("#slideAddForm").on("submit", function (e) {
+            e.preventDefault();
+
+            const img = $("#imageUrl").val();
+            if (!img) {
+                swalBase.fire("Uyarı", "Lütfen önce görseli yükleyin.", "warning");
+                return;
+            }
+
+            const parameters = [
+                { key: "_imageurl", value: img },
+                { key: "_titleturkish", value: $("#titleTr").val() },
+                { key: "_titleenglish", value: $("#titleEn").val() },
+                { key: "_descriptionturkish", value: $("#descTr").val() },
+                { key: "_descriptionenglish", value: $("#descEn").val() },
+                { key: "_buttontextturkish", value: $("#buttonTextTr").val() },
+                { key: "_buttontextenglish", value: $("#buttonTextEn").val() },
+                { key: "_buttonurl", value: $("#buttonUrl").val() },
+                { key: "_isactive", value: "true" }
+            ];
+
+            const $btn = $(this).find('button[type="submit"]');
+            $btn.prop("disabled", true).text("Yayınlanıyor...");
+
+            $.ajax({
+                type: "POST",
+                url: "/SlideList/AddSlide",
+                contentType: "application/json",
+                data: JSON.stringify(parameters),
+                success: function (res) {
+                    if (res.status || res.Status) {
+                        swalBase.fire("Başarılı", "Slide başarıyla eklendi.", "success")
+                            .then(() => window.location.href = "/SlideList");
+                    } else {
+                        swalBase.fire("Hata", res.message || "Slide eklenemedi.", "error");
+                    }
+                },
+                error: () => swalBase.fire("Hata", "Sunucu hatası: Slide eklenemedi.", "error"),
+                complete: () => $btn.prop("disabled", false).text("Yayınla")
+            });
+        });
+    });
+</script>

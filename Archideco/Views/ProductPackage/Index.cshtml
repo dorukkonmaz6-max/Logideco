@@ -1,0 +1,915 @@
+﻿@model ProductPackagesViewModel
+
+@{
+    ViewData["Title"] = Model?.PackageName ?? "Paket Detayı";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            overflow-x: hidden;
+        }
+
+        /* Article Header */
+        .article-header {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            padding: 3rem 0;
+            margin-top: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .article-header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&h=400&fit=crop') center/cover;
+                opacity: 0.1;
+                z-index: -1;
+            }
+
+        .article-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+
+            .article-title::after {
+                content: '';
+                position: absolute;
+                bottom: -10px;
+                left: 0;
+                width: 80px;
+                height: 4px;
+                background: linear-gradient(90deg, #0066cc, #00a6ff);
+                border-radius: 2px;
+            }
+
+        .article-meta {
+            color: #6c757d;
+            margin-top: 1.5rem;
+        }
+
+            .article-meta i {
+                color: #0066cc;
+                margin-right: 0.5rem;
+            }
+
+            .article-meta span {
+                display: inline-flex;
+                align-items: center;
+                margin-right: 1.5rem;
+                font-weight: 500;
+            }
+
+        /* Article Content */
+        .article-content {
+            background-color: #fff;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            line-height: 1.8;
+            font-size: 1.05rem;
+            margin-top: 2rem;
+            position: relative;
+        }
+
+            .article-content::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 5px;
+                height: 100%;
+                background: linear-gradient(to bottom, #0066cc, #00a6ff);
+                border-radius: 12px 0 0 12px;
+            }
+
+            .article-content p {
+                margin-bottom: 1.2rem;
+            }
+
+            .article-content h2 {
+                margin-top: 2rem;
+                margin-bottom: 1rem;
+                font-size: 1.75rem;
+                font-weight: 600;
+                color: #212529;
+                position: relative;
+                padding-left: 15px;
+            }
+
+                .article-content h2::before {
+                    content: '';
+                    position: absolute;
+                    left: 0;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    width: 5px;
+                    height: 70%;
+                    background: linear-gradient(to bottom, #0066cc, #00a6ff);
+                    border-radius: 3px;
+                }
+
+            .article-content h3 {
+                margin-top: 1.5rem;
+                margin-bottom: 0.75rem;
+                font-size: 1.4rem;
+                font-weight: 600;
+                color: #343a40;
+            }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 20px;
+        }
+
+            .sidebar h3 {
+                font-size: 1.3rem;
+                font-weight: 600;
+                margin-bottom: 1.2rem;
+                color: #212529;
+                position: relative;
+                padding-bottom: 0.5rem;
+            }
+
+                .sidebar h3::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    width: 40px;
+                    height: 3px;
+                    background: linear-gradient(90deg, #0066cc, #00a6ff);
+                    border-radius: 2px;
+                }
+
+            .sidebar h4 {
+                font-size: 1.1rem;
+                font-weight: 600;
+                margin-bottom: 1rem;
+                color: #212529;
+            }
+
+        /* Company Card */
+        .company-card {
+            background: #fff;
+            padding: 1.2rem;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .company-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 5px;
+                height: 100%;
+                background: linear-gradient(to bottom, #0066cc, #00a6ff);
+                transform: scaleY(0);
+                transition: transform 0.3s ease;
+            }
+
+            .company-card:hover::before {
+                transform: scaleY(1);
+            }
+
+            .company-card:hover {
+                box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+                transform: translateY(-3px);
+            }
+
+        .company-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .company-card:hover .company-logo {
+            border-color: #0066cc;
+            transform: scale(1.05);
+        }
+
+        .company-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 0.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .company-card:hover .company-name {
+            color: #0066cc;
+        }
+
+        .company-location {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        /* Social Share */
+        .social-share {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .social-btn::before {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.2);
+                transform: translate(-50%, -50%);
+                transition: width 0.5s, height 0.5s;
+            }
+
+            .social-btn:hover::before {
+                width: 100px;
+                height: 100px;
+            }
+
+            .social-btn:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+            }
+
+            .social-btn.facebook {
+                background-color: #1877f2;
+            }
+
+            .social-btn.twitter {
+                background-color: #1da1f2;
+            }
+
+            .social-btn.pinterest {
+                background-color: #e60023;
+            }
+
+            .social-btn.linkedin {
+                background-color: #0a66c2;
+            }
+
+        /* Related Products - Geliştirilmiş Slider Tasarımı */
+        .related-products {
+            background-color: #fff;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-top: 2rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+            .related-products::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 5px;
+                background: linear-gradient(90deg, #0066cc, #00a6ff);
+            }
+
+            .related-products h3 {
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin-bottom: 2rem;
+                color: #212529;
+                position: relative;
+                display: inline-block;
+            }
+
+                .related-products h3::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -8px;
+                    left: 0;
+                    width: 50px;
+                    height: 3px;
+                    background: linear-gradient(90deg, #0066cc, #00a6ff);
+                    border-radius: 2px;
+                }
+
+        .slider-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .slider-wrapper {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .slide {
+            min-width: 100%;
+            display: flex;
+            align-items: stretch;
+            background: #f8f9fa;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .slide-image {
+            position: relative;
+            width: 45%;
+            min-height: 350px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+            .slide-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.5s ease;
+            }
+
+            .slide-image:hover img {
+                transform: scale(1.05);
+            }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0);
+            transition: background-color 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .overlay-icon {
+            color: white;
+            font-size: 3rem;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+        }
+
+        .slide-image:hover .overlay {
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .slide-image:hover .overlay-icon {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .slide-content {
+            width: 55%;
+            padding: 2rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #fff;
+        }
+
+        .slide-brand {
+            color: #0066cc;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .slide-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.02rem;
+            line-height: 1.6;
+            color: #212529;
+            margin-bottom: 1rem;
+            max-height: 4.8em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .slide-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #6c757d;
+            margin-bottom: 1.5rem;
+            max-height: 4.8em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .slide-more {
+            display: inline-block;
+            background: linear-gradient(90deg, #0066cc, #00a6ff);
+            color: #fff;
+            padding: 0.75rem 1.8rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .slide-more::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+                transition: left 0.5s;
+            }
+
+            .slide-more:hover::before {
+                left: 100%;
+            }
+
+            .slide-more:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,102,204,0.3);
+                color: #fff;
+            }
+
+        /* Slider Arrows - Geliştirilmiş Tasarım */
+        .arrows {
+            position: absolute;
+            width: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            justify-content: space-between;
+            padding: 0 1rem;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            border-radius: 50%;
+            color: white;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            cursor: pointer;
+            pointer-events: all;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+            .arrow:hover {
+                background: rgba(0, 102, 204, 0.8);
+                transform: scale(1.1);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            }
+
+            .arrow i {
+                font-size: 1.2rem;
+            }
+
+        /* Slider Indicators */
+        .slider-indicators {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .indicator.active {
+                background-color: white;
+                width: 25px;
+                border-radius: 5px;
+            }
+
+        /* Empty State */
+        .empty-state {
+            background: #f8f9fa;
+            padding: 3rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px dashed #dee2e6;
+        }
+
+            .empty-state i {
+                font-size: 3rem;
+                color: #dee2e6;
+                margin-bottom: 1rem;
+            }
+
+            .empty-state p {
+                color: #6c757d;
+                margin: 0;
+                font-size: 1rem;
+            }
+
+        /* Progress Bar */
+        .progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #0066cc, #00a6ff);
+            width: 0;
+            transition: width 5s linear;
+        }
+
+        /* Responsive */
+        @@media (max-width: 991px) {
+            .article-title {
+                font-size: 1.8rem;
+            }
+
+            .sidebar {
+                position: static;
+                margin-top: 2rem;
+            }
+
+            .slide {
+                flex-direction: column;
+            }
+
+            .slide-image,
+            .slide-content {
+                width: 100%;
+            }
+
+            .slide-image {
+                min-height: 250px;
+            }
+
+            .arrows {
+                bottom: 1rem;
+                top: auto;
+                transform: translateY(0);
+                justify-content: center;
+            }
+
+            .arrow {
+                margin: 0 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Article Header -->
+    <div class="article-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h1 class="article-title">@Model?.PackageName</h1>
+                    <div class="article-meta d-flex flex-wrap gap-3">
+                        <span><i class="fas fa-box me-1"></i> @Model?.Products?.Count() ürün</span>
+                        <span><i class="far fa-calendar me-1"></i> @DateTime.Now.ToString("dd MMMM yyyy")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content and Sidebar -->
+    <div class="container my-5">
+        <div class="row">
+            <!-- Article Content -->
+            <div class="col-lg-8 mb-4">
+                <div class="article-content">
+                    @if (!string.IsNullOrEmpty(Model?.Description))
+                    {
+                        @Html.Raw(Model.Description)
+                    }
+                    else
+                    {
+                        <p>Bu paketle ilgili detaylı bilgi yakında eklenecektir.</p>
+                    }
+                </div>
+
+                <!-- Related Products -->
+                <div class="related-products mt-4">
+                    <h3>Paketteki Ürünler</h3>
+
+                    @if (Model?.Products != null && Model.Products.Any())
+                    {
+                        var productList = Model.Products.ToList();
+
+                        <div class="slider-container">
+                            <div class="slider-wrapper" id="sliderWrapper">
+                                @for (var i = 0; i < productList.Count; i++)
+                                {
+                                    var product = productList[i];
+                                    var productImage = "";
+                                    if (!string.IsNullOrEmpty(product.ImageUrl))
+                                    {
+                                        productImage = product.ImageUrl;
+                                    }
+                                    else if (product.ProductImages != null && product.ProductImages.Any())
+                                    {
+                                        productImage = product.ProductImages.First().ImageUrl;
+                                    }
+                                    else
+                                    {
+                                        productImage = $"https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop";
+                                    }
+
+                                    <div class="slide">
+                                        <div class="slide-image slider-link @(i == 0 ? "prev" : "next")">
+                                            <img src="@productImage"
+                                                 alt="@product.NameTurkish" />
+                                            <div class="overlay">
+                                                <i class="fas fa-search-plus overlay-icon"></i>
+                                            </div>
+                                        </div>
+                                        <div class="slide-content">
+                                            <div class="slide-brand">@(product.CompanyName ?? "Archideco")</div>
+                                            <div class="slide-title">@product.NameTurkish</div>
+                                            <div class="slide-text">@(product.DescriptionTurkish?.Length > 180 ? product.DescriptionTurkish.Substring(0, 180) + "..." : product.DescriptionTurkish)</div>
+                                            <a href="/ProductDetail/Index/@product.Id"
+                                               class="slide-more"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                DETAYLI İNCELE
+                                            </a>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="arrows">
+                                <a href="#" class="arrow prev" id="prevBtn">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                                <a href="#" class="arrow next" id="nextBtn">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </div>
+                            <div class="slider-indicators" id="sliderIndicators">
+                                @for (int i = 0; i < productList.Count; i++)
+                                {
+                                    <div class="indicator @(i == 0 ? "active" : "")" data-slide="@i"></div>
+                                }
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar" id="progressBar"></div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-box-open"></i>
+                            <p>Bu pakette ürün bulunamadı.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="col-lg-4">
+                <div class="sidebar">
+                    <!-- Related Companies -->
+                    <div class="mb-4">
+                        <h3>İlgili Firmalar</h3>
+                        <div class="d-flex flex-column gap-3">
+                            <!-- Company Card 1 -->
+                            <div class="company-card d-flex align-items-center">
+                                <img src="https://i.pinimg.com/736x/f7/75/23/f7752374579381577cc4f89c28f0b134.jpg"
+                                     alt="Moroso Logo"
+                                     class="company-logo me-3" />
+                                <div>
+                                    <div class="company-name">Moroso</div>
+                                    <div class="company-location">Cavalicco / Italy</div>
+                                </div>
+                            </div>
+
+                            <!-- Company Card 2 -->
+                            <div class="company-card d-flex align-items-center">
+                                <img src="https://i.pinimg.com/736x/f7/75/23/f7752374579381577cc4f89c28f0b134.jpg"
+                                     alt="Vitra Logo"
+                                     class="company-logo me-3" />
+                                <div>
+                                    <div class="company-name">Vitra</div>
+                                    <div class="company-location">Istanbul / Turkey</div>
+                                </div>
+                            </div>
+
+                            <!-- Company Card 3 -->
+                            <div class="company-card d-flex align-items-center">
+                                <img src="https://i.pinimg.com/736x/f7/75/23/f7752374579381577cc4f89c28f0b134.jpg"
+                                     alt="Minotti Logo"
+                                     class="company-logo me-3" />
+                                <div>
+                                    <div class="company-name">Minotti</div>
+                                    <div class="company-location">Meda / Italy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Share -->
+                    <div class="social-share">
+                        <h4>Paylaş</h4>
+                        <div class="d-flex gap-2">
+                            <a href="#" class="social-btn facebook" title="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="social-btn twitter" title="Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="social-btn pinterest" title="Pinterest">
+                                <i class="fab fa-pinterest"></i>
+                            </a>
+                            <a href="#" class="social-btn linkedin" title="LinkedIn">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Geliştirilmiş Slider Script
+        document.addEventListener('DOMContentLoaded', function() {
+            const wrapper = document.getElementById('sliderWrapper');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const indicators = document.querySelectorAll('.indicator');
+            const progressBar = document.getElementById('progressBar');
+
+            if (!wrapper || !prevBtn || !nextBtn) return;
+
+            const slides = wrapper.querySelectorAll('.slide');
+            const slideCount = slides.length;
+            let currentIndex = 0;
+            let autoSlideInterval;
+            let progressInterval;
+
+            function updateSlider() {
+                const offset = -currentIndex * 100;
+                wrapper.style.transform = `translateX(${offset}%)`;
+
+                // Update indicators
+                indicators.forEach((indicator, index) => {
+                    if (index === currentIndex) {
+                        indicator.classList.add('active');
+                    } else {
+                        indicator.classList.remove('active');
+                    }
+                });
+
+                // Reset and start progress bar
+                resetProgressBar();
+            }
+
+            function resetProgressBar() {
+                progressBar.style.width = '0';
+                setTimeout(() => {
+                    progressBar.style.width = '100%';
+                }, 100);
+            }
+
+            function goToSlide(index) {
+                currentIndex = index;
+                updateSlider();
+                resetAutoSlide();
+            }
+
+            function nextSlide() {
+                currentIndex = (currentIndex + 1) % slideCount;
+                updateSlider();
+            }
+
+            function prevSlide() {
+                currentIndex = (currentIndex - 1 + slideCount) % slideCount;
+                updateSlider();
+            }
+
+            function startAutoSlide() {
+                autoSlideInterval = setInterval(nextSlide, 5000);
+            }
+
+            function resetAutoSlide() {
+                clearInterval(autoSlideInterval);
+                startAutoSlide();
+            }
+
+            // Event listeners
+            nextBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                nextSlide();
+                resetAutoSlide();
+            });
+
+            prevBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                prevSlide();
+                resetAutoSlide();
+            });
+
+            // Indicator click events
+            indicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', function() {
+                    goToSlide(index);
+                });
+            });
+
+            // Pause auto-slide on hover
+            const sliderContainer = document.querySelector('.slider-container');
+            sliderContainer.addEventListener('mouseenter', function() {
+                clearInterval(autoSlideInterval);
+            });
+
+            sliderContainer.addEventListener('mouseleave', function() {
+                startAutoSlide();
+            });
+
+            // Initialize
+            updateSlider();
+            startAutoSlide();
+        });
+    </script>
+</body>
+</html>

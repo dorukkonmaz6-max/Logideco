@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35931.197
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Archideco", "Archideco\Archideco.csproj", "{3B71CCF1-43D1-4166-8D76-0B9900AE3694}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ADMINPanelArchideco", "ADMINPanelArchideco\ADMINPanelArchideco\ADMINPanelArchideco.csproj", "{F3DF61D5-2140-482B-A908-DD99A2B2D038}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Archideco.DAL", "Archideco.DAL\Archideco.DAL.csproj", "{61C68EA9-EDA4-40FC-BB76-77D3872F1C3E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Archideo.WebApi", "Archideo.WebApi\Archideo.WebApi.csproj", "{2E659D8E-987F-4815-9E15-9B8D89BDEA0C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Archideco.CommonObject", "Archideco.CommonObject\Archideco.CommonObject.csproj", "{B5E56D20-CFBC-476F-8BF2-A44A9969D1E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Archideco.ApiHelper", "Archideco.ApiHelper\Archideco.ApiHelper.csproj", "{65202F80-DA34-4E1C-AEB7-E2698F5D6093}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3B71CCF1-43D1-4166-8D76-0B9900AE3694}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B71CCF1-43D1-4166-8D76-0B9900AE3694}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B71CCF1-43D1-4166-8D76-0B9900AE3694}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B71CCF1-43D1-4166-8D76-0B9900AE3694}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F3DF61D5-2140-482B-A908-DD99A2B2D038}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F3DF61D5-2140-482B-A908-DD99A2B2D038}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F3DF61D5-2140-482B-A908-DD99A2B2D038}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F3DF61D5-2140-482B-A908-DD99A2B2D038}.Release|Any CPU.Build.0 = Release|Any CPU
+		{61C68EA9-EDA4-40FC-BB76-77D3872F1C3E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{61C68EA9-EDA4-40FC-BB76-77D3872F1C3E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{61C68EA9-EDA4-40FC-BB76-77D3872F1C3E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{61C68EA9-EDA4-40FC-BB76-77D3872F1C3E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E659D8E-987F-4815-9E15-9B8D89BDEA0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E659D8E-987F-4815-9E15-9B8D89BDEA0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E659D8E-987F-4815-9E15-9B8D89BDEA0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E659D8E-987F-4815-9E15-9B8D89BDEA0C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B5E56D20-CFBC-476F-8BF2-A44A9969D1E8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B5E56D20-CFBC-476F-8BF2-A44A9969D1E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B5E56D20-CFBC-476F-8BF2-A44A9969D1E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B5E56D20-CFBC-476F-8BF2-A44A9969D1E8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{65202F80-DA34-4E1C-AEB7-E2698F5D6093}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{65202F80-DA34-4E1C-AEB7-E2698F5D6093}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{65202F80-DA34-4E1C-AEB7-E2698F5D6093}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{65202F80-DA34-4E1C-AEB7-E2698F5D6093}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6951F634-651F-49BF-B89F-57265132C94D}
+	EndGlobalSection
+EndGlobal

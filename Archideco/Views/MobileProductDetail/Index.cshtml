@@ -1,0 +1,816 @@
+﻿@model ProductDetailViewModel
+
+<div class="container-fluid p-0 d-md-none">
+    @* --- SLIDER ALANI --- *@
+    <div class="position-relative">
+        <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                @if (Model.ProductImages != null && Model.ProductImages.Any())
+                {
+                    @foreach (var item in Model.ProductImages)
+                    {
+                        <div class="carousel-item @(item == Model.ProductImages.First() ? "active" : "")">
+                            <img src="@item.Imageurl"
+                                 class="d-block w-100"
+                                 alt="@item.Alttextturkish"
+                                 onerror="this.src='https://via.placeholder.com/600x400?text=Görsel+Yüklenemedi'">
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="carousel-item active">
+                        <img src="https://via.placeholder.com/600x400?text=Görsel+Yok"
+                             class="d-block w-100"
+                             alt="Varsayılan Görsel">
+                    </div>
+                }
+            </div>
+            @if (Model.ProductImages != null && Model.ProductImages.Count() > 1)
+            {
+                <div class="carousel-indicators">
+                    @for (int i = 0; i < Model.ProductImages.Count(); i++)
+                    {
+                        <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")"></button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @* --- ÜRÜN BİLGİLERİ ALANI --- *@
+    <div class="bg-white p-3">
+        <h1 class="h5 fw-bold mb-1 text-primary"><a asp-controller="MobileFirms" asp-action="MobileFirmDetail" asp-route-id="@Model.Companys.Id">@(Model.Product?.Company?.Companyname ?? "Firma Bilgisi Yok")</a></h1>
+        <p class="text-muted mb-2">@(Model.Product?.Nameturkish ?? "Ürün Adı Yok")</p>
+
+        @if (!string.IsNullOrEmpty(Model.Product?.Productcode))
+        {
+            <p class="small text-muted mb-3">
+                <i class="fas fa-barcode me-1"></i>
+                <span>Ürün Kodu: @Model.Product.Productcode</span>
+            </p>
+        }
+
+        <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+            @if (Model.Product?.Company != null)
+            {
+                <button id="followCompanyBtn" class="ms-auto btn btn-sm btn-outline-primary text-decoration-none small" data-company-id="@Model.Product.Company.Id">
+                    <i class="fas fa-user-plus me-1"></i><span id="followBtnText">Takip Et</span>
+                </button>
+            }
+        </div>
+
+        @* --- AKSİYON BUTONLARI (MESAJ & LİSTE) --- *@
+        <div class="row g-2 mb-4">
+            <div class="col-12">
+                <button id="mobileSendMessageBtn"
+                        class="btn btn-dark w-100 rounded-pill py-3"
+                        data-company-id="@(Model.Product?.Company?.Id ?? 0)"
+                        data-product-id="@(Model.Product?.Id ?? 0)">
+                    <i class="fas fa-envelope me-2"></i>Mesaj At
+                </button>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-outline-dark w-100 rounded-pill py-3 mobile-bookmark-btn" data-product-id="@Model.Product.Id">
+                    <i class="far fa-bookmark me-2"></i>Listeye Ekle
+                </button>
+            </div>
+        </div>
+
+        @* --- SİPARİŞ DETAYLARI --- *@
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <div class="text-center p-3 bg-light rounded">
+                    <i class="fas fa-cube fs-4 text-muted mb-2 d-block"></i>
+                    <p class="text-muted small mb-0">Minimum Sipariş</p>
+                    <p class="fw-bold mb-0">@(Model.MinOrder > 0 ? Model.MinOrder.ToString() : "Belirtilmemiş")</p>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="text-center p-3 bg-light rounded">
+                    <i class="fas fa-truck fs-4 text-muted mb-2 d-block"></i>
+                    <p class="text-muted small mb-0">Teslimat Süresi</p>
+                    <p class="fw-bold mb-0">@(Model.DeliveryTime > 0 ? Model.DeliveryTime + " iş günü" : "Belirtilmemiş")</p>
+                </div>
+            </div>
+        </div>
+
+        @* --- TEKNİK ÖZELLİKLER ÖZET --- *@
+        @if (Model.ProductProperties != null && Model.ProductProperties.Any())
+        {
+            <div class="product-details mb-4">
+                <h6 class="fw-bold mb-3">Teknik Özellikler</h6>
+                @foreach (var item in Model.ProductProperties)
+                {
+                    <div class="detail-row">
+                        <span class="text-muted">@item.Propertynameturkish</span>
+                        <span class="fw-medium">@item.Propertyvalueturkish</span>
+                    </div>
+                }
+            </div>
+        }
+
+        @* --- ACCORDION (AÇIKLAMA, VİDEO, DÖKÜMAN) --- *@
+        <div class="accordion accordion-flush mt-4" id="productAccordion">
+            @if (!string.IsNullOrEmpty(Model.Product?.Descriptionturkish))
+            {
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#description">
+                            Ürün Açıklaması
+                            <i class="fas fa-chevron-right ms-auto"></i>
+                        </button>
+                    </h2>
+                    <div id="description" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                        <div class="accordion-body">
+                            @Html.Raw(Model.Product.Descriptionturkish)
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (Model.ProductProperties != null && Model.ProductProperties.Any())
+            {
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <a asp-controller="MobileProductDetail" asp-action="Detail" asp-route-id="@Model.Product.Id" class="text-decoration-none">
+                            <button class="accordion-button collapsed" type="button">
+                                Özellikler
+                                <i class="fas fa-chevron-right ms-auto"></i>
+                            </button>
+                        </a>
+                    </h2>
+                </div>
+            }
+
+            @if (Model.ProductDocuments != null && Model.ProductDocuments.Any())
+            {
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#documents">
+                            Teknik Dökümanlar (@Model.ProductDocuments.Count)
+                            <i class="fas fa-chevron-right ms-auto"></i>
+                        </button>
+                    </h2>
+                    <div id="documents" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                        <div class="accordion-body">
+                            <div class="list-group">
+                                @foreach (var doc in Model.ProductDocuments)
+                                {
+                                    <a href="@doc.Documenturl" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center">
+                                        <i class="fas fa-file-pdf text-danger me-3 fs-4"></i>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-0">@(doc.Titleturkish ?? doc.Documentname)</h6>
+                                            @if (doc.Documentsize.HasValue)
+                                            {
+                                                <small class="text-muted">@((doc.Documentsize.Value / 1024).ToString("N0")) KB</small>
+                                            }
+                                        </div>
+                                        <i class="fas fa-download text-muted"></i>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @* Videolar Kısmı - Basitleştirildi *@
+            @if (Model.ProductVideos != null && Model.ProductVideos.Any())
+            {
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#videos">
+                            Videolar (@Model.ProductVideos.Count)
+                            <i class="fas fa-chevron-right ms-auto"></i>
+                        </button>
+                    </h2>
+                    <div id="videos" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                        <div class="accordion-body">
+                            @foreach (var video in Model.ProductVideos)
+                            {
+                                <div class="mb-3">
+                                    <h6 class="mb-2">@video.Titleturkish</h6>
+                                    @* Direkt linki basıyoruz, C# fonksiyonu kullanmadık *@
+                                    <div class="ratio ratio-16x9">
+                                        <iframe src="@video.Videourl" allowfullscreen></iframe>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* --- İLGİLİ ÜRÜNLER --- *@
+        <div class="mt-5">
+            <h5 class="fw-bold mb-3">İlginizi Çekebilecek Ürünler</h5>
+            <div id="relatedProductsContainer" class="row g-3">
+                <div class="col-12 text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Ürünler yükleniyor...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- MODAL: LİSTE SEÇİMİ --- *@
+<div class="modal fade" id="mobileListSelectionModal" tabindex="-1" aria-labelledby="mobileListSelectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="mobileListSelectionModalLabel">Liste Seç</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="mobileListLoadingSpinner" class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Listeler yükleniyor...</p>
+                </div>
+
+                <div id="mobileListContainer" style="display: none;"></div>
+
+                <div id="mobileNoListsMessage" class="text-center py-4" style="display: none;">
+                    <i class="fas fa-list fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Henüz listeniz bulunmuyor.</p>
+                </div>
+
+                <div id="mobileErrorMessage" class="alert alert-danger" style="display: none;">
+                    <span id="mobileErrorMessageText"></span>
+                </div>
+
+                <div class="mt-3">
+                    <button id="mobileCreateNewListBtn" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-plus me-2"></i>Yeni Liste Oluştur
+                    </button>
+
+                    <div id="mobileCreateListForm" class="mt-3" style="display: none;">
+                        <div class="input-group">
+                            <input type="text" id="mobileNewListNameInput" class="form-control" placeholder="Liste adı girin..." maxlength="50">
+                            <button class="btn btn-primary" id="mobileConfirmCreateListBtn">
+                                <i class="fas fa-check me-1"></i>Oluştur
+                            </button>
+                            <button class="btn btn-secondary" id="mobileCancelCreateListBtn">
+                                <i class="fas fa-times me-1"></i>İptal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- MODAL: MESAJ GÖNDERME --- *@
+<div class="modal fade" id="mobileSendMessageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-envelope me-2"></i>Mesaj Gönder
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info small mb-3">
+                    <i class="fas fa-info-circle me-1"></i>
+                    <strong>Otomatik:</strong> Ürün bilgileri ve "Merhaba" mesajı iletilecektir.
+                </div>
+                <div class="mb-3">
+                    <label for="mobileMessageTextarea" class="form-label fw-bold">Ek Mesajınız</label>
+                    <textarea class="form-control" id="mobileMessageTextarea" rows="4" placeholder="İsteğe bağlı notunuzu buraya yazabilirsiniz..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4" id="mobileConfirmSendMessageBtn">
+                    <i class="fas fa-paper-plane me-2"></i>Gönder
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- STİL DOSYALARI --- *@
+<style>
+    .carousel-indicators {
+        position: absolute;
+        bottom: 10px;
+    }
+
+        .carousel-indicators button {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin: 0 4px;
+            background-color: rgba(255,255,255,0.5);
+        }
+
+            .carousel-indicators button.active {
+                background-color: white;
+            }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 14px;
+    }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+    .accordion-button {
+        background-color: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 1rem 0;
+        font-weight: 600;
+    }
+
+        .accordion-button:not(.collapsed) {
+            background-color: transparent;
+            color: inherit;
+        }
+
+        .accordion-button::after {
+            display: none;
+        }
+
+        .accordion-button i {
+            transition: transform 0.3s;
+        }
+
+        .accordion-button:not(.collapsed) i {
+            transform: rotate(90deg);
+        }
+
+    .accordion-item {
+        border-bottom: 1px solid #dee2e6;
+    }
+
+        .accordion-item:last-child {
+            border-bottom: none;
+        }
+
+    .btn-outline-dark {
+        border-color: #000;
+        color: #000;
+    }
+
+        .btn-outline-dark:hover {
+            background-color: #000;
+            color: #fff;
+        }
+
+    .text-primary {
+        color: #0066cc !important;
+    }
+
+    .btn-following {
+        background-color: #0066cc !important;
+        color: white !important;
+        border-color: #0066cc !important;
+    }
+
+        .btn-following:hover {
+            background-color: #0056b3 !important;
+            color: white !important;
+            border-color: #0056b3 !important;
+        }
+
+    #followCompanyBtn {
+        transition: all 0.3s ease;
+    }
+
+    .related-product-card {
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+        .related-product-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .related-product-img {
+        height: 150px;
+        object-fit: cover;
+    }
+
+    .list-group-item {
+        transition: all 0.2s ease;
+    }
+
+        .list-group-item:hover {
+            background-color: #f8f9fa;
+        }
+</style>
+
+@* --- SCRIPTS --- *@
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var isFollowing = false;
+        var companyId = @(Model.Product?.Companyid ?? 0);
+        var mobileListModal;
+        var currentProductId;
+
+        // === INIT ===
+        loadRelatedProducts();
+        if (companyId) {
+            checkUserFollowingCompany();
+        }
+
+        // --- TAKİP ET BUTONU İÇİN SAYFA YENİLEYEN FONKSİYONLAR ---
+
+        $('#followCompanyBtn').on('click', function (e) {
+            e.preventDefault();
+            // Duruma göre ilgili fonksiyonu çağır
+            if (isFollowing) unfollowCompany();
+            else followCompany();
+        });
+
+        function followCompany() {
+            var $btn = $('#followCompanyBtn');
+            var $text = $('#followBtnText');
+            var $icon = $btn.find('i');
+
+            // Butonu kilitle ve "İşleniyor" yaz
+            $btn.prop('disabled', true);
+            $text.text('İşleniyor...');
+            $icon.attr('class', 'fas fa-spinner fa-spin me-1');
+
+            $.ajax({
+                url: '/MobileProductDetail/FollowCompany',
+                type: 'POST',
+                data: { companyId: companyId },
+                success: function (res) {
+                    var result = (typeof res === 'string') ? JSON.parse(res) : res;
+
+                    if (result.status === true || result.Status === true) {
+                        // BAŞARILIYSA SAYFAYI YENİLE
+                        location.reload();
+                    } else {
+                        // Hata varsa butonu eski haline getir
+                        Swal.fire('Hata', result.message || 'Hata oluştu', 'error');
+                        $btn.prop('disabled', false);
+                        $text.text('Takip Et');
+                        $icon.attr('class', 'fas fa-user-plus me-1');
+                    }
+                },
+                error: function () {
+                    Swal.fire('Hata', 'Bağlantı hatası', 'error');
+                    $btn.prop('disabled', false);
+                    $text.text('Takip Et');
+                    $icon.attr('class', 'fas fa-user-plus me-1');
+                }
+            });
+        }
+
+        function unfollowCompany() {
+            var $btn = $('#followCompanyBtn');
+            var $text = $('#followBtnText');
+            var $icon = $btn.find('i');
+
+            // Butonu kilitle
+            $btn.prop('disabled', true);
+            $text.text('İşleniyor...');
+            $icon.attr('class', 'fas fa-spinner fa-spin me-1');
+
+            $.ajax({
+                url: '/MobileProductDetail/UnfollowCompany',
+                type: 'POST',
+                data: { companyId: companyId },
+                success: function (res) {
+                    var result = (typeof res === 'string') ? JSON.parse(res) : res;
+
+                    if (result.status === true || result.Status === true) {
+                         // BAŞARILIYSA SAYFAYI YENİLE
+                        location.reload();
+                    } else {
+                        // Hata varsa butonu eski haline (Takip Ediliyor haline) getir
+                        Swal.fire('Hata', result.message || 'Hata oluştu', 'error');
+                        $btn.prop('disabled', false);
+                        $text.text('Takipten Çık');
+                        $icon.attr('class', 'fas fa-user-minus me-1');
+                    }
+                },
+                error: function () {
+                    Swal.fire('Hata', 'Bağlantı hatası', 'error');
+                    $btn.prop('disabled', false);
+                    $text.text('Takipten Çık');
+                    $icon.attr('class', 'fas fa-user-minus me-1');
+                }
+            });
+        }
+
+        // --- BUTON GÖRÜNÜMÜNÜ GÜNCELLEME (Sayfa ilk açıldığında çalışır) ---
+        function updateFollowButton() {
+            var $btn = $('#followCompanyBtn');
+            var $text = $('#followBtnText');
+            var $icon = $btn.find('i');
+            $btn.prop('disabled', false);
+
+            if (isFollowing) {
+                $btn.removeClass('btn-outline-primary').addClass('btn-following');
+                $text.text('Takipten Çık');
+                $icon.attr('class', 'fas fa-user-minus me-1');
+            } else {
+                $btn.removeClass('btn-following').addClass('btn-outline-primary');
+                $text.text('Takip Et');
+                $icon.attr('class', 'fas fa-user-plus me-1');
+            }
+        }
+
+        function checkUserFollowingCompany() {
+            $.ajax({
+                url: '/MobileProductDetail/CheckUserFollowingCompany',
+                type: 'POST',
+                data: { companyId: companyId },
+                success: function (response) {
+                    if (response.status && response.response) {
+                        isFollowing = response.response === "true";
+                    } else {
+                        isFollowing = false;
+                    }
+                    updateFollowButton();
+                },
+                error: function() { isFollowing = false; updateFollowButton(); }
+            });
+        }
+
+        // --- MESAJ GÖNDERME KISMI (AYNEN KORUNDU) ---
+        $('#mobileSendMessageBtn').on('click', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var originalContent = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Kontrol...');
+
+            $.ajax({
+                url: '/ProductDetail/CheckUserLogin',
+                type: 'POST',
+                dataType: 'json',
+                success: function(response) {
+                    $btn.prop('disabled', false).html(originalContent);
+                    if (response.IsLoggedIn || response.isLoggedIn) {
+                        $('#mobileMessageTextarea').val('');
+                        var modal = new bootstrap.Modal(document.getElementById('mobileSendMessageModal'));
+                        modal.show();
+                    } else {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Giriş Gerekli',
+                            text: 'Mesaj göndermek için giriş yapmalısınız.',
+                            showCancelButton: true,
+                            confirmButtonText: 'Giriş Yap',
+                            cancelButtonText: 'İptal',
+                            confirmButtonColor: '#3085d6'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                window.location.href = '/Login/Index?returnUrl=' + encodeURIComponent(window.location.pathname);
+                            }
+                        });
+                    }
+                },
+                error: function() {
+                    $btn.prop('disabled', false).html(originalContent);
+                    Swal.fire('Hata', 'Bir hata oluştu.', 'error');
+                }
+            });
+        });
+
+        $('#mobileConfirmSendMessageBtn').on('click', function() {
+            var $modalBtn = $(this);
+            var message = $('#mobileMessageTextarea').val().trim();
+            var $mainBtn = $('#mobileSendMessageBtn');
+            var cId = $mainBtn.data('company-id');
+            var pId = $mainBtn.data('product-id');
+
+            if (message && message.length < 5) {
+                 Swal.fire('Uyarı', 'Mesajınız çok kısa.', 'warning');
+                 return;
+            }
+
+            $modalBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Gönderiliyor...');
+
+            $.ajax({
+                url: '/ProductDetail/SendMessageToCompany',
+                type: 'POST',
+                data: { companyId: cId, productId: pId, message: message },
+                success: function(response) {
+                    $modalBtn.prop('disabled', false).html('<i class="fas fa-paper-plane me-2"></i>Gönder');
+                    if (response.success) {
+                        var modalEl = document.getElementById('mobileSendMessageModal');
+                        var modalInstance = bootstrap.Modal.getInstance(modalEl);
+                        if (modalInstance) modalInstance.hide();
+                        Swal.fire({ icon: 'success', title: 'Başarılı!', text: 'Mesajınız iletildi.', confirmButtonText: 'Tamam', timer: 2000 });
+                        $('#mobileMessageTextarea').val('');
+                    } else {
+                        Swal.fire('Hata', response.message || 'Hata oluştu.', 'error');
+                    }
+                },
+                error: function() {
+                    $modalBtn.prop('disabled', false).html('<i class="fas fa-paper-plane me-2"></i>Gönder');
+                    Swal.fire('Hata', 'İletişim hatası.', 'error');
+                }
+            });
+        });
+
+        // --- LİSTE İŞLEMLERİ (AYNEN KORUNDU) ---
+        $('.mobile-bookmark-btn').on('click', function (e) {
+            e.preventDefault();
+            currentProductId = $(this).data('product-id');
+            mobileListModal = new bootstrap.Modal(document.getElementById('mobileListSelectionModal'));
+            mobileListModal.show();
+            resetMobileModalState();
+            loadMobileUserLists();
+        });
+
+        $('#mobileCreateNewListBtn').on('click', function () {
+            $(this).hide();
+            $('#mobileCreateListForm').show();
+            $('#mobileNewListNameInput').focus();
+        });
+
+        $('#mobileCancelCreateListBtn').on('click', function () {
+            $('#mobileCreateListForm').hide();
+            $('#mobileCreateNewListBtn').show();
+            $('#mobileNewListNameInput').val('');
+        });
+
+        $('#mobileNewListNameInput').on('keypress', function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                $('#mobileConfirmCreateListBtn').click();
+            }
+        });
+
+        $('#mobileConfirmCreateListBtn').on('click', function () {
+            var listName = $('#mobileNewListNameInput').val().trim();
+            if (!listName) { Swal.fire({ icon: 'warning', title: 'Uyarı', text: 'Lütfen bir liste adı girin!', confirmButtonText: 'Tamam' }); return; }
+            createMobileNewList(listName);
+        });
+
+        function resetMobileModalState() {
+            $('#mobileCreateListForm').hide();
+            $('#mobileCreateNewListBtn').show();
+            $('#mobileNewListNameInput').val('');
+        }
+
+        function createMobileNewList(listName) {
+            var $btn = $('#mobileConfirmCreateListBtn');
+            var originalHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>');
+
+            $.ajax({
+                url: '/MobileProductDetail/CreateUserList',
+                type: 'POST',
+                data: { listName: listName },
+                success: function (res) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    var responseData = (typeof res === 'string') ? JSON.parse(res) : res;
+                    if (responseData.Status === true || responseData.status === true) {
+                        resetMobileModalState();
+                        loadMobileUserLists();
+                        Swal.fire({ icon: 'success', title: 'Liste Oluşturuldu', toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
+                    } else {
+                        var errorMsg = responseData.Message || 'Hata!';
+                        if (responseData.Code === 401) { window.location.href = '/Account/Login'; return; }
+                        Swal.fire('Hata', errorMsg, 'error');
+                    }
+                },
+                error: function () {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    Swal.fire('Hata', 'Sunucu hatası.', 'error');
+                }
+            });
+        }
+
+        function loadMobileUserLists() {
+            $('#mobileListLoadingSpinner').show();
+            $('#mobileListContainer').hide();
+            $('#mobileNoListsMessage').hide();
+            $('#mobileErrorMessage').hide();
+
+            $.ajax({
+                url: '/MobileProductDetail/GetAllUserLists',
+                type: 'POST',
+                contentType: 'application/json',
+                success: function (response) {
+                    $('#mobileListLoadingSpinner').hide();
+                    var mainResponse = (typeof response === 'string') ? JSON.parse(response) : response;
+                    if (mainResponse.status === true || mainResponse.Status === true) {
+                        var listData = mainResponse.response || mainResponse.Response;
+                        var lists = (typeof listData === 'string') ? JSON.parse(listData) : listData;
+                        if (lists && lists.length > 0) displayMobileLists(lists);
+                        else $('#mobileNoListsMessage').show();
+                    } else {
+                         if (mainResponse.code === 401) {
+                             $('#mobileErrorMessageText').text('Oturumunuz sonlanmış.');
+                             $('#mobileErrorMessage').show();
+                         } else {
+                             $('#mobileNoListsMessage').show();
+                         }
+                    }
+                },
+                error: function () {
+                    $('#mobileListLoadingSpinner').hide();
+                    $('#mobileErrorMessageText').text('Listeler yüklenemedi.');
+                    $('#mobileErrorMessage').show();
+                }
+            });
+        }
+
+        function displayMobileLists(lists) {
+            var container = $('#mobileListContainer');
+            container.empty();
+            $.each(lists, function (index, list) {
+                var listItem = $('<div>').addClass('list-item border rounded p-3 mb-2').css({ 'cursor': 'pointer', 'transition': 'all 0.2s' })
+                    .html('<div class="d-flex justify-content-between align-items-center"><div><h6 class="mb-1"><i class="fa-solid fa-list me-2 text-primary"></i>' + escapeHtml(list.ListName || 'İsimsiz') + '</h6><small class="text-muted"><i class="fa-solid fa-box me-1"></i>' + (list.ItemCount || 0) + ' ürün</small></div><i class="fas fa-chevron-right text-muted"></i></div>');
+                listItem.on('click', function () { addMobileProductToList(list.ListName, currentProductId); });
+                container.append(listItem);
+            });
+            container.show();
+        }
+
+        function addMobileProductToList(listName, productId) {
+            $('#mobileListContainer').html('<div class="text-center py-4"><div class="spinner-border text-primary"></div><p class="mt-2 text-muted">Ekleniyor...</p></div>');
+            $.ajax({
+                url: '/MobileProductDetail/AddProductToUserList',
+                type: 'POST',
+                data: { productId: productId, listName: listName },
+                success: function (response) {
+                    var res = (typeof response === 'string') ? JSON.parse(response) : response;
+                    if (res.Status || res.status) {
+                        $('#mobileListContainer').html('<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>' + escapeHtml(res.Message || 'Eklendi!') + '</div>');
+                        setTimeout(function () { mobileListModal.hide(); }, 1500);
+                    } else {
+                        $('#mobileListContainer').html('<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>' + escapeHtml(res.Message || 'Hata!') + '</div>');
+                        setTimeout(function () { loadMobileUserLists(); }, 2000);
+                    }
+                },
+                error: function () {
+                    $('#mobileListContainer').html('<div class="alert alert-danger">Bir hata oluştu.</div>');
+                    setTimeout(function () { loadMobileUserLists(); }, 2000);
+                }
+            });
+        }
+
+        // --- İLGİLİ ÜRÜNLER (AYNEN KORUNDU) ---
+        function loadRelatedProducts() {
+            if (!companyId) { showNoProductsMessage(); return; }
+            $.ajax({
+                url: '/MobileProductDetail/GetLatestCompanyProducts',
+                type: 'POST',
+                data: { companyId: companyId },
+                success: function (response) {
+                    if (response.status === true) {
+                        try {
+                            var products = typeof response.response === 'string' ? JSON.parse(response.response) : response.response;
+                            if (products && products.length > 0) {
+                                var currentProductId = @(Model.Product?.Id ?? 0);
+                                var filteredProducts = products.filter(function (p) { return p.Product && p.Product.Id !== currentProductId; });
+                                if (filteredProducts.length > 0) displayRelatedProducts(filteredProducts.slice(0, 4));
+                                else showNoProductsMessage();
+                            } else showNoProductsMessage();
+                        } catch (e) { showNoProductsMessage(); }
+                    } else showNoProductsMessage();
+                },
+                error: function () { showNoProductsMessage(); }
+            });
+        }
+
+        function displayRelatedProducts(products) {
+            var container = $('#relatedProductsContainer');
+            container.empty();
+            $.each(products, function (index, productData) {
+                var product = productData.Product || productData;
+                var images = productData.ProductImages || [];
+                var company = productData.Companys || product.Company || null;
+                var imageUrl = images.length > 0 && images[0].Imageurl ? images[0].Imageurl : 'https://via.placeholder.com/300x200?text=Görsel+Yok';
+                var companyName = company && company.Companyname ? company.Companyname : 'Firma Bilgisi Yok';
+                var productName = product.Nameturkish || 'İsimsiz Ürün';
+                var pId = product.Id || 0;
+                var productCard = $('<div>').addClass('col-6').html('<div class="card border-0 related-product-card shadow-sm" data-product-id="' + pId + '"><div class="position-relative"><img src="' + escapeHtml(imageUrl) + '" class="card-img-top rounded related-product-img" alt="' + escapeHtml(productName) + '" onerror="this.src=\'https://via.placeholder.com/300x200?text=Görsel+Yok\'"></div><div class="card-body px-2 py-2"><p class="fw-bold small mb-1 text-primary">' + escapeHtml(companyName) + '</p><p class="text-muted small mb-0 text-truncate" style="font-size: 0.85rem;">' + escapeHtml(productName) + '</p></div></div>');
+                productCard.find('.related-product-card').on('click', function () { window.location.href = '/MobileProductDetail/Index/' + $(this).data('product-id'); });
+                container.append(productCard);
+            });
+        }
+
+        function showNoProductsMessage() {
+            $('#relatedProductsContainer').html('<div class="col-12 text-center py-4"><i class="fas fa-box-open fa-3x text-muted mb-3"></i><p class="text-muted">İlgili ürün bulunamadı.</p></div>');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    });
+</script>

@@ -1,0 +1,612 @@
+﻿@model Archideco.DAL.Models.CompanyDetailViewModel
+
+@{
+    ViewData["Title"] = Model.CompanyName;
+}
+
+<div class="container-fluid p-0 d-md-none">
+    <div class="bg-white border-bottom">
+        <div class="p-3 d-flex align-items-center">
+            <a asp-controller="MobileFirms" asp-action="Index" class="text-decoration-none text-dark">
+                <i class="fas fa-chevron-left me-2"></i>
+                <span>Firmalar</span>
+            </a>
+            <span class="fw-bold ms-2">@Model.CompanyName</span>
+            <button class="btn btn-link text-dark ms-auto p-0">
+                <i class="fas fa-ellipsis-vertical"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="position-relative">
+        <img src="@Model.CompanyBannerUrl"
+             class="w-100"
+             alt="@Model.CompanyName Banner"
+             style="height: 120px; object-fit: cover;">
+    </div>
+
+    <div class="bg-white px-3 py-3">
+        <div class="d-flex align-items-center mb-3">
+            <img src="@Model.CompanyLogoUrl"
+                 class="rounded-circle me-3"
+                 alt="@Model.CompanyName Logo"
+                 style="width: 50px; height: 50px; object-fit: cover; border: 1px solid #eee;">
+            <div>
+                <h1 class="h5 fw-bold mb-0">@Model.CompanyName</h1>
+                <p class="text-muted small mb-0">@Model.CompanyLocation</p>
+            </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <button id="openChatBtn" class="btn btn-dark w-100 rounded-pill py-2"
+                        data-company-id="@Model.CompanyId"
+                        data-company-name="@Model.CompanyName"
+                        data-company-logo="@Model.CompanyLogoUrl">
+                    <i class="fas fa-comment-dots me-2"></i>Mesaj At
+                </button>
+            </div>
+            <div class="col-6">
+                <button id="followButton" class="btn btn-outline-dark w-100 rounded-pill py-2" data-company-id="@Model.CompanyId">
+                    <i class="fas fa-user-plus me-2"></i>
+                    <span id="followButtonText">Takip Et</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="list-group list-group-flush mb-3 border border-2 rounded-4 p-3">
+            <a asp-controller="MobileFirms" asp-action="MobileFirmDetailMenu" asp-route-id="@Model.CompanyId" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center border-0 px-1 py-3 rounded-2">
+                <span class="fw-semibold">Ürünler</span>
+                <i class="fas fa-chevron-right text-muted"></i>
+            </a>
+            <a asp-controller="MobileFirms" asp-action="MobileFirmDetailMenu" asp-route-id="@Model.CompanyId" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center border-0 px-1 py-3 rounded-2">
+                <span class="fw-semibold">Katalog</span>
+                <i class="fas fa-chevron-right text-muted"></i>
+            </a>
+            <a asp-controller="MobileFirms" asp-action="MobileFirmDetailMenu" asp-route-id="@Model.CompanyId" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center border-0 px-1 py-3 rounded-2">
+                <span class="fw-semibold">Videolar</span>
+                <i class="fas fa-chevron-right text-muted"></i>
+            </a>
+            <a asp-controller="MobileFirms" asp-action="MobileFirmDetailMenu" asp-route-id="@Model.CompanyId" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center border-0 px-1 py-3 rounded-2">
+                <span class="fw-semibold">Makaleler</span>
+                <i class="fas fa-chevron-right text-muted"></i>
+            </a>
+        </div>
+
+        <ul class="nav nav-tabs border-0 justify-content-center mb-3" role="tablist">
+            <li class="nav-item flex-fill text-center">
+                <a class="nav-link active border-0 pb-2 tab-underline text-dark fw-bold" data-bs-toggle="tab" href="#firma-bilgileri">Firma Bilgileri</a>
+            </li>
+            <li class="nav-item flex-fill text-center">
+                <a class="nav-link border-0 pb-2 text-muted fw-bold" data-bs-toggle="tab" href="#iletisim-bilgileri">İletişim Bilgileri</a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="firma-bilgileri">
+                <p style="line-height: 1.8; text-align: justify;">
+                    @Model.CompanyDescriptionTurkish
+                </p>
+                <div class="mt-4">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td class="text-muted">Firma Adı</td>
+                            <td class="text-end">@Model.CompanyName</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Vergi Numarası</td>
+                            <td class="text-end">@Model.CompanyTaxNumber</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Firma Yetkilisi</td>
+                            <td class="text-end">@Model.CompanyAuthorized</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Ticaret Ünvanı</td>
+                            <td class="text-end">@Model.CompanyTradeTitle</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Meslek Grubu</td>
+                            <td class="text-end">@Model.CompanyProfessionGroup</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Menşei</td>
+                            <td class="text-end">@Model.Origin</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="iletisim-bilgileri">
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3">Adres</h6>
+                    <p class="mb-1">@Model.CompanyAdress</p>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3">Telefon</h6>
+                    <p class="mb-1">Tel : @Model.CompanyPhoneNumber</p>
+                    <p class="mb-0">Fax : @Model.CompanyFaxNumber</p>
+                </div>
+
+                <div>
+                    <h6 class="fw-bold mb-3">Sosyal Medya</h6>
+                    <div class="d-flex gap-3">
+                        <a href="@Model.Twitter" class="text-dark fs-5"><i class="fab fa-twitter"></i></a>
+                        <a href="@Model.Facebook" class="text-dark fs-5"><i class="fab fa-facebook-f"></i></a>
+                        <a href="@Model.Youtube" class="text-dark fs-5"><i class="fab fa-youtube"></i></a>
+                        <a href="@Model.Instagram" class="text-dark fs-5"><i class="fab fa-instagram"></i></a>
+                        <a href="@Model.Lınkldn" class="text-dark fs-5"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mobileChatModal" tabindex="-1" aria-hidden="true" style="padding-right: 0!important;">
+    <div class="modal-dialog modal-fullscreen modal-dialog-scrollable">
+        <div class="modal-content border-0">
+            <div class="modal-header bg-white border-bottom py-2 align-items-center">
+                <button type="button" class="btn btn-link text-dark p-0 me-3" data-bs-dismiss="modal">
+                    <i class="fas fa-arrow-left fs-5"></i>
+                </button>
+                <img id="chatModalLogo" src="" class="rounded-circle me-2" style="width: 36px; height: 36px; object-fit: cover;">
+                <div class="flex-grow-1">
+                    <h6 id="chatModalTitle" class="mb-0 fw-bold" style="font-size: 15px;">Firma Adı</h6>
+                </div>
+            </div>
+
+            <div class="modal-body p-0" style="background-color: #eef1f5;">
+                <div id="mobileChatBody" class="p-3 d-flex flex-column gap-3">
+                </div>
+            </div>
+
+            <div class="modal-footer border-top bg-white p-2">
+                <div class="input-group">
+                    <input type="text" id="mobileChatInput" class="form-control rounded-pill border-0 bg-light" placeholder="Mesaj yazın..." style="padding-right: 40px;">
+                    <button id="mobileChatSendBtn" class="btn btn-primary rounded-circle ms-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="mainBottomNav">
+    @Html.Partial("_BottomNav")
+</div>
+
+<style>
+    /* Genel Stiller */
+    .tab-underline {
+        border-bottom: 2px solid #000;
+    }
+
+    .list-group-item {
+        background-color: transparent;
+    }
+
+        .list-group-item:hover {
+            background-color: #f8f9fa;
+        }
+
+    .btn-outline-dark {
+        border-color: #000;
+        color: #000;
+    }
+
+        .btn-outline-dark:hover {
+            background-color: #000;
+            color: #fff;
+        }
+
+    .btn-dark {
+        background-color: #000;
+        border-color: #000;
+    }
+
+        .btn-dark:hover {
+            background-color: #333;
+            border-color: #333;
+        }
+
+    .nav-tabs {
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+
+    .table td {
+        padding: 0.75rem 0;
+        font-size: 14px;
+    }
+
+    /* Chat Baloncuk Stilleri */
+    .chat-message {
+        display: flex;
+        width: 100%;
+    }
+
+    .message-bubble {
+        padding: 10px 14px;
+        border-radius: 18px;
+        max-width: 80%;
+        font-size: 14px;
+        line-height: 1.4;
+        position: relative;
+    }
+
+    .message-time {
+        font-size: 10px;
+        margin-top: 4px;
+        text-align: right;
+        opacity: 0.7;
+    }
+
+    /* Gelen Mesaj */
+    .message-received {
+        justify-content: flex-start;
+    }
+
+    .bubble-received {
+        background-color: #fff;
+        color: #333;
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+    }
+
+    /* Giden Mesaj */
+    .message-sent {
+        justify-content: flex-end;
+    }
+
+    .bubble-sent {
+        background-color: #000; /* Siyah tema */
+        color: #fff;
+        border-bottom-right-radius: 4px;
+    }
+
+    /* --- MOBİL ÜRÜN KARTI STİLLERİ --- */
+    .mobile-product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #eee;
+        max-width: 220px;
+        cursor: pointer;
+        margin-bottom: 5px;
+    }
+
+    .message-sent .mobile-product-card {
+        border: 1px solid #444;
+    }
+
+    .mobile-product-img {
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+    }
+
+    .mobile-product-info {
+        padding: 8px;
+        background: #fff;
+        color: #333;
+    }
+
+    .mobile-product-title {
+        font-size: 12px;
+        font-weight: bold;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 4px;
+        line-height: 1.3;
+    }
+
+    .mobile-product-brand {
+        font-size: 10px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .mobile-loader {
+        padding: 10px;
+        font-size: 12px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // --- TAB İŞLEMLERİ ---
+        document.querySelectorAll('.nav-link').forEach(tab => {
+            tab.addEventListener('click', function() {
+                this.closest('.nav-tabs').querySelectorAll('.nav-link').forEach(t => {
+                    t.classList.remove('tab-underline', 'text-dark');
+                    t.classList.add('text-muted');
+                });
+                this.classList.add('tab-underline', 'text-dark');
+                this.classList.remove('text-muted');
+            });
+        });
+
+        // --- TAKİP BUTONU İŞLEMLERİ ---
+        const followButton = document.getElementById('followButton');
+        const followButtonText = document.getElementById('followButtonText');
+        const companyId = followButton.getAttribute('data-company-id');
+        let isFollowing = false;
+
+        checkFollowStatus();
+
+        function checkFollowStatus() {
+            const formData = new FormData();
+            formData.append('companyId', companyId);
+
+            fetch('/MobileFirms/CheckUserFollowingCompany', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status && data.response && data.response !== 'null') {
+                    try {
+                        const followData = (typeof data.response === 'string') ? JSON.parse(data.response) : data.response;
+                        if (followData === true || followData === "true" || (typeof followData === 'object' && followData.Id)) {
+                            isFollowing = true;
+                        }
+                    } catch(e) { isFollowing = false; }
+                }
+                updateFollowButton();
+            })
+            .catch(() => { isFollowing = false; updateFollowButton(); });
+        }
+
+        followButton.addEventListener('click', function() {
+            followButton.disabled = true;
+            const action = isFollowing ? 'UnfollowCompany' : 'FollowCompany';
+            const formData = new FormData();
+            formData.append('companyId', companyId);
+
+            fetch(`/MobileFirms/${action}`, { method: 'POST', body: formData })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status) {
+                    isFollowing = !isFollowing;
+                    updateFollowButton();
+                }
+            })
+            .finally(() => { followButton.disabled = false; });
+        });
+
+        function updateFollowButton() {
+            if (isFollowing) {
+                followButtonText.textContent = 'Takipten Çık';
+                followButton.classList.remove('btn-outline-dark');
+                followButton.classList.add('btn-dark');
+                followButton.querySelector('i').classList.replace('fa-user-plus', 'fa-user-minus');
+            } else {
+                followButtonText.textContent = 'Takip Et';
+                followButton.classList.remove('btn-dark');
+                followButton.classList.add('btn-outline-dark');
+                followButton.querySelector('i').classList.replace('fa-user-minus', 'fa-user-plus');
+            }
+        }
+
+        // --- CHAT İŞLEMLERİ (YENİ EKLENDİ) ---
+
+        // ViewBag'den User ID alınıyor (Controller'da ayarlandığından emin olun!)
+        var activeUserId = Number('@ViewBag.ActiveUserId');
+        var chatPollInterval = null;
+        var currentMessageCount = 0;
+        var currentChatCompanyId = 0;
+
+        const chatModalEl = document.getElementById('mobileChatModal');
+        const chatModal = new bootstrap.Modal(chatModalEl);
+        const $chatBody = $('#mobileChatBody');
+        const $chatInput = $('#mobileChatInput');
+        const $chatSendBtn = $('#mobileChatSendBtn');
+        const $bottomNav = $('#mainBottomNav');
+
+        // MODAL EVENTLERİ (Bottom Nav Gizleme/Gösterme)
+        chatModalEl.addEventListener('show.bs.modal', function () {
+            // Chat açıldığında bottom navbarı gizle ki input rahat görünsün
+            if($bottomNav) $bottomNav.hide();
+        });
+
+        chatModalEl.addEventListener('hidden.bs.modal', function () {
+            // Chat kapandığında bottom navbarı geri getir
+            if($bottomNav) $bottomNav.show();
+
+            if (chatPollInterval) clearInterval(chatPollInterval);
+            currentChatCompanyId = 0;
+            currentMessageCount = 0;
+            $chatBody.html('');
+        });
+
+        $('#openChatBtn').click(function() {
+            var cId = $(this).data('company-id');
+            var cName = $(this).data('company-name');
+            var cLogo = $(this).data('company-logo');
+
+            $('#chatModalTitle').text(cName);
+            $('#chatModalLogo').attr('src', cLogo);
+            currentChatCompanyId = cId;
+
+            chatModal.show();
+            loadMessageHistory(cId, false);
+            markAsRead(cId);
+
+            if (chatPollInterval) clearInterval(chatPollInterval);
+            chatPollInterval = setInterval(function() {
+                if (currentChatCompanyId > 0) loadMessageHistory(currentChatCompanyId, true);
+            }, 5000);
+        });
+
+        $chatSendBtn.click(function() { sendMessage(); });
+        $chatInput.on('keypress', function(e) {
+            if (e.which === 13 && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        });
+
+        function sendMessage() {
+            var content = $chatInput.val().trim();
+            if (content === "" || currentChatCompanyId === 0) return;
+
+            // Optimistik UI (Hemen ekrana bas)
+            var time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            var tempHtml = `
+                <div class="chat-message message-sent">
+                    <div class="message-bubble bubble-sent">
+                        ${escapeHtml(content).replace(/\n/g, '<br>')}
+                        <div class="message-time">${time}</div>
+                    </div>
+                </div>`;
+            $chatBody.append(tempHtml);
+            scrollToBottom();
+            $chatInput.val("");
+
+            $.ajax({
+                url: "/Company/SendMessage",
+                type: "POST",
+                data: { receiverId: currentChatCompanyId, content: content },
+                success: function(res) {
+                    if (res && (res.status || res.Status)) {
+                        currentMessageCount++;
+                    }
+                }
+            });
+        }
+
+        function loadMessageHistory(companyId, isRefresh = false) {
+            if (!isRefresh) $chatBody.html('<div class="text-center p-3 text-muted"><div class="spinner-border spinner-border-sm"></div> Yükleniyor...</div>');
+
+            $.ajax({
+                url: "/Company/GetMessages",
+                type: "POST",
+                data: { companyId: companyId },
+                success: function(res) {
+                    if (res && (res.status || res.Status) && res.response) {
+                        try {
+                            var messages = JSON.parse(res.response);
+
+                            if (currentMessageCount !== messages.length) {
+                                if (!isRefresh || isRefresh) $chatBody.html(""); // Temizle ve yeniden çiz
+                                currentMessageCount = messages.length;
+
+                                if (messages.length === 0) {
+                                    $chatBody.html('<div class="text-center text-muted p-5">Henüz mesaj yok.<br>İlk mesajı sen gönder!</div>');
+                                    return;
+                                }
+
+                                messages.forEach(function(msg) {
+                                    var isSent = msg.SenderId === activeUserId;
+                                    var msgClass = isSent ? "message-sent" : "message-received";
+                                    var bubClass = isSent ? "bubble-sent" : "bubble-received";
+                                    var time = formatDate(msg.SendDate);
+
+                                    var content = msg.Content || "";
+                                    var productMatch = content.match(/^\[PRODUCT:(\d+)\]$/);
+                                    var contentHtml = "";
+                                    var styleOverride = "";
+
+                                    if (productMatch) {
+                                        // --- ÜRÜN KARTI ---
+                                        var pid = productMatch[1];
+                                        var loaderId = "m_loader_" + pid + "_" + Math.floor(Math.random() * 10000);
+
+                                        contentHtml = `
+                                            <div id="${loaderId}" class="mobile-loader">
+                                                <div class="spinner-border spinner-border-sm text-primary"></div>
+                                                <span>Ürün...</span>
+                                            </div>`;
+                                        styleOverride = "background: transparent; padding: 0; box-shadow: none; border: none;";
+
+                                        loadMobileProductCard(pid, loaderId);
+                                    } else {
+                                        // --- NORMAL MESAJ ---
+                                        contentHtml = escapeHtml(content).replace(/\n/g, '<br>');
+                                        contentHtml += `<div class="message-time" style="color:${isSent?'#ccc':'#999'}">${time}</div>`;
+                                    }
+
+                                    var html = `
+                                        <div class="chat-message ${msgClass}">
+                                            <div class="message-bubble ${bubClass}" style="${styleOverride}">
+                                                ${contentHtml}
+                                            </div>
+                                        </div>`;
+                                    $chatBody.append(html);
+                                });
+                                scrollToBottom();
+                            }
+                        } catch (e) { console.error(e); }
+                    }
+                }
+            });
+        }
+
+        function loadMobileProductCard(productId, loaderId) {
+            $.ajax({
+                url: '/ProductDetail/Index/' + productId,
+                method: 'GET',
+                success: function(html) {
+                    var $html = $(html);
+                    var pName = $html.find('h1.product-title').first().text().trim() || 'Ürün';
+                    var cName = $html.find('.brand-link').first().text().trim() || 'Firma';
+                    // Not: Sizin ProductDetail.cshtml yapınıza göre görsel selector'ları:
+                    var pImg = $html.find('.main-image-container img').first().attr('src') ||
+                               $html.find('.thumbnail').first().attr('src') ||
+                               '/images/default-product.png';
+
+                    var cardHtml = `
+                        <a href="/ProductDetail/Index/${productId}" class="text-decoration-none">
+                            <div class="mobile-product-card shadow-sm">
+                                <img src="${pImg}" class="mobile-product-img" alt="Ürün" onerror="this.src='/images/default-product.png'">
+                                <div class="mobile-product-info">
+                                    <div class="mobile-product-title">${escapeHtml(pName)}</div>
+                                    <div class="mobile-product-brand">
+                                        <i class="fas fa-store text-muted me-1"></i> ${escapeHtml(cName)}
+                                    </div>
+                                </div>
+                            </div>
+                        </a>`;
+                    $('#' + loaderId).replaceWith(cardHtml);
+                    scrollToBottom();
+                },
+                error: function() { $('#' + loaderId).html('<small class="text-danger bg-white p-1 rounded">Ürün bilgisi alınamadı</small>'); }
+            });
+        }
+
+        function markAsRead(companyId) {
+            $.ajax({ url: "/Company/MarkMessagesAsRead", type: "POST", data: { senderId: companyId } });
+        }
+
+        function scrollToBottom() {
+            // modal-body scroll edilebilir olduğunda
+            var modalBody = document.querySelector('.modal-body');
+            if (modalBody) {
+                modalBody.scrollTop = modalBody.scrollHeight;
+                setTimeout(() => modalBody.scrollTop = modalBody.scrollHeight, 100);
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; });
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            var d = new Date(dateString);
+            return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+        }
+    });
+</script>

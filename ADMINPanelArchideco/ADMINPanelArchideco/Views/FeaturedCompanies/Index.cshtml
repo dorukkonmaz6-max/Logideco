@@ -1,0 +1,606 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+<head>
+    <meta charset="UTF-8" />
+    <title>Öne Çıkan Firmalar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="~/css/Aslidelist.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+</head>
+
+<style>
+    .company-row {
+        transition: all 0.3s ease;
+    }
+
+        .company-row:hover {
+            background-color: #f8f9fa;
+        }
+
+    .company-logo {
+        width: 60px;
+        height: 45px;
+        object-fit: contain;
+        border-radius: 6px;
+        border: 1px solid #dee2e6;
+        background: #f8f9fa;
+        padding: 5px;
+    }
+
+    .company-list-item {
+        cursor: pointer;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 8px;
+        transition: all 0.2s;
+    }
+
+        .company-list-item:hover {
+            border-color: #0d6efd;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+
+    .companies-scroll {
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    #orderHelp {
+        display: none;
+    }
+
+    .is-invalid + .invalid-feedback {
+        display: block;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h4 class="mb-1">Anasayfa > Öne Çıkan Firmalar</h4>
+        <small class="text-muted">Partner firmaları öne çıkararak sıralamasını yönetebilirsiniz</small>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-star text-warning me-2"></i>
+                        Öne Çıkan Firmalar (<span id="companyCount">0</span>)
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="60">#</th>
+                                    <th width="80">Logo</th>
+                                    <th>Firma</th>
+                                    <th>Button</th>
+                                    <th width="120">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="featuredTbody"></tbody>
+                        </table>
+                        <div id="emptyState" class="text-center py-5">
+                            <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Henüz öne çıkarılan firma yok</h5>
+                            <p class="text-muted">Sağ taraftan firma seçerek ekleyebilirsiniz.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-building me-2"></i>
+                        Tüm Firmalar
+                    </h6>
+                    <input class="form-control form-control-sm mt-2" placeholder="Firma ara..." id="searchInput" />
+                </div>
+                <div class="card-body p-3">
+                    <div class="companies-scroll" id="companiesContainer">
+                        <p class="text-center text-muted">Firma yükleniyor...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Firma Ekleme/Düzenleme Modalı -->
+<div class="modal fade" id="companyModal" tabindex="-1" aria-labelledby="companyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="companyModalLabel">Firma Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalCompanyLogo" src="https://via.placeholder.com/100" alt="Firma Logosu" class="mb-3" style="width:100px; height:75px; object-fit:contain; border-radius:8px; border:1px solid #ddd;">
+                <h5 id="modalCompanyName">Firma Adı</h5>
+
+                <div class="form-group mt-3 text-start">
+                    <label for="buttonText" class="form-label">Buton Metni <span class="text-danger">*</span></label>
+                    <input type="text" id="buttonText" class="form-control" placeholder="Örn: İncele, Ziyaret Et" required>
+                    <div class="invalid-feedback">Buton metni zorunludur.</div>
+                </div>
+
+                <div class="form-group mt-3 text-start">
+                    <label for="buttonUrl" class="form-label">Buton URL <span class="text-danger">*</span></label>
+                    <input type="text" id="buttonUrl" class="form-control" placeholder="https://..." required>
+                    <div class="invalid-feedback">Geçerli bir URL giriniz (ör. https://site.com/sayfa).</div>
+                </div>
+
+                <div class="form-group mt-3 text-start">
+                    <label for="displayOrder" class="form-label">Görünüm Sırası <span class="text-danger">*</span></label>
+                    <input type="number" id="displayOrder" class="form-control" value="1" min="1" required>
+                    <div id="orderHelp" class="form-text text-danger mt-1">
+                        Bu sıra başka bir firmada kullanılıyor. Lütfen farklı bir değer giriniz.
+                    </div>
+                    <div class="invalid-feedback">Sıra 1 veya daha büyük olmalıdır.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-primary" id="confirmActionBtn" disabled>Ekle</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap Alert Modal HTML -->
+<div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white" id="alertModalHeader">
+                <h5 class="modal-title" id="alertModalLabel">
+                    <i class="fas me-2" id="alertIcon"></i>
+                    <span id="alertTitle">Uyarı</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="alertMessage">Mesaj buraya gelecek</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="alertCancelBtn">İptal</button>
+                <button type="button" class="btn btn-warning text-white" id="alertConfirmBtn">Onayla</button>
+                <button type="button" class="btn btn-warning text-white" id="alertOkBtn">Tamam</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // SweetAlert turuncu-tema
+    const swalBase = Swal.mixin({
+        confirmButtonColor: "#ff6600",
+        cancelButtonColor: "#6c757d",
+        buttonsStyling: true
+    });
+
+    let selectedCompanyForModal = null;
+    let currentEditingItem = null;
+    let isEditMode = false;
+    let featuredList = [];
+
+    $(document).ready(function () {
+        loadCompanies();
+        loadFeaturedCompanies();
+
+        $('#searchInput').on('input', function () {
+            const term = $(this).val().toLowerCase();
+            $('.company-list-item').each(function () {
+                const text = $(this).text().toLowerCase();
+                $(this).toggle(text.includes(term));
+            });
+        });
+
+        $('#confirmActionBtn').on('click', function () {
+            if (!validateForm()) return;
+            if (isEditMode) { updateFeaturedCompany(); } else { addFeaturedCompany(); }
+        });
+
+        $('#displayOrder, #buttonText, #buttonUrl').on('input', validateForm);
+    });
+
+    /* ---------- Validasyon yardımcıları ---------- */
+    function setInvalid(el, show, customMsg) {
+        if (!el || el.length === 0) return;
+        if (show) {
+            el.addClass('is-invalid');
+            if (customMsg) {
+                const fb = el.siblings('.invalid-feedback');
+                if (fb.length) fb.text(customMsg);
+            }
+        } else {
+            el.removeClass('is-invalid');
+        }
+    }
+
+    function normalizeUrlIfNeeded(url) {
+        if (!url) return url;
+        if (!/^https?:\/\//i.test(url)) return 'https://' + url;
+        return url;
+    }
+
+    function isBasicValidUrl(url) {
+        return /^https?:\/\/[^\s]+\.[^\s]+/i.test(url);
+    }
+
+    function isOrderTaken(order, ignoreId) {
+        order = parseInt(order, 10);
+        if (!Number.isInteger(order) || order < 1) return true;
+        return featuredList.some(x => x.Displayorder === order && x.Id !== ignoreId);
+    }
+
+    function validateForm() {
+        const btnTextEl = $('#buttonText');
+        const urlEl = $('#buttonUrl');
+        const orderEl = $('#displayOrder');
+
+        let btnText = (btnTextEl.val() || '').trim();
+        let url = (urlEl.val() || '').trim();
+        const order = parseInt(orderEl.val(), 10);
+        const ignoreId = isEditMode && currentEditingItem ? currentEditingItem.Id : null;
+
+        const btnTextOk = btnText.length > 0;
+        setInvalid(btnTextEl, !btnTextOk);
+
+        if (url.length > 0) {
+            url = normalizeUrlIfNeeded(url);
+            urlEl.val(url);
+        }
+        const urlOk = url.length > 0 && isBasicValidUrl(url);
+        setInvalid(urlEl, !urlOk);
+
+        const orderValueOk = Number.isInteger(order) && order >= 1;
+        setInvalid(orderEl, !orderValueOk);
+
+        const taken = isOrderTaken(order, ignoreId);
+        $('#orderHelp').toggle(taken);
+
+        const formOk = btnTextOk && urlOk && orderValueOk && !taken && (isEditMode || !!selectedCompanyForModal);
+
+        $('#confirmActionBtn').prop('disabled', !formOk);
+        return formOk;
+    }
+
+    /* ---------- Şirketleri yükle ---------- */
+    function loadCompanies() {
+        $.ajax({
+            url: '/Companies/GetAllCompanies',
+            type: 'POST',
+            success: function (result) {
+                const container = $('#companiesContainer').empty();
+                if (result.status) {
+                    const companies = JSON.parse(result.response || '[]');
+                    if (companies.length === 0) {
+                        container.append('<p class="text-muted text-center">Firma bulunamadı.</p>');
+                        return;
+                    }
+                    companies.forEach(c => {
+                        const logo = c.LogoUrl || `https://via.placeholder.com/50x40/e3f2fd/2196f3?text=${(c.Companyname || 'NA').substring(0, 2)}`;
+                        const item = $(`
+                            <div class="company-list-item">
+                                <div class="d-flex align-items-center">
+                                    <img src="${logo}" class="company-logo me-3" />
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">${c.Companyname || 'Firma Adı'}</h6>
+                                        <small class="text-muted">${c.CityName || ''}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                        item.on('click', function () { openAddCompanyModal(c); });
+                        container.append(item);
+                    });
+                } else {
+                    container.append('<p class="text-muted text-center">Firma listesi alınamadı.</p>');
+                }
+            },
+            error: function () {
+                $('#companiesContainer').html('<p class="text-muted text-center">Firma listesi yüklenemedi.</p>');
+            }
+        });
+    }
+
+    /* ---------- Modal: Ekle ---------- */
+    function openAddCompanyModal(company) {
+        isEditMode = false;
+        currentEditingItem = null;
+        selectedCompanyForModal = company;
+
+        $('#companyModalLabel').text('Firma Ekle');
+        $('#confirmActionBtn').text('Ekle').removeClass('btn-warning').addClass('btn-primary');
+
+        $('#modalCompanyLogo').attr('src', company.LogoUrl || `https://via.placeholder.com/100?text=${(company.Companyname || 'NA').substring(0, 2)}`);
+        $('#modalCompanyName').text(company.Companyname || 'Firma Adı');
+
+        const suggested = (featuredList.length || 0) + 1;
+
+        $('#buttonText').val('');
+        $('#buttonUrl').val('');
+        $('#displayOrder').val(suggested);
+
+        $('#orderHelp').hide();
+        $('.is-invalid').removeClass('is-invalid');
+        new bootstrap.Modal(document.getElementById('companyModal')).show();
+
+        validateForm();
+    }
+
+    /* ---------- Modal: Düzenle ---------- */
+    function openEditModal(item) {
+        isEditMode = true;
+        currentEditingItem = item;
+        selectedCompanyForModal = null;
+
+        $('#companyModalLabel').text('Firma Düzenle');
+        $('#confirmActionBtn').text('Güncelle').removeClass('btn-primary').addClass('btn-warning');
+
+        $('#modalCompanyLogo').attr('src', item.CompanyLogoUrl || `https://via.placeholder.com/100?text=${(item.CompanyName || 'NA').substring(0, 2)}`);
+        $('#modalCompanyName').text(item.CompanyName || 'Firma Adı');
+
+        $('#buttonText').val(item.Buttontext || '');
+        $('#buttonUrl').val(item.Buttonurl || '');
+        $('#displayOrder').val(item.Displayorder || '1');
+
+        $('#orderHelp').hide();
+        $('.is-invalid').removeClass('is-invalid');
+        new bootstrap.Modal(document.getElementById('companyModal')).show();
+
+        validateForm();
+    }
+
+    /* ---------- Ekle ---------- */
+       function addFeaturedCompany() {
+        if (!selectedCompanyForModal) {
+            swalBase.fire({ icon: "warning", title: "Uyarı", text: "Lütfen bir firma seçiniz." });
+            return;
+        }
+        if (!validateForm()) return;
+
+        const $btn = $('#confirmActionBtn');
+        $btn.prop('disabled', true); // çift tıklamayı engelle
+
+        const buttonText   = $('#buttonText').val().trim();
+        let   buttonUrl    = $('#buttonUrl').val().trim();
+        const displayOrder = ($('#displayOrder').val() || "0").toString(); // 0 gönder → API isterse auto-order
+
+        buttonUrl = normalizeUrlIfNeeded(buttonUrl);
+
+        const parameters = [
+            { Key: "_companyid",    Value: String(selectedCompanyForModal.Id) },
+            { Key: "_displayorder", Value: String(displayOrder) },
+            { Key: "_buttontext",   Value: String(buttonText) },
+            { Key: "_buttonurl",    Value: String(buttonUrl) }
+            // { Key: "_showcasetext", Value: $("#showcaseText").val() || "" }
+        ];
+
+        // (Opsiyonel) Antiforgery kullanıyorsan meta/input'tan al
+        const anti = $('input[name="__RequestVerificationToken"]').val()
+                  || $('meta[name="RequestVerificationToken"]').attr('content');
+
+        $.ajax({
+            url: '/FeaturedCompanies/AddFeaturedCompany', // MVC proxy kullanıyorsan doğru
+            // Doğrudan WebApi'ye gideceksen: 'https://localhost:7231/FeaturedcompanyService/AddFeaturedCompany'
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            dataType: 'json',
+            headers: anti ? { 'RequestVerificationToken': anti } : undefined,
+            data: JSON.stringify(parameters),
+            success: function (response) {
+                let res = typeof response === 'string' ? JSON.parse(response) : response;
+
+                // ApiResult alanları PascalCase: Status / Message / Response
+                if (res && res.status) {
+                    // İstersen oluşturulan entity'yi al:
+                    // const created = res.Response ? JSON.parse(res.Response) : null;
+
+                    swalBase.fire({
+                        icon: "success",
+                        title: "Başarılı",
+                        text: res.Message || "Firma öne çıkarıldı."
+                    });
+
+                    if (typeof loadFeaturedCompanies === 'function') loadFeaturedCompanies();
+
+                    const modalEl = document.getElementById('companyModal');
+                    if (modalEl) {
+                        (bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl)).hide();
+                    }
+                    // formu resetle
+                    $('#buttonText').val('');
+                    $('#buttonUrl').val('');
+                    $('#displayOrder').val('1');
+                } else {
+                    swalBase.fire({
+                        icon: "error",
+                        title: "Hata",
+                        text: (res && res.Message) || "Firma eklenemedi."
+                    });
+                }
+            },
+            error: function (xhr) {
+                const msg = xhr?.responseText || xhr?.statusText || 'İstek sırasında hata oluştu.';
+                swalBase.fire({ icon: "error", title: "Sunucu Hatası", text: msg });
+            },
+            complete: function () {
+                $btn.prop('disabled', false); // butonu eski haline getir
+            }
+        });
+    }
+
+
+    /* ---------- Güncelle ---------- */
+    function updateFeaturedCompany() {
+        if (!currentEditingItem) return;
+        if (!validateForm()) return;
+
+        const buttonText = $('#buttonText').val().trim();
+        let buttonUrl = $('#buttonUrl').val().trim();
+        const displayOrder = $('#displayOrder').val() || "1";
+
+        buttonUrl = normalizeUrlIfNeeded(buttonUrl);
+
+        const parameters = [
+            { Key: "_id",           Value: String(currentEditingItem.Id) },
+            { Key: "_companyid",    Value: String(currentEditingItem.Companyid) },
+            { Key: "_displayorder", Value: String(displayOrder) },
+            { Key: "_buttontext",   Value: String(buttonText) },
+            { Key: "_buttonurl",    Value: String(buttonUrl) }
+        ];
+
+        $.ajax({
+            url: '/FeaturedCompanies/UpdateFeaturedCompany',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(parameters),
+            success: function (response) {
+                const res = typeof response === 'string' ? JSON.parse(response) : response;
+                if (res.status) {
+                    swalBase.fire({icon:"success",title:"Güncellendi",text:"Firma başarıyla güncellendi."});
+                    loadFeaturedCompanies();
+                    closeModal();
+                } else {
+                    swalBase.fire({icon:"error",title:"Hata",text:res.message || "Firma güncellenemedi."});
+                }
+            },
+            error: function (xhr, status, error) {
+                swalBase.fire({icon:"error",title:"Sunucu Hatası",text:error});
+            }
+        });
+    }
+
+    /* ---------- Modal kapat/temizle ---------- */
+    function closeModal() {
+        const modalElement = document.getElementById('companyModal');
+        const modalInstance = bootstrap.Modal.getInstance(modalElement);
+        if (modalInstance) modalInstance.hide();
+
+        $('#buttonText').val('');
+        $('#buttonUrl').val('');
+        $('#displayOrder').val('1');
+        $('#orderHelp').hide();
+        $('.is-invalid').removeClass('is-invalid');
+        selectedCompanyForModal = null;
+        currentEditingItem = null;
+        isEditMode = false;
+    }
+
+    /* ---------- Öne çıkanları yükle ---------- */
+    function loadFeaturedCompanies() {
+        $.ajax({
+            url: '/FeaturedCompanies/GetAllFeaturedCompanyDetails',
+            type: 'POST',
+            success: function (result) {
+                const tbody = $('#featuredTbody').empty();
+                featuredList = [];
+                if (result.status) {
+                    const list = JSON.parse(result.response || '[]');
+                    list.sort((a, b) => (a.Displayorder || 0) - (b.Displayorder || 0));
+                    featuredList = list;
+
+                    list.forEach((item, index) => {
+                        const logo = item.CompanyLogoUrl || `https://via.placeholder.com/60x45/e3f2fd/2196f3?text=${(item.CompanyName || 'NA').substring(0, 2)}`;
+                        const row = $(`
+                            <tr class="company-row">
+                                <td><span class="badge bg-secondary">${index + 1}</span></td>
+                                <td><img src="${logo}" class="company-logo" /></td>
+                                <td>
+                                    <h6 class="mb-0">${item.CompanyName || ''}</h6>
+                                    <small class="text-muted">Sıra: ${item.Displayorder ?? '-'}</small>
+                                </td>
+                                <td>
+                                    <a href="${item.Buttonurl || '#'}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        ${item.Buttontext || 'Detay'}
+                                    </a>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-warning me-1" onclick="editFeaturedCompany(${item.Id})" title="Düzenle">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteFeaturedCompany(${item.Id})" title="Sil">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `);
+                        row.data('item', item);
+                        tbody.append(row);
+                    });
+                }
+                updateUI();
+            },
+            error: function () { updateUI(); }
+        });
+    }
+
+    function editFeaturedCompany(id) {
+        const row = $(`#featuredTbody tr`).filter(function () {
+            const item = $(this).data('item');
+            return item && item.Id == id;
+        });
+        if (row.length > 0) {
+            openEditModal(row.data('item'));
+        } else {
+            swalBase.fire({icon:"error",title:"Hata",text:"Firma bilgileri bulunamadı."});
+        }
+    }
+
+    function deleteFeaturedCompany(id) {
+        swalBase.fire({
+            title: "Emin misiniz?",
+            text: "Bu firmayı silmek üzeresiniz.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Evet, sil",
+            cancelButtonText: "Vazgeç"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const parameters = [{ Key: "_id", Value: String(id) }];
+                $.ajax({
+                    url: '/FeaturedCompanies/DeleteFeaturedCompany',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(parameters),
+                    success: function (response) {
+                        const res = typeof response === 'string' ? JSON.parse(response) : response;
+                        if (res.status) {
+                            swalBase.fire({icon:"success",title:"Silindi",text:"Firma başarıyla silindi."});
+                            loadFeaturedCompanies();
+                        } else {
+                            swalBase.fire({icon:"error",title:"Hata",text:res.message || "Firma silinemedi."});
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        swalBase.fire({icon:"error",title:"Sunucu Hatası",text:error});
+                    }
+                });
+            }
+        });
+    }
+
+    function updateUI() {
+        const count = $('#featuredTbody tr').length;
+        $('#companyCount').text(count);
+        $('#emptyState').toggle(count === 0);
+
+        $('#featuredTbody .badge').each(function (index) {
+            $(this).text(index + 1);
+        });
+    }
+</script>
+

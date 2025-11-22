@@ -1,0 +1,6 @@
+@Archideo.WebApi_HostAddress = http://localhost:5155
+
+GET {{Archideo.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

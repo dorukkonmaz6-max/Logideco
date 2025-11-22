@@ -1,0 +1,15 @@
+﻿body {
+    background-color: #f8f9fa;
+}
+
+.section {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+}
+
+.form-label {
+    font-weight: 500;
+}

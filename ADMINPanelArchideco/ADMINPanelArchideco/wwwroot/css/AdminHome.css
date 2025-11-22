@@ -1,0 +1,21 @@
+﻿.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.table td, .table th {
+    padding: 1rem 1rem;
+}
+
+.form-check-input:checked {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.btn-danger {
+    background-color: #f36d5b;
+    border: none;
+}
+
+    .btn-danger:hover {
+        background-color: #e75b4a;
+    }

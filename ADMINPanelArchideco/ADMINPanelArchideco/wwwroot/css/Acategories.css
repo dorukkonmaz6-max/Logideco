@@ -1,0 +1,61 @@
+﻿body {
+    background-color: #f1f1f5;
+}
+
+.category-box {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+/* Kategori öğesi */
+.category-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    background-color: #f8f9fa;
+    transition: background-color 0.2s;
+}
+
+    .category-item:hover {
+        background-color: #eaecef;
+    }
+
+/* Resim */
+.category-icon {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-right: 10px;
+}
+
+/* Sürükleme simgesi */
+.category-drag,
+.fa-bars {
+    width: 16px;
+    margin-right: 12px;
+    cursor: move;
+    color: #6c757d;
+}
+
+/* Sağdaki işlem butonları */
+.action-buttons {
+    white-space: nowrap;
+}
+
+/* Sürüklenen öğe */
+.sortable-ghost {
+    background-color: #dee2e6;
+    opacity: 0.8;
+}
+
+.orangebutton {
+    background-color: #f08d73;
+    color: red;
+}

@@ -1,0 +1,70 @@
+﻿@* Views/Shared/_AdminLayout.cshtml *@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Admin Paneli - Archideco</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/css/adminsidebar.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" integrity="sha512-Gxgg7qP1kKR0gfU+Zx7I7A7bOrUvAX7gQ7X3U6v0r2XZqOpdE+pjcfT8I2T8o2NnUwM3uVcM2Nv7a6rJxWqEjA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-yv+ZlzFq7u1e4xIUaXgzEBlJSuvOM3lN+R2lMyNsd3QJ2D0HMcYVoKh9rgqDylJ7M6QczusV8v+u9a5x0V5x8g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+</head>
+<body>
+    <div class="d-flex" id="wrapper">   
+        <!-- Sidebar -->
+        <div class="border-end bg-white" id="sidebar-wrapper">
+                <img src="~/images/logo.png" alt="Logo" style="height: auto;" class="me-2 w-75 mt-1" />
+
+                
+            <div class="list-group list-group-flush">
+                <a class="list-group-item text-dark fw-bolder text-muted">Dashboard</a>
+                <p class="text-dark text-muted mx-3 mt-3 mb-0">Site yönetimi</p>
+                <a asp-controller="AdminPanel" asp-action="Home" class="py-2 text-black fw-bold list-group-item list-group-item-action">Anasayfa</a>
+                <a asp-controller="AdminPanel" asp-action="Companies" class="py-2 text-black fw-bold list-group-item list-group-item-action">Firmalar</a>
+                <a asp-controller="AdminPanel" asp-action="Users" class="py-2 text-black fw-bold list-group-item list-group-item-action">Kullanıcılar</a>
+                <a asp-controller="AdminPanel" asp-action="Articles" class="py-2 text-black fw-bold list-group-item list-group-item-action">Makaleler</a>
+                <a asp-controller="AdminPanel" asp-action="Categories" class="py-2 text-black fw-bold list-group-item list-group-item-action">Kategoriler</a>
+                <a asp-controller="AdminPanel" asp-action="Corporate" class="py-2 text-black fw-bold list-group-item list-group-item-action">Kurumsal</a>
+                <p class="text-dark text-muted mx-3 mt-3 mb-0">Panel yönetimi</p>
+                <a asp-controller="AdminPanel" asp-action="CMSUsers" class="py-2 text-black fw-bold list-group-item list-group-item-action">Cms Kullanıcıları</a>
+                <p class="text-dark text-muted mx-3 mt-3 mb-0">Diğer yönetim panelleri</p>
+                <a href="/Admin/Talepler" class="py-2 text-black fw-bold list-group-item list-group-item-action">Talepler</a>
+                <a href="/Admin/Raporlama" class="py-2 text-black fw-bold list-group-item list-group-item-action">Raporlama</a>
+            </div>
+        </div>
+
+        <!-- Page content wrapper -->
+        <div id="page-content-wrapper" class="w-100">
+            <!-- Top Navigation -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom px-4 py-2">
+                <div class="ms-auto d-flex align-items-center">
+                    <span class="me-2">Ahmet Örnekadam <br /><span class="text-muted small">Admin</span> </span>
+                    
+                    <div class="dropdown ms-3">
+                        <a href="#" class="dropdown-toggle text-dark text-decoration-none" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle fs-4"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Profil</a></li>
+                            <li><a class="dropdown-item" href="#">Çıkış Yap</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="container-fluid p-4">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap JS CDN -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

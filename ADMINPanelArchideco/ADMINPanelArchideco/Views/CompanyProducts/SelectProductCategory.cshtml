@@ -1,0 +1,127 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    var productId = ViewBag.ProductId;
+}
+
+<div class="container py-4">
+    <h3>Kategori Seçimi</h3>
+
+    <input type="hidden" id="productId" value="@productId" />
+
+    <label for="mainCategorySelect" class="form-label mt-3">Ana Kategori Seçiniz</label>
+    <select id="mainCategorySelect" class="form-select mb-3">
+        <option value="">Ana Kategori seçiniz</option>
+    </select>
+
+    <label for="subCategorySelect" class="form-label">Alt Kategori Seçiniz</label>
+    <select id="subCategorySelect" class="form-select" disabled>
+        <option value="">Alt Kategori seçiniz</option>
+    </select>
+
+    <button id="btnSaveCategory" class="btn btn-primary mt-4">Kaydet ve Devam Et</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(function() {
+        $.ajax({
+            type: "POST",
+            url: "/Categories/GetAllCategories",
+            success: function(res) {
+                if(res.status) {
+                    var categories = res.response;
+                    if (typeof categories === "string") {
+                        categories = JSON.parse(categories);
+                    }
+                    var mainCategories = categories.filter(c => c.Maincategoryid === 0);
+                    mainCategories.forEach(function(cat) {
+                        $("#mainCategorySelect").append(
+                            $("<option>", { value: cat.Id, text: cat.Nameturkish })
+                        );
+                    });
+                } else {
+                    alert("Kategori bilgisi bulunamadı.");
+                }
+            },
+            error: function() {
+                alert("Kategori bilgisi alınırken hata oluştu.");
+            }
+        });
+
+        $("#mainCategorySelect").change(function() {
+            var mainCatId = $(this).val();
+
+            if(!mainCatId) {
+                $("#subCategorySelect")
+                    .empty()
+                    .append('<option value="">Alt Kategori seçiniz</option>')
+                    .prop("disabled", true);
+                return;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/Categories/GetAllCategories",
+                success: function(res) {
+                    if(res.status) {
+                        var categories = res.response;
+                        if (typeof categories === "string") {
+                            categories = JSON.parse(categories);
+                        }
+
+                        var subCategories = categories.filter(c => c.Maincategoryid == mainCatId);
+                        var $subSelect = $("#subCategorySelect");
+                        $subSelect.empty();
+
+                        if(subCategories.length > 0) {
+                            $subSelect.append('<option value="">Alt Kategori seçiniz</option>');
+                            subCategories.forEach(function(cat) {
+                                $subSelect.append(
+                                    $("<option>", { value: cat.Id, text: cat.Nameturkish })
+                                );
+                            });
+                            $subSelect.prop("disabled", false);
+                        } else {
+                            $subSelect.append('<option value="">Alt kategori bulunamadı</option>');
+                            $subSelect.prop("disabled", true);
+                        }
+                    } else {
+                        alert("Kategori bilgisi bulunamadı.");
+                    }
+                },
+                error: function() {
+                    alert("Kategori bilgisi alınırken hata oluştu.");
+                }
+            });
+        });
+
+        $("#btnSaveCategory").click(function() {
+            var productId = $("#productId").val();
+            var categoryId = $("#subCategorySelect").val();
+
+            if(!categoryId) {
+                alert("Lütfen alt kategori seçiniz.");
+                return;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/CompanyProducts/SaveCategorySelection",
+                data: {
+                    productId: productId,
+                    categoryId: categoryId
+                },
+                success: function(res) {
+                    if(res.status) {
+                        window.location.href = '/CompanyProducts/AddDocument/' + productId;
+                    } else {
+                        alert("Hata: " + res.message);
+                    }
+                },
+                error: function() {
+                    alert("Sunucu hatası oluştu.");
+                }
+            });
+        });
+    });
+</script>

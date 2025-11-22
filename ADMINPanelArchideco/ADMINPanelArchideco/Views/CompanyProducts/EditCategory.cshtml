@@ -1,0 +1,155 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    var productId = ViewBag.ProductId;
+}
+
+<div class="container py-4">
+    <h3>Kategori Güncelle</h3>
+    <input type="hidden" id="productId" value="@productId" />
+
+    <label for="mainCategorySelect" class="form-label mt-3">Ana Kategori Seçiniz</label>
+    <select id="mainCategorySelect" class="form-select mb-3">
+        <option value="">Ana Kategori seçiniz</option>
+    </select>
+
+    <label for="subCategorySelect" class="form-label">Alt Kategori Seçiniz</label>
+    <select id="subCategorySelect" class="form-select" disabled>
+        <option value="">Alt Kategori seçiniz</option>
+    </select>
+
+    <button id="btnSaveCategory" class="btn btn-primary mt-4">Kaydet</button>
+    <button id="btnGoBack" class="btn btn-secondary mt-4 ms-2">Geri Dön</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(function () {
+        var productId = $("#productId").val();
+        var allCategories = [];
+        var selectedMainCategoryId = null;
+        var selectedSubCategoryId = null;
+
+        $.ajax({
+            type: "POST",
+            url: "/CompanyProducts/GetSelectedCategoryByProductId",
+            contentType: "application/json",
+            data: JSON.stringify([{ key: "_productid", value: productId }]),
+            success: function (res) {
+                if (res.status && res.response) {
+                    var data = typeof res.response === "string" ? JSON.parse(res.response) : res.response;
+                    selectedMainCategoryId = data.mainCategoryId;
+                    selectedSubCategoryId = data.subCategoryId;
+                }
+                loadCategories();
+            },
+            error: function () {
+                loadCategories();
+            }
+        });
+
+
+        function loadCategories() {
+            $.ajax({
+                type: "POST",
+                url: "/Categories/GetAllCategories",
+                success: function (res) {
+                    if (res.status) {
+                        var categories = typeof res.response === "string" ? JSON.parse(res.response) : res.response;
+                        allCategories = categories;
+                        var mainCategories = categories.filter(c => c.Maincategoryid === 0);
+
+                        var $mainSelect = $("#mainCategorySelect");
+                        $mainSelect.empty().append('<option value="">Ana Kategori seçiniz</option>');
+                        mainCategories.forEach(function (cat) {
+                            $mainSelect.append(
+                                $("<option>", { value: cat.Id, text: cat.Nameturkish })
+                            );
+                        });
+
+                        if (selectedMainCategoryId) {
+                            $mainSelect.val(selectedMainCategoryId.toString());
+                            loadSubCategories(selectedMainCategoryId, selectedSubCategoryId);
+                        }
+                    } else {
+                        alert("Kategori bilgisi bulunamadı.");
+                    }
+                },
+                error: function () {
+                    alert("Kategori bilgisi alınırken hata oluştu.");
+                }
+            });
+        }
+
+        function loadSubCategories(mainCatId, selectedSubId) {
+            var subCategories = allCategories.filter(c => c.Maincategoryid == mainCatId);
+            var $subSelect = $("#subCategorySelect");
+            $subSelect.empty();
+
+            if (subCategories.length > 0) {
+                $subSelect.append('<option value="">Alt Kategori seçiniz</option>');
+                subCategories.forEach(function (cat) {
+                    $subSelect.append(
+                        $("<option>", { value: cat.Id, text: cat.Nameturkish })
+                    );
+                });
+                $subSelect.prop("disabled", false);
+
+                if (selectedSubId) {
+                    setTimeout(function () {
+                        $subSelect.val(selectedSubId.toString());
+                    }, 0);
+                }
+            } else {
+                $subSelect.append('<option value="">Alt kategori bulunamadı</option>');
+                $subSelect.prop("disabled", true);
+            }
+        }
+        $("#mainCategorySelect").change(function () {
+            var mainCatId = $(this).val();
+            if (!mainCatId) {
+                $("#subCategorySelect")
+                    .empty()
+                    .append('<option value="">Alt Kategori seçiniz</option>')
+                    .prop("disabled", true);
+                return;
+            }
+            loadSubCategories(mainCatId, null);
+        });
+
+ 
+        $("#btnSaveCategory").click(function () {
+            var mainCategoryId = $("#mainCategorySelect").val();
+            var subCategoryId = $("#subCategorySelect").val();
+
+            if (!mainCategoryId || !subCategoryId) {
+                alert("Lütfen hem ana hem alt kategori seçiniz.");
+                return;
+            }
+
+                $.ajax({
+                    type: "POST",
+                    url: "/CompanyProducts/UpdateCategorySelection",
+                    data: {
+                        productId: productId,
+                        categoryId: subCategoryId 
+                    },
+                    success: function (res) {
+                        if (res.status) {
+                            alert("Kategori başarıyla güncellendi!");
+                            window.history.back();
+                        } else {
+                            alert("Hata: " + (res.message || "Güncelleme başarısız."));
+                        }
+                    },
+                    error: function () {
+                        alert("Sunucu hatası oluştu.");
+                    }
+                });
+
+        });
+
+        $("#btnGoBack").click(function () {
+            window.history.back();
+        });
+    });
+</script>

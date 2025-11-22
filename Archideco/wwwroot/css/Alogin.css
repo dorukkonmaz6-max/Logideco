@@ -1,0 +1,88 @@
+﻿body {
+    background-color: #f8f9fa;
+    font-family: "Segoe UI", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.bg-left {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background-color: #dceff7;
+    border-radius: 50%;
+    top: 30%;
+    left: -200px;
+    z-index: -1;
+}
+
+.bg-right {
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    background-color: #fdece8;
+    border-radius: 50%;
+    top: -150px;
+    right: -250px;
+    z-index: -1;
+}
+
+.login-card {
+    max-width: 420px;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.05);
+    background-color: white;
+}
+
+.login-logo {
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .login-logo img {
+        height: 24px;
+    }
+
+.form-control:focus {
+    box-shadow: none;
+    border-color: #ccc;
+}
+
+.login-btn {
+    background-color: #f08e75;
+    color: black;
+    border: none;
+}
+
+    .login-btn:hover {
+        background-color: #e47c64;
+    }
+
+.recaptcha-box {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+}
+
+.form-check-input {
+    margin-right: 5px;
+}
+
+.forgot-pass {
+    font-size: 0.9rem;
+}

@@ -1,0 +1,1101 @@
+﻿@model ProductDetailViewModel
+
+<div class="d-none d-md-block">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta http-equiv="Permissions-Policy" content="notifications=()" />
+        <title>@Model.Product.Nameturkish</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+        <link href="~/css/Hurundetaytekstil.css" rel="stylesheet" />
+        <!-- SweetAlert2 CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css" rel="stylesheet">
+    </head>
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="container mt-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+            <li class="breadcrumb-item"><a href="#">Ev Tekstili</a></li>
+            <li class="breadcrumb-item active">@Model.Product.Nameturkish</li>
+        </ol>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Sol Kolon - Ürün Görselleri -->
+            <div class="col-lg-6">
+                <div class="product-gallery">
+                    <div class="main-image-container">
+                        <img src="@(
+                             Model.ProductImages.FirstOrDefault(img => img.Isprimary == true)?.Imageurl
+                             ?? Model.ProductImages.FirstOrDefault()?.Imageurl
+                             ?? "/images/default-product.png"
+                                                        )"
+                             class="main-image"
+                             alt="@Model.Product.Nameturkish" />
+                    </div>
+                    <div class="thumbnail-container mt-3 d-flex flex-wrap gap-2">
+                        @foreach (var img in Model.ProductImages)
+                        {
+                            <img src="@img.Imageurl" class="thumbnail @(img.Isprimary)" alt="@Model.Product.Nameturkish" style="width: 100px; cursor:pointer;" />
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Kolon - Ürün Bilgileri -->
+            <div class="col-lg-6">
+                <div class="product-info">
+                    <h1 class="product-title">@Model.Product.Nameturkish</h1>
+                    <a style="font-size: 18px;" asp-controller="Company" asp-action="FirmDetail" asp-route-id="@Model.Companys.Id" class="fw-bold brand-link">@Model.Product.Company.Companyname</a>
+
+                    <!-- Satıcı Bilgisi -->
+                    <div class="seller-info mt-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width:70px; height:70px;" class="rounded-circle overflow-hidden ">
+                                <a asp-controller="Company" asp-action="FirmDetail" asp-route-id="@Model.Companys.Id">
+                                    <img src="@Model.Companys.Logourl" alt="Logo" class="w-100 h-100 object-fit-cover" />
+                                </a>
+                            </div>
+
+                            <div class="seller-location">
+                                <h6>@Model.Companys.District.City.Name / @Model.Companys.District?.City?.Country?.Name</h6>
+                            </div>
+
+                            <!-- Takip Et Butonu -->
+                            <button id="followBtn" class="ms-auto btn btn-light rounded-5" data-companyid="@Model.Companys.Id">
+                                <i class="fa-regular fa-user"></i> Takip Et
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Minimum Sipariş ve Teslimat -->
+                    <div class="order-info mt-4">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="info-box">
+                                    <i class="fas fa-cube"></i>
+                                    <div>
+                                        <span class="info-label">Minimum Sipariş</span>
+                                        <strong>@Model.MinOrder adet</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="info-box">
+                                    <i class="fas fa-truck"></i>
+                                    <div>
+                                        <span class="info-label">Teslimat Süresi</span>
+                                        <strong>@Model.DeliveryTime iş günü</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Teknik Özellikler -->
+                    <div class="features mt-4">
+                        @if (Model.ProductProperties?.Any() == true)
+                        {
+                            @foreach (var prop in Model.ProductProperties.OrderBy(x => x.Propertyorder))
+                            {
+                                <div class="feature-item">
+                                    <span class="feature-label">@prop.Propertynameturkish</span>
+                                    <span class="feature-value">@prop.Propertyvalueturkish</span>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p>Teknik özellik bulunmamaktadır.</p>
+                        }
+                    </div>
+
+                    <!-- İşlem Butonları -->
+                    <div class="action-buttons mt-4">
+                        <button class="btn btn-outline-dark rounded-5" id="addToListBtn">
+                            <i class="fa-regular fa-bookmark"></i> Listeye Ekle
+                        </button>
+                        <button class="btn btn-dark rounded-5" id="sendMessageBtn" data-companyid="@Model.Companys.Id" data-productid="@Model.Product.Id">
+                            <i class="fa-regular fa-envelope"></i> Firmaya Mesaj At
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Menü -->
+        <div class="product-tabs mt-5">
+            <ul class="nav nav-tabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#description">Ürün Açıklaması</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#features-tab">Özellikler</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#documents">Teknik Dökümanlar</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#videos">Videolar</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#articles">Makaleler</a>
+                </li>
+            </ul>
+
+            <div class="tab-content mt-4">
+                <div class="tab-pane fade show active" id="description">
+                    <h3>@Model.Product.Nameturkish</h3>
+                    <p>@Model.Product.Descriptionturkish</p>
+                </div>
+
+                <div class="tab-pane fade" id="features-tab">
+                    <table class="table">
+                        <tbody>
+                            @foreach (var prop in Model.ProductProperties.OrderBy(x => x.Propertyorder))
+                            {
+                                <tr>
+                                    <td><strong>@prop.Propertynameturkish</strong></td>
+                                    <td>@prop.Propertyvalueturkish</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tab-pane fade" id="documents">
+                    @if (Model.ProductDocuments?.Any() == true)
+                    {
+                        <div class="document-list">
+                            @foreach (var doc in Model.ProductDocuments.OrderBy(x => x.Documentorder))
+                            {
+                                <div class="document-item d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <strong>@doc.Documentname</strong> (<small>@doc.Documenttype</small>)
+                                    </div>
+                                    <div>
+                                        <a href="@doc.Documenturl" target="_blank" class="btn btn-sm btn-outline-primary me-2">Görüntüle</a>
+                                        <a href="@doc.Documenturl" download class="btn btn-sm btn-outline-secondary">İndir</a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p>Döküman bulunmamaktadır.</p>
+                    }
+                </div>
+
+                <div class="tab-pane fade" id="videos">
+                    @if (Model.ProductVideos?.Any() == true)
+                    {
+                        <div class="row row-cols-1 row-cols-md-3 g-3">
+                            @foreach (var video in Model.ProductVideos.OrderBy(x => x.Videoorder))
+                            {
+                                <div class="col">
+                                    <div class="card">
+                                        <img src="@video.Thumbnailurl" class="card-img-top" alt="@video.Titleturkish" />
+                                        <div class="card-body">
+                                            <h5 class="card-title">@video.Titleturkish</h5>
+                                            <a href="@video.Videourl" target="_blank" class="btn btn-primary btn-sm">İzle</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p>Video bulunmamaktadır.</p>
+                    }
+                </div>
+
+                <div class="tab-pane fade" id="articles">
+                    <p>Henüz makale içeriği eklenmedi.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mesaj Gönder Modal -->
+    <div class="modal fade" id="sendMessageModal" tabindex="-1" aria-labelledby="sendMessageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sendMessageModalLabel">
+                        <i class="fa-regular fa-envelope me-2"></i>Firmaya Mesaj Gönder
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-3 p-2 bg-light rounded">
+                            <img src="@Model.Companys.Logourl" alt="@Model.Companys.Companyname"
+                                 style="width: 40px; height: 40px; object-fit: cover;" class="rounded-circle">
+                            <div>
+                                <strong>@Model.Companys.Companyname</strong>
+                                <small class="d-block text-muted">@Model.Product.Nameturkish hakkında</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="alert alert-info mb-3">
+                            <i class="fa-solid fa-info-circle me-2"></i>
+                            <strong>Otomatik mesaj gönderilecek:</strong>
+                            <br />
+                            <small class="text-muted">1. Ürün kartı (görsel ve bilgiler)</small>
+                            <br />
+                            <small class="text-muted">2. "Merhaba, ürün ile ilgili bilgi almak istiyorum."</small>
+                        </div>
+                        <label for="messageTextarea" class="form-label">Ek Mesajınız (Opsiyonel)</label>
+                        <textarea class="form-control" id="messageTextarea" rows="4"
+                                  placeholder="İsteğe bağlı olarak ek soru veya mesajınızı yazabilirsiniz..."></textarea>
+                        <div class="form-text">Boş bırakırsanız sadece varsayılan mesaj gönderilir</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" id="confirmSendMessageBtn">
+                        <i class="fa-solid fa-paper-plane me-2"></i>Gönder
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste Seçme Modal -->
+    <div class="modal fade" id="listSelectionModal" tabindex="-1" aria-labelledby="listSelectionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="listSelectionModalLabel">
+                        <i class="fa-regular fa-bookmark me-2"></i>Liste Seçin
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Yeni Liste Oluştur Butonu -->
+                    <div class="mb-3">
+                        <button type="button" class="btn btn-outline-primary w-100" id="createNewListBtn">
+                            <i class="fa-solid fa-plus me-2"></i>Yeni Liste Oluştur
+                        </button>
+                    </div>
+
+                    <!-- Yeni Liste Oluşturma Formu (Gizli) -->
+                    <div id="createListForm" class="d-none mb-3">
+                        <div class="card border-primary">
+                            <div class="card-body">
+                                <h6 class="card-title mb-3">
+                                    <i class="fa-solid fa-plus-circle me-2"></i>Yeni Liste Oluştur
+                                </h6>
+                                <div class="mb-3">
+                                    <label for="newListNameInput" class="form-label">Liste Adı</label>
+                                    <input type="text" class="form-control" id="newListNameInput"
+                                           placeholder="Örn: Favori Ürünlerim" maxlength="50">
+                                    <div class="form-text">En fazla 50 karakter</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-primary flex-grow-1" id="confirmCreateListBtn">
+                                        <i class="fa-solid fa-check me-2"></i>Oluştur
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="cancelCreateListBtn">
+                                        <i class="fa-solid fa-times me-2"></i>İptal
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <!-- Loading Spinner -->
+                    <div id="listLoadingSpinner" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Yükleniyor...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Listeleriniz yükleniyor...</p>
+                    </div>
+
+                    <!-- Liste Container -->
+                    <div id="listContainer" style="display: none;"></div>
+
+                    <!-- Liste Yoksa Mesaj -->
+                    <div id="noListsMessage" style="display: none;" class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Henüz liste oluşturmadınız. Yukarıdaki butona tıklayarak yeni bir liste oluşturabilirsiniz.
+                    </div>
+
+                    <!-- Hata Mesajı -->
+                    <div id="errorMessage" style="display: none;" class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span id="errorMessageText">Listeler yüklenirken bir hata oluştu.</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/tekstildetay.js"></script>
+
+    <!-- Liste Seçme JavaScript -->
+    <script>
+        $(document).ready(function () {
+            var productId = @Model.Product.Id;
+            var listModal;
+
+            // Listeye Ekle butonuna tıklandığında
+            $('#addToListBtn').on('click', function () {
+                console.log("Listeye Ekle butonuna tıklandı");
+                listModal = new bootstrap.Modal(document.getElementById('listSelectionModal'));
+                listModal.show();
+                resetModalState();
+                loadUserLists();
+            });
+
+            // Modal state'ini sıfırla
+            function resetModalState() {
+                $('#createListForm').addClass('d-none');
+                $('#createNewListBtn').removeClass('d-none');
+                $('#newListNameInput').val('');
+            }
+
+            // Yeni Liste Oluştur butonuna tıklandığında
+            $('#createNewListBtn').on('click', function () {
+                $(this).addClass('d-none');
+                $('#createListForm').removeClass('d-none');
+                $('#newListNameInput').focus();
+            });
+
+            // İptal butonuna tıklandığında
+            $('#cancelCreateListBtn').on('click', function () {
+                $('#createListForm').addClass('d-none');
+                $('#createNewListBtn').removeClass('d-none');
+                $('#newListNameInput').val('');
+            });
+
+            // Enter tuşuna basıldığında liste oluştur
+            $('#newListNameInput').on('keypress', function(e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    $('#confirmCreateListBtn').click();
+                }
+            });
+
+            // Liste oluştur butonuna tıklandığında
+            $('#confirmCreateListBtn').on('click', function () {
+                var listName = $('#newListNameInput').val().trim();
+
+                if (!listName) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Uyarı',
+                        text: 'Lütfen bir liste adı girin!',
+                        confirmButtonText: 'Tamam'
+                    });
+                    return;
+                }
+
+                if (listName.length > 50) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Uyarı',
+                        text: 'Liste adı en fazla 50 karakter olabilir!',
+                        confirmButtonText: 'Tamam'
+                    });
+                    return;
+                }
+
+                createNewList(listName);
+            });
+
+            // Liste oluşturma fonksiyonu
+            function createNewList(listName) {
+                // Buton disable yap ve loading göster
+                var $btn = $('#confirmCreateListBtn');
+                $btn.prop('disabled', true).html(
+                    '<span class="spinner-border spinner-border-sm me-2"></span>Oluşturuluyor...'
+                );
+
+                $.ajax({
+                    url: '@Url.Action("CreateUserList", "ProductDetail")',
+                    type: 'POST',
+                    data: { listName: listName },
+                    success: function (res) {
+                        console.log("Liste oluşturma yanıtı:", res);
+
+                        // Buton enable yap
+                        $btn.prop('disabled', false).html(
+                            '<i class="fa-solid fa-check me-2"></i>Oluştur'
+                        );
+
+                        // res null kontrolü
+                        if (!res) {
+                            Swal.fire('Hata', 'Sunucudan yanıt alınamadı!', 'error');
+                            return;
+                        }
+
+                        // Eğer response string ise parse et
+                        if (typeof res === 'string') {
+                            try {
+                                res = JSON.parse(res);
+                            } catch(e) {
+                                console.error("JSON parse hatası:", e);
+                                Swal.fire('Hata', 'Geçersiz yanıt formatı!', 'error');
+                                return;
+                            }
+                        }
+
+                        // Status kontrolü (büyük/küçük harf duyarsız)
+                        var isSuccess = res.Status === true || res.status === true;
+
+                        if (isSuccess) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Başarılı!',
+                                text: res.Message || res.message || 'Liste başarıyla oluşturuldu.',
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                // Formu gizle ve sıfırla
+                                $('#createListForm').addClass('d-none');
+                                $('#createNewListBtn').removeClass('d-none');
+                                $('#newListNameInput').val('');
+                                // Listeleri yeniden yükle
+                                loadUserLists();
+                            });
+                        } else {
+                            var errorMsg = res.Message || res.message || 'Liste oluşturulamadı!';
+                            if (res.Code === 401 || res.code === 401) {
+                                errorMsg = 'Lütfen önce giriş yapın.';
+                                setTimeout(function() {
+                                    window.location.href = '/Account/Login';
+                                }, 2000);
+                            }
+                            Swal.fire('Hata', errorMsg, 'error');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Liste oluşturma hatası:", xhr.responseText);
+
+                        // Buton enable yap
+                        $btn.prop('disabled', false).html(
+                            '<i class="fa-solid fa-check me-2"></i>Oluştur'
+                        );
+
+                        var errorMsg = 'Sunucu hatası: ' + error;
+                        if (xhr.responseText) {
+                            try {
+                                var errRes = JSON.parse(xhr.responseText);
+                                errorMsg = errRes.Message || errRes.message || errorMsg;
+                            } catch(e) {
+                                errorMsg = xhr.responseText;
+                            }
+                        }
+                        Swal.fire('Hata', errorMsg, 'error');
+                    }
+                });
+            }
+
+            // Kullanıcının listelerini yükle
+            function loadUserLists() {
+                console.log("loadUserLists çağrıldı");
+
+                // Tüm mesajları gizle
+                $('#listLoadingSpinner').show();
+                $('#listContainer').hide();
+                $('#noListsMessage').hide();
+                $('#errorMessage').hide();
+
+                $.ajax({
+                    url: '@Url.Action("GetAllUserLists", "ProductDetail")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    success: function (response) {
+                        console.log("API Response:", response);
+                        $('#listLoadingSpinner').hide();
+
+                        if (response.status && response.response) {
+                            var lists = JSON.parse(response.response);
+                            console.log("Parsed lists:", lists);
+
+                            if (lists && lists.length > 0) {
+                                displayLists(lists);
+                            } else {
+                                $('#noListsMessage').show();
+                            }
+                        } else {
+                            if (response.code === 401) {
+                                $('#errorMessageText').text('Lütfen önce giriş yapın.');
+                                $('#errorMessage').show();
+
+                                setTimeout(function() {
+                                    window.location.href = '/Account/Login';
+                                }, 2000);
+                            } else if (response.code === 404) {
+                                $('#noListsMessage').show();
+                            } else {
+                                $('#errorMessageText').text(response.message || 'Listeler yüklenemedi.');
+                                $('#errorMessage').show();
+                            }
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('AJAX Hatası:', error);
+                        console.error('Status:', status);
+                        console.error('Response:', xhr.responseText);
+                        $('#listLoadingSpinner').hide();
+                        $('#errorMessageText').text('Bir hata oluştu. Lütfen tekrar deneyin.');
+                        $('#errorMessage').show();
+                    }
+                });
+            }
+
+            // Listeleri ekranda göster
+            function displayLists(lists) {
+                console.log("displayLists çağrıldı, liste sayısı:", lists.length);
+                var container = $('#listContainer');
+                container.empty();
+
+                $.each(lists, function (index, list) {
+                    var listItem = $('<div>')
+                        .addClass('list-item border rounded p-3 mb-2')
+                        .css({
+                            'cursor': 'pointer',
+                            'transition': 'all 0.2s ease-in-out'
+                        })
+                        .html(
+                            '<div class="d-flex justify-content-between align-items-center">' +
+                                '<div>' +
+                                    '<h6 class="mb-1">' +
+                                        '<i class="fa-solid fa-list me-2 text-primary"></i>' +
+                                        escapeHtml(list.ListName || 'İsimsiz Liste') +
+                                    '</h6>' +
+                                    '<small class="text-muted">' +
+                                        '<i class="fa-solid fa-box me-1"></i>' +
+                                        (list.ItemCount || 0) + ' ürün' +
+                                    '</small>' +
+                                '</div>' +
+                                '<i class="fas fa-chevron-right text-muted"></i>' +
+                            '</div>'
+                        );
+
+                    // Hover efekti
+                    listItem.hover(
+                        function () {
+                            $(this).css({
+                                'background-color': '#f8f9fa',
+                                'box-shadow': '0 2px 8px rgba(0,0,0,0.1)'
+                            });
+                        },
+                        function () {
+                            $(this).css({
+                                'background-color': '',
+                                'box-shadow': ''
+                            });
+                        }
+                    );
+
+                    // Liste tıklama eventi - Liste NAME ile ekleme yapıyoruz
+                    listItem.on('click', function () {
+                        addProductToList(list.ListName, productId);
+                    });
+
+                    container.append(listItem);
+                });
+
+                container.show();
+            }
+
+            // Ürünü listeye ekle
+            function addProductToList(listName, productId) {
+                console.log('Liste Adı:', listName, 'Ürün ID:', productId);
+
+                // Loading göster
+                $('#listContainer').html(
+                    '<div class="text-center py-4">' +
+                        '<div class="spinner-border text-primary" role="status">' +
+                            '<span class="visually-hidden">Yükleniyor...</span>' +
+                        '</div>' +
+                        '<p class="mt-2 text-muted">Ürün ekleniyor...</p>' +
+                    '</div>'
+                );
+
+                $.ajax({
+                    url: '@Url.Action("AddProductToUserList", "ProductDetail")',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        listName: listName
+                    },
+                    success: function (response) {
+                        console.log("Add Product Response:", response);
+
+                        if (response.Status || response.status) {
+                            // Başarılı mesajı göster
+                            showSuccessMessage(response.Message || response.message || 'Ürün başarıyla listeye eklendi!');
+
+                            // 1.5 saniye sonra modal'ı kapat
+                            setTimeout(function() {
+                                listModal.hide();
+                            }, 1500);
+                        } else {
+                            // Hata mesajı göster
+                            showErrorMessage(response.Message || response.message || 'Ürün eklenemedi. Bu ürün zaten listede olabilir.');
+
+                            // 2 saniye sonra listeyi tekrar göster
+                            setTimeout(function() {
+                                loadUserLists();
+                            }, 2000);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('AJAX Hatası:', error);
+                        console.error('Response:', xhr.responseText);
+                        showErrorMessage('Bir hata oluştu. Lütfen tekrar deneyin.');
+
+                        // 2 saniye sonra listeyi tekrar göster
+                        setTimeout(function() {
+                            loadUserLists();
+                        }, 2000);
+                    }
+                });
+            }
+
+            // Başarı mesajı göster
+            function showSuccessMessage(message) {
+                $('#listContainer').html(
+                    '<div class="alert alert-success">' +
+                        '<i class="fas fa-check-circle me-2"></i>' +
+                        escapeHtml(message) +
+                    '</div>'
+                );
+            }
+
+            // Hata mesajı göster
+            function showErrorMessage(message) {
+                $('#listContainer').html(
+                    '<div class="alert alert-danger">' +
+                        '<i class="fas fa-exclamation-triangle me-2"></i>' +
+                        escapeHtml(message) +
+                    '</div>'
+                );
+            }
+
+            // HTML karakterlerini escape et (XSS koruması)
+            function escapeHtml(text) {
+                var div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // TAKİP ET İŞLEMLERİ
+            var companyId = $("#followBtn").data("companyid");
+            var $followBtn = $("#followBtn"); // Butonu önbelleğe al
+
+            // Sayfa yüklendiğinde takip durumunu kontrol et
+            function checkFollowStatus() {
+                $.ajax({
+                    url: "/ProductDetail/CheckUserFollowingCompany",
+                    type: "POST",
+                    data: { companyId: companyId },
+                    success: function (response) {
+                        console.log("Takip durumu yanıtı:", response);
+
+                        // API yanıtı kontrolü - büyük/küçük harf duyarlılığı için düzeltme
+                        if (response && (response.status || response.Status)) {
+                            try {
+                                // Response alanını kontrol et - büyük/küçük harf duyarlılığı
+                                var responseData = response.response || response.Response;
+
+                                // API'den gelen response bir string ("true" veya "false")
+                                // Bu string'i boolean'a çevir
+                                var isFollowing = responseData === "true" || responseData === true;
+
+                                updateFollowButton(isFollowing);
+                            } catch (e) {
+                                console.error("Takip durumu parse hatası:", e);
+                                updateFollowButton(false);
+                            }
+                        } else {
+                            // Hata durumunda butonu varsayılan hale getir
+                            updateFollowButton(false);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Takip durumu kontrol hatası:", error);
+                        console.error("XHR:", xhr.responseText);
+
+                        // Hata durumunda butonu varsayılan hale getir
+                        updateFollowButton(false);
+                    }
+                });
+            }
+
+            // Buton durumunu güncelleyen yardımcı fonksiyon
+            function updateFollowButton(isFollowing) {
+                if (isFollowing) {
+                    // Kullanıcı bu firmayı takip ediyor - Takibi Bırak butonu göster (KIRMIZI)
+                    $followBtn
+                        .removeClass("btn-light")
+                        .addClass("btn-danger") // Rengi kırmızı yaptık
+                        .prop('disabled', false)
+                        .html('<i class="fas fa-times"></i> Takibi Bırak'); // İkonu da değiştirdik
+                } else {
+                    // Kullanıcı bu firmayı takip etmiyor - Takip Et butonu göster
+                    $followBtn
+                        .removeClass("btn-danger") // Kırmızı sınıfı kaldır
+                        .addClass("btn-light")
+                        .prop('disabled', false)
+                        .html('<i class="fa-regular fa-user"></i> Takip Et');
+                }
+            }
+
+            // Sayfa yüklendiğinde ilk kontrol
+            checkFollowStatus();
+
+            // Takip Et/Takipten Çık butonuna tıklandığında
+            $followBtn.click(function () {
+                var $btn = $(this);
+                var isFollowing = $btn.hasClass("btn-danger"); // Artık btn-danger'a göre kontrol ediyoruz
+
+                // Butonu devre dışı bırak ve yükleme durumu göster
+                $btn.prop('disabled', true);
+
+                if (isFollowing) {
+                    // Takipten çık
+                    $.ajax({
+                        url: "/ProductDetail/UnfollowCompany",
+                        type: "POST",
+                        data: { companyId: companyId },
+                        success: function (response) {
+                            console.log("Takipten çıkma yanıtı:", response);
+
+                            // API yanıtı kontrolü - büyük/küçük harf duyarlılığı için düzeltme
+                            if (response && (response.status || response.Status)) {
+                                // Başarılı - butonu güncelle
+                                updateFollowButton(false);
+
+                                // Başarılı mesajı göster
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Başarılı',
+                                    text: 'Firmayı takipten çıktınız.',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Hata',
+                                    text: response.message || response.Message || "Takipten çıkma işlemi başarısız oldu.",
+                                    confirmButtonColor: '#d33'
+                                });
+                                updateFollowButton(true); // Butonu eski haline getir
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error("Takipten çıkma hatası:", error);
+
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Sunucu Hatası',
+                                text: 'Bir hata oluştu. Lütfen tekrar deneyin.',
+                                confirmButtonColor: '#d33'
+                            });
+                            updateFollowButton(true); // Butonu eski haline getir
+                        }
+                    });
+                } else {
+                    // Takip et
+                    $.ajax({
+                        url: "/ProductDetail/FollowCompany",
+                        type: "POST",
+                        data: { companyId: companyId },
+                        success: function (response) {
+                            console.log("Takip ekleme yanıtı:", response);
+
+                            // API yanıtı kontrolü - büyük/küçük harf duyarlılığı için düzeltme
+                            if (response && (response.status || response.Status)) {
+                                // Başarılı - butonu güncelle
+                                updateFollowButton(true);
+
+                                // Başarılı mesajı göster
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Başarılı',
+                                    text: 'Firmayı takip etmeye başladınız.',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                });
+                            } else {
+                                // Büyük/küçük harf duyarlılığı için code kontrolü
+                                var responseCode = response.code || response.Code;
+
+                                if (responseCode === 409) {
+                                    // Zaten takip ediliyor - butonu güncelle
+                                    updateFollowButton(true);
+
+                                    // Bilgi mesajı göster
+                                    Swal.fire({
+                                        icon: 'info',
+                                        title: 'Bilgi',
+                                        text: 'Bu firmayı zaten takip ediyorsunuz.',
+                                        timer: 2000,
+                                        showConfirmButton: false
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Hata',
+                                        text: response.message || response.Message || "Takip işlemi başarısız oldu.",
+                                        confirmButtonColor: '#d33'
+                                    });
+                                    updateFollowButton(false); // Butonu eski haline getir
+                                }
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error("Takip ekleme hatası:", error);
+                            console.error("XHR:", xhr.responseText);
+
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Sunucu Hatası',
+                                text: 'Bir hata oluştu. Lütfen tekrar deneyin.',
+                                confirmButtonColor: '#d33'
+                            });
+                            updateFollowButton(false); // Butonu eski haline getir
+                        }
+                    });
+                }
+            });
+
+            // Her 30 saniyede bir takip durumunu kontrol et (opsiyonel)
+            setInterval(function() {
+                checkFollowStatus();
+            }, 30000);
+
+            // ===== Mesaj Gönderme İşlemleri =====
+
+            // Mesaj At butonuna tıklandığında (event delegation kullanarak)
+            $(document).on('click', '#sendMessageBtn', function(e) {
+                e.preventDefault(); // Form submit'i engelle
+                e.stopPropagation(); // Event bubbling'i durdur
+
+                console.log('Mesaj butonu click event tetiklendi!');
+
+                var $btn = $(this);
+                var companyId = $btn.data('companyid');
+                var productId = $btn.data('productid');
+
+                console.log('Mesaj butonu tıklandı, company:', companyId, 'product:', productId);
+
+                // Butonu disable yap
+                $btn.prop('disabled', true).html(
+                    '<span class="spinner-border spinner-border-sm me-2"></span>Kontrol ediliyor...'
+                );
+
+                // Server-side'da giriş kontrolü yap (HttpOnly cookie'ler için)
+                $.ajax({
+                    url: '@Url.Action("CheckUserLogin", "ProductDetail")',
+                    type: 'POST',
+                    dataType: 'json',
+                    success: function(response) {
+                        console.log('CheckUserLogin yanıtı:', response);
+
+                        // Butonu tekrar enable yap
+                        $btn.prop('disabled', false).html(
+                            '<i class="fa-regular fa-envelope"></i> Firmaya Mesaj At'
+                        );
+
+                        if (response.IsLoggedIn || response.isLoggedIn) {
+                            // Kullanıcı giriş yapmış, modal'ı aç
+                            console.log('Kullanıcı giriş yapmış, modal açılıyor');
+                            $('#messageTextarea').val('');
+
+                            // Bootstrap 5 Modal API kullanarak aç
+                            var sendMessageModal = new bootstrap.Modal(document.getElementById('sendMessageModal'), {
+                                backdrop: 'static',
+                                keyboard: true
+                            });
+                            sendMessageModal.show();
+                            console.log('Modal show() çağrıldı');
+                        } else {
+                            // Kullanıcı giriş yapmamış
+                            console.log('Kullanıcı giriş yapmamış');
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Giriş Gerekli',
+                                text: 'Mesaj göndermek için giriş yapmalısınız.',
+                                showCancelButton: true,
+                                confirmButtonText: 'Giriş Yap',
+                                cancelButtonText: 'İptal'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = '/Login/Index?returnUrl=' + encodeURIComponent(window.location.pathname);
+                                }
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX Hatası:', { xhr: xhr, status: status, error: error });
+                        console.error('Response Text:', xhr.responseText);
+
+                        // Butonu tekrar enable yap
+                        $btn.prop('disabled', false).html(
+                            '<i class="fa-regular fa-envelope"></i> Firmaya Mesaj At'
+                        );
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Hata',
+                            text: 'Giriş kontrolü yapılamadı. Lütfen tekrar deneyin.',
+                            confirmButtonText: 'Tamam'
+                        });
+                    }
+                });
+            });
+
+            // Mesaj Gönder butonuna tıklandığında (event delegation)
+            $(document).on('click', '#confirmSendMessageBtn', function() {
+                console.log('Mesaj gönder butonu tıklandı!');
+
+                var $btn = $(this);
+                var message = $('#messageTextarea').val().trim();
+                var companyId = $('#sendMessageBtn').data('companyid');
+                var productId = $('#sendMessageBtn').data('productid');
+
+                // Opsiyonel mesaj validasyonu - eğer mesaj varsa minimum 10 karakter olmalı
+                if (message && message.length < 10) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Uyarı',
+                        text: 'Ek mesajınız en az 10 karakter olmalıdır veya boş bırakabilirsiniz.',
+                        confirmButtonText: 'Tamam'
+                    });
+                    return;
+                }
+
+                // Buton disable yap ve loading göster
+                $btn.prop('disabled', true).html(
+                    '<span class="spinner-border spinner-border-sm me-2"></span>Gönderiliyor...'
+                );
+
+                // AJAX isteği
+                $.ajax({
+                    url: '@Url.Action("SendMessageToCompany", "ProductDetail")',
+                    type: 'POST',
+                    data: {
+                        companyId: companyId,
+                        productId: productId,
+                        message: message // Boş olabilir, backend varsayılan mesajı kullanır
+                    },
+                    success: function(response) {
+                        console.log('Mesaj gönderme yanıtı:', response);
+
+                        // Buton enable yap
+                        $btn.prop('disabled', false).html(
+                            '<i class="fa-solid fa-paper-plane me-2"></i>Gönder'
+                        );
+
+                        // success alanını kontrol et (MessagesController ile uyumlu)
+                        if (response.success) {
+                            // Modal'ı kapat (Bootstrap 5)
+                            var modalEl = document.getElementById('sendMessageModal');
+                            var modalInstance = bootstrap.Modal.getInstance(modalEl);
+                            if (modalInstance) {
+                                modalInstance.hide();
+                            }
+
+                            // Başarılı mesajı
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Başarılı!',
+                                html: 'Mesajınız firmaya iletildi.<br>Gelen kutunuzdan yanıtı takip edebilirsiniz.',
+                                showCancelButton: true,
+                                confirmButtonText: 'Mesajlarıma Git',
+                                cancelButtonText: 'Tamam',
+                                confirmButtonColor: '#3085d6'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = '/Messages/Index';
+                                }
+                            });
+
+                            // Textarea'yı temizle
+                            $('#messageTextarea').val('');
+                        } else {
+                            var errorMsg = response.message || 'Mesaj gönderilemedi!';
+
+                            // redirect varsa login sayfasına yönlendir
+                            if (response.redirect) {
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Giriş Gerekli',
+                                    text: errorMsg,
+                                    showCancelButton: true,
+                                    confirmButtonText: 'Giriş Yap',
+                                    cancelButtonText: 'İptal'
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        window.location.href = response.redirect + '?returnUrl=' + encodeURIComponent(window.location.pathname);
+                                    }
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Hata',
+                                    text: errorMsg,
+                                    confirmButtonText: 'Tamam'
+                                });
+                            }
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Mesaj gönderme hatası:', error);
+                        console.error('XHR:', xhr.responseText);
+
+                        // Buton enable yap
+                        $btn.prop('disabled', false).html(
+                            '<i class="fa-solid fa-paper-plane me-2"></i>Gönder'
+                        );
+
+                        var errorMsg = 'Sunucu hatası: ' + error;
+                        if (xhr.responseText) {
+                            try {
+                                var errRes = JSON.parse(xhr.responseText);
+                                errorMsg = errRes.Message || errRes.message || errorMsg;
+                            } catch(e) {
+                                errorMsg = xhr.responseText;
+                            }
+                        }
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Sunucu Hatası',
+                            text: errorMsg,
+                            confirmButtonText: 'Tamam'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+
+    <style>
+        .list-item:hover {
+            background-color: #f8f9fa !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+        }
+    </style>
+</div>

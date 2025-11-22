@@ -1,0 +1,160 @@
+﻿@{
+    ViewData["Title"] = "Arama Sonuçları";
+}
+
+<div class="text-center my-4">
+    <h2>Arama Sonuçları</h2>
+</div>
+
+<div id="searchResults" class="container">
+    <div class="text-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Yükleniyor...</span>
+        </div>
+        <p class="mt-2">Yükleniyor...</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var searchText = '@ViewBag.SearchText';
+
+            if (searchText && searchText.length > 0) {
+                var parameters = [{ Key: "_searchText", Value: searchText }];
+
+                $.ajax({
+                    url: '/Search/SearchAll',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(parameters),
+                    success: function(response) {
+                        if (response.status) {
+                            var data = JSON.parse(response.data);
+
+                            var companiesHtml = '';
+                            var productsHtml = '';
+
+                            // Firmalar kısmı - Mobil uyumlu 5'erli sıralama
+                            if (data.Companies && data.Companies.length > 0) {
+                                companiesHtml += `
+                                    <div class="text-center my-5">
+                                        <h3 class="mb-4 fw-bold text-dark">Firmalar</h3>
+                                    </div>
+                                    <div class="row g-3 g-md-4 justify-content-center">
+                                `;
+                                data.Companies.forEach(function(c) {
+                                    companiesHtml += `
+                                        <div class="col-6 col-sm-4 col-md-3 col-lg-2 d-flex justify-content-center">
+                                            <a href="/MobileFirms/MobileFirmDetail/${c.Id}" class="text-decoration-none w-100">
+                                                <div class="text-center">
+                                                    <div class="mx-auto mb-3 rounded-circle overflow-hidden d-flex justify-content-center align-items-center bg-white shadow position-relative"
+                                                         style="width: 80px; height: 80px;">
+                                                        <img src="${c.LogoUrl ? c.LogoUrl : '/images/no-logo.png'}"
+                                                             alt="${c.Companyname}"
+                                                             class="img-fluid"
+                                                             style="width: 70px; height: 70px; object-fit: contain;"
+                                                             onerror="this.src='/images/no-logo.png'">
+                                                    </div>
+                                                    <div class="fw-semibold text-dark text-center small lh-sm">
+                                                        ${c.Companyname}
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    `;
+                                });
+                                companiesHtml += '</div>';
+                            } else {
+                                companiesHtml = `
+                                    <div class="text-center my-4">
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Arama kriterlerinize uygun firma bulunamadı.
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            // Ürünler kısmı - Mobil uyumlu
+                            if (data.Products && data.Products.length > 0) {
+                                productsHtml += `
+                                    <div class="text-center my-5">
+                                        <h3 class="mb-4 fw-bold text-success">
+                                            <i class="fas fa-box-open me-2"></i>Ürünler
+                                        </h3>
+                                    </div>
+                                    <div class="row g-3 justify-content-center">
+                                `;
+                                data.Products.forEach(function(p) {
+                                    productsHtml += `
+                                       <div class="col-6 col-md-4 col-lg-3">
+                                            <a href="/MobileProductDetail/Index/${p.Id}" class="text-decoration-none">
+                                                <div class="card h-100 shadow-sm border-0">
+                                                    <div class="position-relative overflow-hidden" style="height: 150px;">
+                                                        <img src="${p.ProductImageUrl ? p.ProductImageUrl : '/images/no-image.png'}"
+                                                             alt="${p.Nameturkish}"
+                                                             class="card-img-top w-100 h-100"
+                                                             style="object-fit: cover;"
+                                                             onerror="this.src='/images/no-image.png'">
+                                                    </div>
+                                                    <div class="card-body p-2 p-md-3">
+                                                        <h6 class="card-title text-dark mb-0 fw-semibold small text-center lh-sm">
+                                                            ${p.Nameturkish}
+                                                        </h6>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    `;
+                                });
+                                productsHtml += '</div>';
+                            } else {
+                                productsHtml = `
+                                    <div class="text-center my-4">
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                            Arama kriterlerinize uygun ürün bulunamadı.
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            // İçerikleri sayfaya yaz
+                            $("#searchResults").html(companiesHtml + productsHtml);
+
+                        } else {
+                            $("#searchResults").html(`
+                                <div class="text-center my-5">
+                                    <div class="alert alert-danger">
+                                        <i class="fas fa-times-circle me-2"></i>
+                                        ${response.Message}
+                                    </div>
+                                </div>
+                            `);
+                        }
+                    },
+                    error: function() {
+                        $("#searchResults").html(`
+                            <div class="text-center my-5">
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.
+                                </div>
+                            </div>
+                        `);
+                    }
+                });
+            } else {
+                $("#searchResults").html(`
+                    <div class="text-center my-5">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-search me-2"></i>
+                            Lütfen arama kelimesi girin.
+                        </div>
+                    </div>
+                `);
+            }
+        });
+    </script>
+}

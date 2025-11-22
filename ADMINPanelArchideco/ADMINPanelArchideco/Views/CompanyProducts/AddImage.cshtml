@@ -1,0 +1,211 @@
+﻿@{
+    ViewData["Title"] = "Ürün Görseli Ekle";
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    int productId = (int)ViewBag.ProductId;
+}
+
+<div class="container mt-4">
+    <h3>Ürün Görseli Ekle</h3>
+
+    <form id="imageForm" novalidate>
+        <input type="hidden" id="ProductId" value="@productId" />
+
+        <div class="mb-3">
+            <label for="ImageName" class="form-label">Görsel Adı</label>
+            <input type="text" class="form-control" id="ImageName" />
+        </div>
+
+        <div class="mb-3">
+            <label for="AltTextTurkish" class="form-label">Alt Text (TR)</label>
+            <input type="text" class="form-control" id="AltTextTurkish" />
+        </div>
+
+        <div class="mb-3">
+            <label for="AltTextEnglish" class="form-label">Alt Text (EN)</label>
+            <input type="text" class="form-control" id="AltTextEnglish" />
+        </div>
+
+        <!-- Görsel: sadece dosya yükleme + gizli mutlak URL -->
+        <div class="mb-3">
+            <label class="form-label">Görsel Yükle <span class="text-danger">*</span></label>
+            <div class="d-flex gap-2 align-items-center">
+                <input type="file" id="imageFile" accept="image/*" class="form-control" style="max-width:340px" />
+                <button type="button" id="btnUploadImage" class="btn btn-outline-dark">Yükle</button>
+            </div>
+
+            <input type="hidden" id="ImageUrl" />
+
+            <div id="imgPreviewWrap" class="mt-2" style="display:none">
+                <img id="imgPreview" alt="Önizleme" style="height:80px;object-fit:cover;border-radius:6px;" />
+                <div class="small"><a id="imgLink" href="#" target="_blank" rel="noopener">Görseli aç</a></div>
+            </div>
+
+            <div id="imgError" class="text-danger small mt-1" style="display:none">Lütfen bir görsel seçip yükleyin.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Ekle</button>
+    </form>
+
+    <div class="mt-4">
+        <h5>Eklenen Görseller</h5>
+        <ul id="imageList" class="list-group"></ul>
+    </div>
+
+    <button id="btnContinue" class="btn btn-success mt-3" style="float: right;">Kaydet ve Devam Et</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function isOk(res){ return res && (res.status === true || res.Status === true || res.success === true); }
+    function pickFileUrl(res){
+        var r = res.Response || res.response || res;
+        if(!r) return null;
+        if(r.fileUrl) return r.fileUrl;
+        if(r.filePath){
+            try { return new URL(r.filePath, window.location.origin).href; }
+            catch(e){ return r.filePath; }
+        }
+        if(res.fileUrl) return res.fileUrl;
+        if(res.filePath){
+            try { return new URL(res.filePath, window.location.origin).href; }
+            catch(e){ return res.filePath; }
+        }
+        return null;
+    }
+
+    $(function () {
+
+        // Görsel yükle
+        $('#btnUploadImage').on('click', function(){
+            $('#imgError').hide();
+
+            var f = $('#imageFile')[0].files[0];
+            if(!f){ $('#imgError').show(); return; }
+
+            var fd = new FormData();
+            fd.append("file", f);
+
+            var $btn = $(this), old = $btn.text();
+            $btn.prop('disabled', true).text('Yükleniyor...');
+
+            $.ajax({
+                url: '/Home/UploadFile',
+                type: 'POST',
+                data: fd,
+                processData: false,
+                contentType: false,
+                success: function(res){
+                    if(isOk(res)){
+                        var url = pickFileUrl(res);
+                        if(!url){
+                            Swal.fire("Hata","Yükleme başarılı ama URL alınamadı.","error");
+                            return;
+                        }
+                        $('#ImageUrl').val(url);
+                        $('#imgPreview').attr('src', url);
+                        $('#imgLink').attr('href', url);
+                        $('#imgPreviewWrap').show();
+                        Swal.fire("Başarılı","Görsel başarıyla yüklendi.","success");
+                    } else {
+                        Swal.fire("Hata",res.message || res.Message || "Yükleme başarısız.","error");
+                    }
+                },
+                error: function(_, __, err){
+                    Swal.fire("Hata","Yükleme sırasında hata: " + (err || ''),"error");
+                },
+                complete: function(){
+                    $btn.prop('disabled', false).text(old);
+                }
+            });
+        });
+
+        // Kayıt (DB)
+        $('#imageForm').on('submit', function (e) {
+            e.preventDefault();
+
+            var productId  = $('#ProductId').val();
+            var name       = ($('#ImageName').val() || '').trim();
+            var altTr      = ($('#AltTextTurkish').val() || '').trim();
+            var altEn      = ($('#AltTextEnglish').val() || '').trim();
+            var imageUrl   = ($('#ImageUrl').val() || '').trim();
+
+            if(!imageUrl){
+                $('#imgError').show();
+                Swal.fire("Uyarı","Görsel yüklemeden ekleme yapılamaz.","warning");
+                return;
+            }
+
+            var data = [
+                { key: "_productid",       value: productId },
+                { key: "_imagename",       value: name },
+                { key: "_alttextturkish",  value: altTr },
+                { key: "_alttextenglish",  value: altEn },
+                { key: "_imageurl",        value: imageUrl }
+            ];
+
+            var $btn = $(this).find('button[type=submit]'), old = $btn.text();
+            $btn.prop('disabled', true).text('Kaydediliyor...');
+
+            $.ajax({
+                url: '/CompanyProducts/AddProductImage',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function (res) {
+                    var created = null;
+                    try {
+                        var raw = res.response || res.Response;
+                        created = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+                    } catch(e) { }
+
+                    var finalImg = created || { Imagename: name, Imageurl: imageUrl };
+
+                    if (res.status === true || res.Status === true) {
+                        $('#imageList').append(
+                            '<li class="list-group-item d-flex align-items-center">' +
+                              '<img src="' + (finalImg.Imageurl || '') + '" alt="' + (finalImg.Imagename || "Ürün Görseli") + '" ' +
+                                   'style="height: 50px; width: auto; margin-right: 10px;" onerror="this.src=\'/images/default-cover.png\'" />' +
+                              '<div>' +
+                                (finalImg.Imagename ? (finalImg.Imagename + '<br/>') : '') +
+                                '<a href="' + (finalImg.Imageurl || '#') + '" target="_blank" rel="noopener">Görseli Aç</a>' +
+                              '</div>' +
+                            '</li>'
+                        );
+
+                        $('#imageForm')[0].reset();
+                        $('#ImageUrl').val('');
+                        $('#imgPreviewWrap').hide();
+                        Swal.fire("Başarılı","Görsel başarıyla kaydedildi.","success");
+                    } else {
+                        Swal.fire("Hata",res.message || res.Message || "Kayıt başarısız.","error");
+                    }
+                },
+                error: function () {
+                    Swal.fire("Hata","Sunucu hatası oluştu.","error");
+                },
+                complete: function(){
+                    $btn.prop('disabled', false).text(old);
+                }
+            });
+        });
+
+        // Devam
+        $('#btnContinue').click(function () {
+            var productId = $('#ProductId').val();
+            Swal.fire({
+                title: "Devam edilsin mi?",
+                text: "Ürün opsiyonları ekleme sayfasına geçiş yapılacak.",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Evet",
+                cancelButtonText: "Vazgeç"
+            }).then((r)=>{
+                if(r.isConfirmed){
+                    window.location.href = "/CompanyProducts/AddProductOptions/" + productId;
+                }
+            });
+        });
+    });
+</script>

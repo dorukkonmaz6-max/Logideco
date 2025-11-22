@@ -1,0 +1,186 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+<h2>Yeni Makale Ekle</h2>
+<hr />
+
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+<style>
+    .swal2-popup {
+        background: #ffff !important;
+        color: #333 !important;
+    }
+
+    .swal2-title, .swal2-icon {
+        color: #ff4d00 !important;
+    }
+
+    .swal2-styled.swal2-confirm {
+        background-color: #ff4d00 !important;
+    }
+
+    .swal2-styled.swal2-cancel {
+        background-color: #ffb8a5 !important;
+    }
+</style>
+
+<form id="articleAddForm">
+    <div class="mb-3">
+        <label for="Title" class="form-label">Makale Başlığı</label>
+        <input type="text" class="form-control rounded-5" id="Title" name="Title" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="Category" class="form-label">Kategori</label>
+        <input type="text" class="form-control rounded-5" id="Category" name="Category" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Thumbnail (Küçük Görsel)</label>
+        <!-- Nested form KALDIRILDI -->
+        <div class="d-flex align-items-center gap-2">
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.gif,.svg" />
+            <button type="button" id="btnUpload" class="btn btn-outline-dark">Yükle</button>
+        </div>
+
+        <!-- Upload sonrası absolute URL buraya yazılacak -->
+        <input type="hidden" id="Thumbnail" />
+
+        <!-- Önizleme -->
+        <div class="mt-2" id="thumbPreviewWrap" style="display:none;">
+            <img id="thumbPreview" src="" alt="Önizleme" style="height:70px;width:100px;object-fit:cover;border-radius:6px;">
+            <div class="small text-muted mt-1" id="thumbInfo"></div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="ReadTime" class="form-label">Okuma Süresi (dakika)</label>
+        <input type="number" class="form-control rounded-5" id="ReadTime" name="ReadTime" min="1" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="AuthorName" class="form-label">Editör</label>
+        <input type="text" class="form-control rounded-5" id="AuthorName" name="AuthorName" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="Content" class="form-label">Makale İçeriği</label>
+        <textarea class="form-control rounded-2" id="Content" name="Content" rows="10" required></textarea>
+    </div>
+
+    <button type="button" id="submitBtn" class="btn btn-primary rounded-5">Makale Ekle</button>
+    <button type="button" class="btn btn-secondary rounded-5 ms-2" onclick="window.location.href='/Articles/'">İptal</button>
+</form>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.ckeditor.com/4.16.2/full/ckeditor.js"></script>
+
+<script>
+    // ApiResult helper'ları (UploadFile yanıtı için)
+    function isOk(res){ return res && (res.Status === true || res.status === true || res.success === true); }
+    function pickFileUrl(res){
+      var r = res.Response || res.response || res;
+      if(!r) return null;
+      if(r.fileUrl) return r.fileUrl; // server absolute verdiyse
+      if(r.filePath){ try { return new URL(r.filePath, window.location.origin).href; } catch(e){ return r.filePath; } }
+      return null;
+    }
+
+    $(function(){
+      // CKEditor
+      CKEDITOR.replace('Content', { language: 'tr', height: 300 });
+
+      // --- Upload ---
+      $("#btnUpload").on("click", function(){
+        var f = $("#fileInput")[0].files[0];
+        if(!f){ Swal.fire({icon:'warning',title:'Uyarı',text:'Lütfen dosya seçin.'}); return; }
+
+        var fd = new FormData();
+        fd.append("file", f);
+
+        $.ajax({
+          url:'/Home/UploadFile',
+          type:'POST',
+          data:fd,
+          processData:false,
+          contentType:false,
+          success:function(res){
+            if(isOk(res)){
+              var url = pickFileUrl(res);
+              if(!url){ Swal.fire({icon:'warning',title:'Uyarı',text:'Yükleme başarılı ama URL alınamadı.'}); return; }
+
+              // Absolute URL'i Thumbnail input'a yaz ve önizle
+              $("#Thumbnail").val(url);
+              $("#thumbPreview").attr("src", url);
+              $("#thumbInfo").text(url);
+              $("#thumbPreviewWrap").show();
+
+              Swal.fire({icon:'success',title:'Yüklendi',text:'Görsel başarıyla yüklendi.'});
+            } else {
+              Swal.fire({icon:'error',title:'Hata',text: res.Message || res.message || 'Yükleme başarısız'});
+            }
+          },
+          error:function(xhr, status, error){
+            console.error('Upload error:', error);
+            Swal.fire({icon:'error',title:'Hata',text:'Yükleme sırasında bir hata oluştu: '+error});
+          }
+        });
+      });
+
+      // --- Makale Ekle ---
+      $('#submitBtn').on('click', function(){
+        const contentData = CKEDITOR.instances.Content.getData().trim();
+        const title       = $('#Title').val().trim();
+        const category    = $('#Category').val().trim();
+        const thumbnail   = $('#Thumbnail').val().trim(); // absolute URL
+        const authorName  = $('#AuthorName').val().trim();
+        const readTime    = $('#ReadTime').val().trim();
+
+        if(!title || !category || !contentData || !authorName || !readTime){
+          Swal.fire({icon:'warning',title:'Uyarı',text:'Lütfen tüm zorunlu alanları doldurun.'});
+          return;
+        }
+
+        const data = [
+          { key: "_title", value: title },
+          { key: "_category", value: category },
+          { key: "_thumbnailUrl", value: thumbnail }, // ABSOLUTE URL KAYIT
+          { key: "_imageUrl", value: "" },            // istersen kapak görseli vb. için kullanırsın
+          { key: "_content", value: contentData },
+          { key: "_authorName", value: authorName },
+          { key: "_readTime", value: readTime }
+        ];
+
+        $('#submitBtn').prop('disabled', true).text('Ekleniyor...');
+
+        $.ajax({
+          url:'/Articles/AddArticle',
+          type:'POST',
+          contentType:'application/json',
+          dataType:'json',
+          data: JSON.stringify(data),
+          success:function(response){
+            const ok = response.status === true || response.Status === true;
+            if(ok){
+              Swal.fire({icon:'success',title:'Başarılı',text:'Makale başarıyla eklendi.'})
+                .then(()=> window.location.href="/Articles/");
+            } else {
+              Swal.fire({icon:'error',title:'Hata',text:"Makale eklenirken hata: " + (response.message || response.Message || "Bilinmeyen hata")});
+            }
+          },
+          error:function(xhr,status,error){
+            console.error("AJAX Hatası:", status, error);
+            Swal.fire({icon:'error',title:'Sunucu Hatası',text:"Sunucu ile iletişim kurulamadı: " + error});
+          },
+          complete:function(){
+            $('#submitBtn').prop('disabled', false).text('Makale Ekle');
+          }
+        });
+      });
+
+      // form submit engelle
+      $('#articleAddForm').on('submit', function(e){ e.preventDefault(); });
+    });
+</script>

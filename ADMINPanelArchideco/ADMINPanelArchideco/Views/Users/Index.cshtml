@@ -1,0 +1,78 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kullanıcılar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="~/css/Ausers.css" rel="stylesheet" />
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container mt-4">
+        <h5 class="mb-3">Kullanıcılar</h5>
+
+        <div class="table-responsive border rounded-4 bg-white">
+            <table class="table mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Adı Soyadı</th>
+                        <th>Eposta</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    <!-- Dinamik veriler burada listelenecek -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $.ajax({
+                url: '/Users/GetAllUser',
+                type: 'POST',
+                contentType: 'application/json',
+                success: function (response) {
+                    if (response.status && response.response) {
+                        var users = JSON.parse(response.response); // response.response JSON string ise
+                        var tbody = $('#userTableBody');
+                        tbody.empty();
+
+                        users.forEach(function (user) {
+                            var row = `
+                                <tr>
+                                    <td><strong>${user.Firstname} ${user.Lastname}</strong></td>
+                                    <td>${user.Email}</td>
+                                    <td class="text-end">
+                                        <a href="/Users/UserDetail/${user.Id}" class="btn btn-sm btn-light">
+                                            <i class="bi bi-pencil-square edit-btn"></i>
+                                        </a>
+                                    </td>
+                                </tr>`;
+                            tbody.append(row);
+                        });
+                    } else {
+                        alert(response.message || "Kullanıcı listesi alınamadı.");
+                    }
+                },
+                error: function () {
+                    alert("Sunucudan kullanıcılar alınamadı.");
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

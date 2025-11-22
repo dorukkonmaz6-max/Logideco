@@ -1,0 +1,142 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürün Düzenle</title>
+    <link href="~/css/Aproductedit.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container py-4">
+        <h3 class="mb-4">Ürün Düzenle</h3>
+
+        <div class="section">
+            <h5>Ürün Bilgileri</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Ürün Adı (Türkçe)</label>
+                    <input type="text" class="form-control rounded-5" value="Bahçe Metal/Ahşap 4 Kişilik Oturma Grubu Minderli Yeni Sezon">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Ürün Adı (İngilizce)</label>
+                    <input type="text" class="form-control rounded-5" value="Bahce Metal&Wood 4 Person Seating Group with Cushion New Season">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Kategori</label>
+                    <select class="form-select rounded-5">
+                        <option selected>Bahçe Mobilyaları</option>
+                        <option>Salon Mobilyaları</option>
+                        <option>Ofis Mobilyaları</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Marka</label>
+                    <select class="form-select rounded-5">
+                        <option selected>Bahce</option>
+                        <option>Moroso</option>
+                        <option>Diğer</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Koleksiyon (Türkçe)</label>
+                    <input type="text" class="form-control rounded-5">
+                </div>
+            </div>
+        </div>
+
+        <div class="section rounded-4">
+            <h5 class="mt-3">Ürün Açıklaması</h5>
+            <label class="form-label">Açıklama (Türkçe)</label>
+            <textarea class="form-control mb-3 rounded-4" rows="4"></textarea>
+            <label class="form-label">Açıklama (İngilizce)</label>
+            <textarea class="form-control rounded-4" rows="4"></textarea>
+        </div>
+
+        <div class="section mt-3">
+            <h5>Ürün Fotoğrafları</h5>
+            <div class="d-flex gap-2 mb-3">
+                <img src="https://www.vrainteriors.com/wp-content/uploads/2024/02/Modern-Living-Room-Furniture-Ideas-Hero-scaled-1.jpg" class="imagewidth img-preview">
+                <img src="https://cdn.prod.website-files.com/5f2b10811da7064399ed3a1c/67640b5b33d1a8708c0843b2_1.webp" class="imagewidth img-preview">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQB7YNPwjaddheNQWg6mBm-4SBipU6tj1BWe9ar9tGvONIu3Hnjf2oSpCKEHLOrt3SKKLA&usqp=CAU" class="imagewidth img-preview">
+            </div>
+            <button class="btn btn-outline-secondary rounded-5">Fotoğraf Yükle</button>
+        </div>
+
+        <div class="section rounded-4">
+            <h5>Ürün Videoları</h5>
+            <ul class="list-group mb-3">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                     <img src="https://www.vrainteriors.com/wp-content/uploads/2024/02/Modern-Living-Room-Furniture-Ideas-Hero-scaled-1.jpg" class="imagewidth img-preview">
+                    <span>Moroso Travel Guide (EN)</span>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary">✏️</button>
+                        <button class="btn btn-sm btn-outline-danger">🗑️</button>
+                    </div>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                     <img src="https://www.vrainteriors.com/wp-content/uploads/2024/02/Modern-Living-Room-Furniture-Ideas-Hero-scaled-1.jpg" class="imagewidth img-preview">
+                     <span>Moroso Gezi Rehberi (TR)</span>
+                     <div>
+                        <button class="btn btn-sm btn-outline-primary">✏️</button>
+                        <button class="btn btn-sm btn-outline-danger">🗑️</button>
+                    </div>
+                </li>
+            </ul>
+            <button class="btn btn-outline-secondary rounded-5">Video Ekle</button>
+        </div>
+
+        <div class="section">
+            <h5>Ürün Teknik Dokümanları</h5>
+            <ul class="list-group mb-3">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>Teknik Doküman (Türkçe)</span>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary">✏️</button>
+                        <button class="btn btn-sm btn-outline-danger">🗑️</button>
+                    </div>
+                </li>
+            </ul>
+            <button class="btn btn-outline-secondary rounded-5">Doküman Ekle</button>
+        </div>
+
+        <div class="section">
+            <h5>Ürün Özellikleri</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Özellik Başlığı</th>
+                            <th>Türkçe</th>
+                            <th>İngilizce</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Minimum Sipariş</td><td>200 adet</td><td>200 pcs</td><td><button class="btn btn-sm btn-outline-primary">✏️</button> <button class="btn btn-sm btn-outline-danger">🗑️</button></td></tr>
+                        <tr><td>Teslimat Süresi</td><td>15 iş günü</td><td>15 business days</td><td><button class="btn btn-sm btn-outline-primary">✏️</button> <button class="btn btn-sm btn-outline-danger">🗑️</button></td></tr>
+                        <tr><td>Stil</td><td>Minimalist</td><td>Minimalist</td><td><button class="btn btn-sm btn-outline-primary">✏️</button> <button class="btn btn-sm btn-outline-danger">🗑️</button></td></tr>
+                        <tr><td>Materyal</td><td>Ceviz, Deri, Kumaş, Metal</td><td>Walnut, Leather, Fabric, Metal</td><td><button class="btn btn-sm btn-outline-primary">✏️</button> <button class="btn btn-sm btn-outline-danger">🗑️</button></td></tr>
+                        <tr><td>Teknik Özellik</td><td>Yanmaz, Su Geçirmez</td><td>Fireproof, Waterproof</td><td><button class="btn btn-sm btn-outline-primary">✏️</button> <button class="btn btn-sm btn-outline-danger">🗑️</button></td></tr>
+                        <tr><td>Boyut</td><td>125x60x234 cm, Özel Boyut</td><td>125x60x234 cm, Custom Size</td><td><button class="btn btn-sm btn-outline-primary">✏️</button> <button class="btn btn-sm btn-outline-danger">🗑️</button></td></tr>
+                        <tr><td>Sertifikalar</td><td><img src="usda.png" width="20"> USDA Organic, <img src="fairtrade.png" width="20"> Fair Trade</td><td><img src="usda.png" width="20"> USDA Organic, <img src="fairtrade.png" width="20"> Fair Trade</td><td><button class="btn btn-sm btn-outline-primary">✏️</button> <button class="btn btn-sm btn-outline-danger">🗑️</button></td></tr>
+                        <tr><td>Kumaş Ağırlığı</td><td>34cm x 60cm x 1cm</td><td>34cm x 60cm x 1cm</td><td><button class="btn btn-sm btn-outline-primary">✏️</button> <button class="btn btn-sm btn-outline-danger">🗑️</button></td></tr>
+                        <tr><td>Renk</td><td>Kırmızı, Lacivert, Kahverengi</td><td>Red, Navy Blue, Brown</td><td><button class="btn btn-sm btn-outline-primary">✏️</button> <button class="btn btn-sm btn-outline-danger">🗑️</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn btn-outline-secondary rounded-5">Yeni Özellik Ekle</button>
+        </div>
+
+        <div class="text-end">
+            <button class="btn btn-dark rounded-5">Kaydet</button>
+        </div>
+    </div>
+</body>
+
+</html>

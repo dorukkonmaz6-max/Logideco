@@ -1,0 +1,113 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+<div class="container my-1">
+    <form id="faqEditForm">
+        <input type="hidden" id="faqId" value="" />
+
+        <div class="mb-4">
+            <label for="questionTr" class="form-label fw-bold">Soru Başlığı (Türkçe)</label>
+            <input type="text" class="form-control rounded-5" id="questionTr" required />
+        </div>
+
+        <div class="mb-4">
+            <label for="questionEn" class="form-label fw-bold">Soru Başlığı (İngilizce)</label>
+            <input type="text" class="form-control rounded-5" id="questionEn" required />
+        </div>
+
+        <div class="mb-4">
+            <label for="answerTr" class="form-label fw-bold">Cevap Metni (Türkçe)</label>
+            <textarea class="form-control rounded-4" id="answerTr" rows="4" required></textarea>
+        </div>
+
+        <div class="mb-4">
+            <label for="answerEn" class="form-label fw-bold">Cevap Metni (İngilizce)</label>
+            <textarea class="form-control rounded-4" id="answerEn" rows="8" required></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-dark rounded-5">Kaydet</button>
+        </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const faqId = urlParams.get("id");
+
+        if (faqId) {
+            $.ajax({
+                url: "/Faq/GetFaqById",
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify([{ key: "_id", value: faqId }]),
+                success: function (response) {
+                    if (response.status) {
+                        try {
+                            var faqRaw = response.response;
+                            var faq = typeof faqRaw === "string" ? JSON.parse(faqRaw) : faqRaw;
+
+                            if (faq && faq.Id > 0) {
+                                $("#faqId").val(faq.Id);
+                                $("#questionTr").val(faq.Questionturkish || "");
+                                $("#questionEn").val(faq.Questionenglish || "");
+                                $("#answerTr").val(faq.Answerturkish || "");
+                                $("#answerEn").val(faq.Answerenglish || "");
+                            } else {
+                                alert("SSS verisi çözümlendi ama boş geldi.");
+                            }
+                        } catch (err) {
+                            console.error("JSON parse hatası:", err);
+                            alert("SSS verisi çözümlenemedi.");
+                        }
+                    } else {
+                        alert("SSS bilgisi alınamadı: " + (response.message || "Bilinmeyen hata"));
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("AJAX hata:", error);
+                    alert("SSS bilgisi alınamadı (sunucu hatası).");
+                }
+            });
+        }
+
+        $("#faqEditForm").submit(function (e) {
+            e.preventDefault();
+
+            const updatedFaq = [
+                { key: "_id", value: $("#faqId").val() },
+                { key: "_questionTurkish", value: $("#questionTr").val().trim() },
+                { key: "_questionEnglish", value: $("#questionEn").val().trim() },
+                { key: "_answerTurkish", value: $("#answerTr").val().trim() },
+                { key: "_answerEnglish", value: $("#answerEn").val().trim() }
+            ];
+
+            if (updatedFaq.some(field => !field.value)) {
+                alert("Lütfen tüm alanları doldurun.");
+                return;
+            }
+
+            $.ajax({
+                url: "/Faq/UpdateFaqById",
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(updatedFaq),
+                success: function (res) {
+                    if (res.status) {
+                        alert("SSS başarıyla güncellendi.");
+                        window.location.href = "/FAQ/";
+                    } else {
+                        alert("Güncelleme başarısız: " + res.message);
+                    }
+                },
+                error: function () {
+                    alert("Güncelleme sırasında hata oluştu.");
+                }
+            });
+        });
+    });
+</script>

@@ -1,0 +1,60 @@
+﻿/* Genel stiller */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    color: #212529;
+}
+
+/* Sidebar */
+#sidebar-wrapper {
+    width: 250px;
+    min-height: 100vh;
+    background-color: #ffffff;
+    border-right: 1px solid #dee2e6;
+}
+
+.sidebar-heading {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #333;
+    background-color: #f1f1f1;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Sidebar bağlantıları */
+.list-group-item {
+    border: none;
+    padding: 1rem 1.25rem;
+    color: #495057;
+    background-color: transparent;
+    transition: background-color 0.2s ease;
+}
+
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+        color: #000;
+    }
+
+/* Sayfa içeriği */
+#page-content-wrapper {
+    flex: 1;
+    background-color: #f9f9f9;
+}
+
+/* Navbar */
+.navbar {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+    .navbar .dropdown-menu {
+        min-width: 180px;
+    }
+
+    .navbar .dropdown-item:hover {
+        background-color: #f1f1f1;
+    }
+
+    /* Profil ikonu */
+    .navbar .bi-person-circle {
+        color: #343a40;
+    }

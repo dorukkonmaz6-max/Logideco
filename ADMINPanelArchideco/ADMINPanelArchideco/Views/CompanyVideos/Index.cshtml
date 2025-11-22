@@ -1,0 +1,400 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+<div class="container my-0">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/Companies/CompanyDetails?id=@ViewBag.CompanyId">Firmalar</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Videolar</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <img id="companyLogo" style="width: 60px; height: 60px;" src="/images/default-logo.png" class="rounded-circle" alt="Firma Logosu" />
+            <h4 id="companyName" class="mb-0 fw-semibold">Firma İsmi - Videolar</h4>
+        </div>
+        <button class="btn btn-secondary" onclick="goBack()">← Geri Dön</button>
+    </div>
+
+    <div class="d-flex justify-content-end align-items-center mb-3">
+        <button class="btn btn-sm rounded-5" style="background-color:#ff7b54;color:white;border:none" data-bs-toggle="modal" data-bs-target="#videoModal">+ Yeni Video Ekle</button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 80px;">Kapak</th>
+                    <th>Video Adı</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody id="videoTableBody">
+                <tr><td colspan="4" class="text-center">Yükleniyor...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal: Video Ekle/Düzenle -->
+<div class="modal fade" id="videoModal" tabindex="-1" aria-labelledby="videoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="videoForm" novalidate>
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="videoModalLabel">Yeni Video Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="videoId" />
+
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="videoName" placeholder="Video Adı*" required>
+                    </div>
+
+                    <!-- Video Upload -->
+                    <div class="mb-4">
+                        <label class="form-label">Video</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            <input type="file" id="videoFile" accept="video/*" class="form-control" style="max-width:300px">
+                            <button type="button" id="btnUploadVideo" class="btn btn-outline-dark">Yükle</button>
+                        </div>
+                        <input type="hidden" id="videoUrl">
+                        <video id="videoPreview" controls style="width:100%;max-height:360px;margin-top:10px;display:none"></video>
+                    </div>
+
+                    <!-- Kapak Görseli -->
+                    <div class="border rounded p-4" style="border-style:dashed!important;border-color:#ddd!important;">
+                        <div class="mb-2 d-flex align-items-center justify-content-between">
+                            <h6 class="mb-0">Video Kapak Görseli</h6>
+                            <div class="d-flex gap-2">
+                                <input type="file" id="coverFile" accept="image/*" class="form-control" style="max-width:300px">
+                                <button type="button" id="btnUploadCover" class="btn btn-outline-dark">Yükle</button>
+                            </div>
+                        </div>
+
+                        <div id="videoCoverPreviewWrap" class="text-center" style="display:none">
+                            <img id="videoCoverImg" alt="Kapak" style="width:200px;height:120px;object-fit:cover;border-radius:8px;">
+                        </div>
+                        <div id="videoCoverPlaceholder" style="width:200px;height:120px;background:#a8d5e5;margin:0 auto;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                            <div style="color:#6ba3c7;font-size:24px;">▲</div>
+                        </div>
+
+                        <input type="hidden" id="videoCoverUrl">
+                    </div>
+
+                    <div class="text-danger small mt-2 d-none" id="formError">Lütfen tüm gerekli alanları doldurun.</div>
+                </div>
+
+                <div class="modal-footer border-0">
+                    <button type="submit" class="btn btn-dark px-4">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // Geri Dön butonu
+    function goBack() {
+        window.location.href = "https://localhost:7175/Companies/CompanyMenu?";
+    }
+
+    // ---- ApiResult yardımcıları ----
+    function isOk(res){ return res && (res.Status === true || res.status === true || res.success === true); }
+    function pickFileUrl(res){
+        var r = res.Response || res.response || res;
+        if(!r) return null;
+        if(r.fileUrl) return r.fileUrl;
+        if(r.filePath){ try { return new URL(r.filePath, window.location.origin).href; } catch(e){ return r.filePath; } }
+        return null;
+    }
+
+    function uploadOne(fileInput, onSuccess){
+      var f = fileInput[0].files[0];
+      if(!f){ Swal.fire("Uyarı", "Lütfen dosya seçin.", "warning"); return; }
+
+      var fd = new FormData();
+      fd.append("file", f);
+
+      $.ajax({
+        url:'/Home/UploadFile',
+        type:'POST',
+        data:fd,
+        processData:false,
+        contentType:false,
+        success:function(res){
+          if(isOk(res)){
+            var url = pickFileUrl(res);
+            if(!url){ Swal.fire("Hata", "Yükleme başarılı ama URL alınamadı.", "error"); return; }
+            onSuccess(url, res);
+          } else {
+            Swal.fire("Hata", res.Message || res.message || "Yükleme başarısız", "error");
+          }
+        },
+        error:function(xhr, status, error){
+          Swal.fire("Hata", "Yükleme sırasında hata oluştu: " + error, "error");
+        }
+      });
+    }
+
+    $(function(){
+      const urlParams = new URLSearchParams(window.location.search);
+      const companyId = urlParams.get('id') || urlParams.get('_id');
+      if(!companyId){ Swal.fire("Hata", "Firma ID'si bulunamadı.", "error"); return; }
+
+      // Firma bilgisi
+      $.ajax({
+        url:'/Companies/GetCompanyById',
+        type:'POST',
+        contentType:'application/json',
+        data: JSON.stringify([{ Key:"_id", Value: companyId }]),
+        success:function(res){
+          if(res.status && res.response){
+            let company = typeof res.response === "string" ? JSON.parse(res.response) : res.response;
+            $('#companyLogo').attr('src', company.CompanyLogoUrl || '/images/default-logo.png');
+            $('#companyName').text((company.CompanyName || 'Firma İsmi') + ' - Videolar');
+          }
+        }
+      });
+
+      // Listeyi yükle
+      function loadVideos(){
+        $.ajax({
+          url:'/CompanyVideos/GetVideosByCompanyId',
+          type:'POST',
+          contentType:'application/json',
+          data: JSON.stringify([{ Key:"_companyid", Value: companyId }]),
+          success:function(res){
+            if(res.status && res.response){
+              let videos = typeof res.response === "string" ? JSON.parse(res.response) : res.response;
+              if(!videos || videos.length === 0){
+                $('#videoTableBody').html('<tr><td colspan="4" class="text-center text-muted">Bu firmaya ait video bulunamadı.</td></tr>');
+                return;
+              }
+              let html = '';
+              videos.forEach(v=>{
+                html += `
+                  <tr>
+                    <td><img src="${v.Thumbnailurl || '/images/default-cover.png'}" alt="Kapak" style="width:80px;height:45px;object-fit:cover"></td>
+                    <td>${v.Title || ''}</td>
+                    <td>${v.Isactive ? 'Aktif' : 'Pasif'}</td>
+                    <td class="text-end">
+                      <button class="btn btn-sm btn-warning me-2" onclick="editVideo(${v.Id})">Düzenle</button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteVideo(${v.Id}, this)">Sil</button>
+                    </td>
+                  </tr>`;
+              });
+              $('#videoTableBody').html(html);
+            } else {
+              $('#videoTableBody').html('<tr><td colspan="4" class="text-center text-danger">Videolar yüklenemedi.</td></tr>');
+            }
+          },
+          error:function(){
+            $('#videoTableBody').html('<tr><td colspan="4" class="text-center text-danger">Sunucu hatası oluştu.</td></tr>');
+          }
+        });
+      }
+      loadVideos();
+
+      // Video Upload
+      $('#btnUploadVideo').on('click', function(){
+        uploadOne($('#videoFile'), function(url){
+          $('#videoUrl').val(url);
+          $('#videoPreview').attr('src', url).show();
+        });
+      });
+
+      // Kapak Upload
+      $('#btnUploadCover').on('click', function(){
+        uploadOne($('#coverFile'), function(url){
+          $('#videoCoverUrl').val(url);
+          $('#videoCoverImg').attr('src', url);
+          $('#videoCoverPreviewWrap').show();
+          $('#videoCoverPlaceholder').hide();
+        });
+      });
+
+      // Modal kapatma fonksiyonu
+      function closeModalCompletely(){
+        const modalElement = document.getElementById('videoModal');
+        const modal = bootstrap.Modal.getInstance(modalElement);
+
+        if (modal) {
+            modal.hide();
+        }
+
+        setTimeout(() => {
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            backdrops.forEach(backdrop => backdrop.remove());
+
+            document.body.classList.remove('modal-open');
+            document.body.style.paddingRight = '';
+            document.body.style.overflow = '';
+
+            modalElement.style.display = 'none';
+            modalElement.setAttribute('aria-hidden', 'true');
+            modalElement.classList.remove('show');
+        }, 300);
+      }
+
+      // Kaydet
+      $('#videoForm').on('submit', function(e){
+        e.preventDefault();
+
+        const id           = $('#videoId').val();
+        const title        = $('#videoName').val().trim();
+        const videourl     = $('#videoUrl').val().trim();
+        const thumbnailurl = $('#videoCoverUrl').val().trim();
+
+        if(!title || !videourl){
+          $('#formError').removeClass('d-none');
+          return;
+        } else { $('#formError').addClass('d-none'); }
+
+        let paramList = [
+          { Key:"_companyid",    Value: companyId },
+          { Key:"_title",        Value: title },
+          { Key:"_videourl",     Value: videourl },
+          { Key:"_thumbnailurl", Value: thumbnailurl }
+        ];
+
+        let url = "/CompanyVideos/AddCompanyVideo";
+        if(id){
+          url = "/CompanyVideos/UpdateCompanyVideoById";
+          paramList.push({ Key:"_id", Value:id });
+          paramList.push({ Key:"_isactive", Value:"true" });
+        }
+
+        $.ajax({
+          url,
+          method:"POST",
+          contentType:"application/json",
+          data: JSON.stringify(paramList),
+          success:function(res){
+            if(res.status){
+              closeModalCompletely();
+              resetForm();
+              loadVideos();
+              Swal.fire("Başarılı", id ? "Video başarıyla güncellendi!" : "Video başarıyla eklendi!", "success")
+                .then(()=> location.reload()); // ✅ Başarı sonrası yenile
+            } else {
+              Swal.fire("Hata", res.message || "İşlem başarısız oldu.", "error");
+            }
+          },
+          error:()=> Swal.fire("Hata", "Sunucu hatası oluştu.", "error")
+        });
+      });
+
+      function resetForm(){
+        $('#videoForm')[0].reset();
+        $('#videoId').val('');
+        $('#videoUrl').val('');
+        $('#videoPreview').attr('src','').hide();
+        $('#videoCoverUrl').val('');
+        $('#videoCoverPreviewWrap').hide();
+        $('#videoCoverPlaceholder').show();
+        $('#formError').addClass('d-none');
+        $('#videoModalLabel').text('Yeni Video Ekle');
+      }
+
+      // Düzenle
+      window.editVideo = function (id){
+        $.ajax({
+          url:'/CompanyVideos/GetCompanyVideoById',
+          type:'POST',
+          contentType:'application/json',
+          data: JSON.stringify([{ Key:"_id", Value: id.toString() }]),
+          success:function(res){
+            if(res.status && res.response){
+              let v = typeof res.response === "string" ? JSON.parse(res.response) : res.response;
+              $('#videoId').val(v.Id);
+              $('#videoName').val(v.Title || '');
+              $('#videoUrl').val(v.Videourl || '');
+              if (v.Videourl) { $('#videoPreview').attr('src', v.Videourl).show(); } else { $('#videoPreview').hide(); }
+              $('#videoCoverUrl').val(v.Thumbnailurl || '');
+              if (v.Thumbnailurl) {
+                $('#videoCoverImg').attr('src', v.Thumbnailurl);
+                $('#videoCoverPreviewWrap').show();
+                $('#videoCoverPlaceholder').hide();
+              } else {
+                $('#videoCoverPreviewWrap').hide();
+                $('#videoCoverPlaceholder').show();
+              }
+              $('#videoModalLabel').text('Videoyu Düzenle');
+              new bootstrap.Modal(document.getElementById('videoModal')).show();
+            } else {
+              Swal.fire("Hata", res.message || "Video bilgisi getirilemedi.", "error");
+            }
+          },
+          error:()=> Swal.fire("Hata", "Sunucu hatası oluştu.", "error")
+        });
+      };
+
+      // Sil
+      window.deleteVideo = function (id, btn){
+        Swal.fire({
+          title: "Emin misiniz?",
+          text: "Bu video kalıcı olarak silinecek!",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonText: "Evet, sil",
+          cancelButtonText: "Vazgeç"
+        }).then((result)=>{
+          if(result.isConfirmed){
+            $.ajax({
+              url:'/CompanyVideos/DeleteCompanyVideoById',
+              type:'POST',
+              contentType:'application/json',
+              data: JSON.stringify([{ Key:"_id", Value: id.toString() }]),
+              success:function(res){
+                if(res.status){ 
+                  Swal.fire("Başarılı","Video silindi","success")
+                    .then(()=> location.reload()); // ✅ Silme sonrası yenile
+                  loadVideos(); 
+                }
+                else { Swal.fire("Hata", res.message || "Silme işlemi başarısız oldu.","error"); }
+              },
+              error:()=> Swal.fire("Hata","Sunucu hatası oluştu.","error")
+            });
+          }
+        });
+      };
+
+      // Modal açılış kontrolleri
+      $('#videoModal').on('show.bs.modal', function () {
+        const existingBackdrops = document.querySelectorAll('.modal-backdrop');
+        existingBackdrops.forEach(backdrop => backdrop.remove());
+      });
+
+      // Modal kapanış kontrolleri
+      $('#videoModal').on('hidden.bs.modal', function () {
+        resetForm();
+
+        if (document.activeElement) {
+          document.activeElement.blur();
+        }
+
+        setTimeout(() => {
+          const backdrop = document.querySelector('.modal-backdrop');
+          if (backdrop) {
+            backdrop.remove();
+          }
+          document.body.classList.remove('modal-open');
+          document.body.style.paddingRight = '';
+          document.body.style.overflow = '';
+        }, 100);
+      });
+    });
+</script>

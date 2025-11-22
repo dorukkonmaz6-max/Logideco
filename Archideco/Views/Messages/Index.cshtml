@@ -1,0 +1,459 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mesajlar</title>
+
+    <link href="~/css/HMessages.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        /* Ürün kartı hover efekti */
+        .product-card-link:hover .product-card {
+            background: #e9ecef !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transform: translateY(-1px);
+        }
+
+        .product-card {
+            cursor: pointer;
+        }
+
+            .product-card img {
+                border: 1px solid #dee2e6;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-sidebar">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Ara" id="searchInput" autocomplete="off" />
+            </div>
+
+            <div class="chat-list" id="chatList">
+                <div style="text-align: center; padding: 20px; color:#888;">Yükleniyor...</div>
+            </div>
+        </div>
+
+
+        <div class="chat-main">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <img src="" alt="Avatar" class="chat-header-avatar" id="chatHeaderAvatar" />
+                    <div class="chat-header-name" id="chatHeaderName">Sohbet Seçiniz</div>
+                </div>
+                <div class="chat-toggle">
+                    <span id="notificationText">Bildirimler Açık</span>
+                    <div class="toggle-switch active" id="notificationToggle" title="Bildirimleri aç/kapat"></div>
+                </div>
+            </div>
+
+            <div class="chat-messages mb-5" id="chatMessages">
+                <div class="system-message">
+                    Bu alanda yaptığınız yazışmalar gerektiğinde incelenecektir.
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <input type="text" class="chat-input" placeholder="Bir mesaj yazın" id="messageInput" disabled autocomplete="off" />
+                    <button class="send-button" id="sendButton" disabled title="Mesaj gönder">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(function () {
+            let currentChat = null;
+
+            function scrollToBottom() {
+                const $chatMessages = $('#chatMessages');
+                const element = $chatMessages[0];
+
+                setTimeout(() => {
+                    element.scrollTop = element.scrollHeight;
+                    $chatMessages.scrollTop($chatMessages.prop('scrollHeight'));
+                }, 10);
+
+                setTimeout(() => {
+                    element.scrollTop = element.scrollHeight;
+                    $chatMessages.scrollTop($chatMessages.prop('scrollHeight'));
+                }, 50);
+
+                setTimeout(() => {
+                    element.scrollTop = element.scrollHeight;
+                    $chatMessages.scrollTop($chatMessages.prop('scrollHeight'));
+                }, 100);
+            }
+
+
+            function scrollToBottomAfterMessage() {
+                const $chatMessages = $('#chatMessages');
+                const element = $chatMessages[0];
+
+                element.scrollTop = element.scrollHeight;
+
+                for (let i = 10; i <= 200; i += 20) {
+                    setTimeout(() => {
+                        element.scrollTop = element.scrollHeight;
+                        $chatMessages.scrollTop($chatMessages.prop('scrollHeight'));
+                    }, i);
+                }
+            }
+
+            function loadChatList() {
+                $.ajax({
+                    url: '/Messages/GetMessages',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    success: function (data) {
+
+
+                        if (data.redirect) {
+                            window.location.href = data.redirect;
+                            return;
+                        }
+
+                        const $chatList = $('#chatList');
+                        $chatList.empty();
+
+                        if (!data || data.length === 0) {
+                            $chatList.append('<div style="text-align: center; padding: 20px; color:#888;">Sohbet bulunamadı.</div>');
+                            return;
+                        }
+
+                        data.forEach(item => {
+                            const badgeHtml = item.unreadMessageCount > 0
+                                ? `<div class="chat-badge">${item.unreadMessageCount}</div>`
+                                : '';
+
+
+                            const chatItem = `
+                                <div class="chat-item" data-chat-id="${item.senderId}" data-chat-name="${item.senderName}" data-avatar="https://img.freepik.com/premium-vektor/furniture-logo-template-design_23-2148633672.jpg" tabindex="0" role="button" aria-pressed="false">
+                                    <img src="https://img.freepik.com/premium-vektor/furniture-logo-template-design_23-2148633672.jpg" alt="${item.senderName}" class="chat-avatar" />
+                                    <div class="chat-info">
+                                        <div class="chat-name">${escapeHtml(item.senderName)}</div>
+                                        <div class="chat-last-message" id="lastMsg_${item.senderId}">Son mesaj: ${formatDate(item.lastSendDate)}</div>
+                                    </div>
+                                    <div class="chat-meta">
+                                        <div class="chat-time">${formatDate(item.lastSendDate)}</div>
+                                        ${badgeHtml}
+                                    </div>
+                                </div>`;
+                            $chatList.append(chatItem);
+                        });
+
+                        bindChatItemClick();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Chat list error:', xhr.responseText);
+                        $('#chatList').html(`<div style="text-align: center; padding: 20px; color:#dc3545;">Liste yüklenemedi: ${escapeHtml(error)}</div>`);
+                    }
+                });
+            }
+
+            function formatDate(dateString) {
+                if (!dateString) return '';
+                const d = new Date(dateString);
+                return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+            }
+
+            function bindChatItemClick() {
+                $('.chat-item').off('click keypress').on('click keypress', function (e) {
+                    if (e.type === 'click' || (e.type === 'keypress' && (e.key === 'Enter' || e.key === ' '))) {
+                        $('.chat-item').removeClass('active').attr('aria-pressed', 'false');
+                        $(this).addClass('active').attr('aria-pressed', 'true');
+
+                        currentChat = {
+                            id: $(this).data('chat-id'),
+                            name: $(this).data('chat-name'),
+                            avatar: $(this).data('avatar')
+                        };
+
+                        $('#chatHeaderName').text(currentChat.name);
+                        $('#chatHeaderAvatar').attr('src', currentChat.avatar);
+                        $('#messageInput').prop('disabled', false).focus();
+                        $('#sendButton').prop('disabled', false);
+                        $('#chatMessages').empty();
+
+                        loadMessages(currentChat.id);
+                        markMessagesRead(currentChat.id);
+                    }
+                });
+            }
+
+            function loadMessages(chatId) {
+                $.ajax({
+
+                    url: '/Messages/GetMessagesBetweenUsers',
+                    method: 'POST',
+                    data: { _senderId: chatId },
+                    success: function (messages) {
+                        const $chatMessages = $('#chatMessages');
+                        $chatMessages.empty();
+
+                        let messageList = messages;
+
+                        if (messages && messages.Response) {
+                            try {
+                                messageList = JSON.parse(messages.Response);
+                            } catch (e) {
+                                console.error('JSON parse error:', e);
+                                messageList = messages.Response;
+                            }
+                        }
+
+                        if (!messageList || messageList.length === 0) {
+                            $chatMessages.append('<div class="system-message">Henüz mesaj yok.</div>');
+                            return;
+                        }
+
+                        messageList.forEach((msg, index) => {
+
+                            let isSent = false;
+                            if (msg.hasOwnProperty('IsSent') || msg.hasOwnProperty('isSent')) {
+                                isSent = msg.IsSent || msg.isSent;
+                            } else {
+
+                                isSent = (msg.senderId && msg.senderId.toString() !== chatId.toString()) ||
+                                         (msg.SenderId && msg.SenderId.toString() !== chatId.toString());
+                            }
+
+                            // Mesaj içeriğini kontrol et - [PRODUCT:ID] formatında mı?
+                            const messageContent = msg.content || msg.Content;
+                            const productMatch = messageContent.match(/^\[PRODUCT:(\d+)\]$/);
+
+                            let productCardHtml = '';
+                            let displayMessage = messageContent;
+
+                            if (productMatch) {
+                                // Bu bir ürün kartı mesajı - içeriği gösterme, sadece kartı göster
+                                const productId = productMatch[1];
+                                productCardHtml = `
+                                    <div class="product-card-loading" data-product-id="${productId}" style="padding: 10px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                                        <div class="spinner-border spinner-border-sm" role="status"></div>
+                                        <span class="ms-2">Ürün bilgisi yükleniyor...</span>
+                                    </div>`;
+                                displayMessage = ''; // Mesaj içeriğini gösterme
+                            }
+
+                            const messageHtml = `
+                                <div class="message ${isSent ? 'sent' : 'received'}">
+                                    <div class="message-bubble">
+                                        ${productCardHtml}
+                                        ${displayMessage ? escapeHtml(displayMessage) : ''}
+                                        ${displayMessage ? `<div class="message-time">${formatDate(msg.sendDate || msg.SendDate)}</div>` : ''}
+                                    </div>
+                                    ${isSent ? '<div class="user-initial">AO</div>' : ''}
+                                </div>`;
+                            $chatMessages.append(messageHtml);
+
+                            // Eğer ürün kartı varsa, ürün bilgilerini AJAX ile çek
+                            if (productMatch) {
+                                loadProductCard(productMatch[1]);
+                            }
+                        });
+
+                        scrollToBottom();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Messages load error:', xhr.responseText);
+                        $('#chatMessages').html(`<div class="system-message" style="color:#dc3545;">Mesajlar yüklenemedi: ${escapeHtml(error)}</div>`);
+                    }
+                });
+            }
+
+            // Ürün kartı bilgilerini yükle
+            function loadProductCard(productId) {
+                $.ajax({
+                    url: '/ProductDetail/Index/' + productId,
+                    method: 'GET',
+                    success: function(html) {
+                        // HTML'den ürün bilgilerini parse et
+                        const $html = $(html);
+                        const productName = $html.find('h1').first().text().trim() || 'Ürün';
+                        const productImage = $html.find('.main-image-container img').first().attr('src') || '/images/no-image.png';
+                        const companyName = $html.find('.brand-link').first().text().trim() || 'Firma';
+
+                        const productCardHtml = `
+                            <a href="/ProductDetail/Index/${productId}" target="_blank" class="product-card-link" style="text-decoration: none; display: block;">
+                                <div class="product-card" style="background: #ffffff; border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow: hidden; transition: all 0.2s; cursor: pointer; max-width: 200px;">
+                                    <img src="${productImage}" alt="${productName}"
+                                         style="width: 100%; height: 150px; object-fit: cover; display: block;"
+                                         onerror="this.src='/images/no-image.png'">
+                                    <div style="padding: 10px;">
+                                        <div style="font-weight: 600; font-size: 13px; color: #212529; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 36px;">
+                                            ${escapeHtml(productName)}
+                                        </div>
+                                        <div style="font-size: 11px; color: #6c757d; display: flex; align-items: center; gap: 4px;">
+                                            <i class="fa-solid fa-building" style="font-size: 10px;"></i>
+                                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(companyName)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>`;
+
+                        $(`.product-card-loading[data-product-id="${productId}"]`).replaceWith(productCardHtml);
+
+                        // Hover efekti ekle
+                        $('.product-card').hover(
+                            function() {
+                                $(this).css({
+                                    'box-shadow': '0 4px 12px rgba(0,0,0,0.15)',
+                                    'transform': 'translateY(-2px)'
+                                });
+                            },
+                            function() {
+                                $(this).css({
+                                    'box-shadow': '0 2px 4px rgba(0,0,0,0.05)',
+                                    'transform': 'translateY(0)'
+                                });
+                            }
+                        );
+                    },
+                    error: function() {
+                        $(`.product-card-loading[data-product-id="${productId}"]`).html(
+                            '<div style="color: #dc3545; font-size: 12px;"><i class="fa-solid fa-exclamation-circle"></i> Ürün bilgisi yüklenemedi</div>'
+                        );
+                    }
+                });
+            }
+
+            function markMessagesRead(senderId) {
+                $.ajax({
+                    url: '/Messages/MarkAsRead',
+                    method: 'POST',
+                    data: { senderId: senderId},
+                    success: function (response) {
+                        $(`.chat-item[data-chat-id="${senderId}"] .chat-badge`).remove();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Mark as read error:', xhr.responseText);
+                    }
+                });
+            }
+
+            $('#sendButton').on('click', function () {
+                sendMessage();
+            });
+
+            $('#messageInput').on('keypress', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            function sendMessage() {
+                const message = $('#messageInput').val().trim();
+                if (!message) return;
+                if (!currentChat) {
+                    alert('Lütfen önce bir sohbet seçiniz.');
+                    return;
+                }
+
+                $('#sendButton').prop('disabled', true);
+
+                const messageData = {
+                    ReceiverId: currentChat.id,
+                    Content: message,
+                    ProductId: null
+                };
+
+                $('#messageInput').val('');
+
+                $.ajax({
+                    url: '/Messages/AddMessage',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(messageData),
+                    success: function (addedMessage) {
+                        if (addedMessage) {
+                            const now = new Date();
+                            const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+                            const messageHtml = `
+                                <div class="message sent">
+                                    <div class="message-bubble">
+                                        ${escapeHtml(addedMessage.content || message)}
+                                        <div class="message-time">${time}</div>
+                                    </div>
+                                    <div class="user-initial">AO</div>
+                                </div>`;
+
+                            $('#chatMessages').append(messageHtml);
+                            $('#messageInput').focus();
+                            scrollToBottomAfterMessage();
+                        }
+                        $('#sendButton').prop('disabled', false);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Send message error:', xhr.responseText);
+                        alert('Mesaj gönderilemedi: ' + error);
+                        $('#messageInput').val(message);
+                        $('#sendButton').prop('disabled', false);
+                    }
+                });
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                return text.replace(/[&<>"']/g, function (m) {
+                    return {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#39;'
+                    }[m];
+                });
+            }
+
+            $('#searchInput').on('input', function () {
+                const searchTerm = $(this).val().toLowerCase();
+                $('.chat-item').each(function () {
+                    const name = $(this).data('chat-name').toLowerCase();
+                    const lastMsg = $(this).find('.chat-last-message').text().toLowerCase();
+                    $(this).toggle(name.includes(searchTerm) || lastMsg.includes(searchTerm));
+                });
+            });
+
+            loadChatList();
+
+            $('#notificationToggle').on('click', function () {
+                $(this).toggleClass('active');
+                $('#notificationText').text($(this).hasClass('active') ? 'Bildirimler Açık' : 'Bildirimler Kapalı');
+            });
+
+            $(window).on('resize', function() {
+                if (currentChat) {
+                    scrollToBottom();
+                }
+            });
+
+            $('#chatMessages').on('click', function() {
+                const $this = $(this);
+                const scrollTop = $this.scrollTop();
+                const scrollHeight = $this[0].scrollHeight;
+                const height = $this.height();
+                if (scrollHeight - scrollTop - height < 50) {
+                    scrollToBottom();
+                }
+            });
+
+            // Auto-refresh sadece aktif chat için - chat listesi manuel refresh
+            setInterval(() => {
+                if (currentChat && currentChat.id) {
+                    loadMessages(currentChat.id);
+                }
+            }, 10000); // 10 saniyede bir
+        });
+
+    </script>
+</body>
+</html>

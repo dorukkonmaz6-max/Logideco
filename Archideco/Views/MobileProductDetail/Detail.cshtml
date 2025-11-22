@@ -1,0 +1,197 @@
+﻿@model ProductDetailViewModel
+
+<div class="container-fluid p-0 d-md-none">
+    <!-- Header -->
+    <div class="bg-white border-bottom sticky-top">
+        <div class="p-3 d-flex align-items-center">
+            <a href="javascript:history.back()" class="text-decoration-none text-dark me-3">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            <a asp-controller="MobileProductDetail" asp-action="Detail" asp-route-id="@Model.Product.Id" asp-route-companyId="@Model.Product.Companyid" class="d-flex align-items-center text-decoration-none flex-grow-1">
+                <img src="@Model.ProductImages.FirstOrDefault().Imageurl"
+                     class="rounded me-4"
+                     alt="@Model.Product.Nameturkish"
+                     style="width: 50px; height: 50px;">
+                <div class="flex-grow-1">
+                    <span class="fw-bold small text-dark">@Model.Product.Nameturkish</span><br>
+                    <span class="text-muted small">
+                        @(Model.Product.Descriptionturkish != null && Model.Product.Descriptionturkish.Length > 50
+                            ? Model.Product.Descriptionturkish.Substring(0, 50) + "..."
+                            : Model.Product.Descriptionturkish)
+                    </span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="bg-white border-bottom">
+        <ul class="nav nav-tabs border-0 px-3" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active border-0 pb-2 px-0 me-4 tab-underline text-dark" data-bs-toggle="tab" href="#urun-aciklamasi">
+                    Ürün Açıklaması
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link border-0 pb-2 px-0 me-4 text-muted" data-bs-toggle="tab" href="#teknik-dokumanlar">
+                    Teknik Dökümanlar
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link border-0 pb-2 px-0 me-4 text-muted" data-bs-toggle="tab" href="#videolar">
+                    Videolar
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link border-0 pb-2 px-0 text-muted" data-bs-toggle="tab" href="#makaleler">
+                    Makaleler
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Ürün Açıklaması Tab -->
+        <div class="tab-pane fade show active" id="urun-aciklamasi">
+            <div class="px-3 py-4">
+                <h5 class="fw-bold mb-3">Ürün Açıklaması</h5>
+                <p class="mb-3">@Model.Product.Descriptionturkish</p>
+            </div>
+        </div>
+
+        <!-- Teknik Dökümanlar Tab -->
+        <div class="tab-pane fade" id="teknik-dokumanlar">
+            <div class="bg-light">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr class="bg-white">
+                            <th class="border-0 ps-3 py-3 fw-normal text-muted">İsim</th>
+                            <th class="border-0 py-3 fw-normal text-muted text-end pe-3">Tip</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white">
+                        @foreach (var item in Model.ProductDocuments)
+                        {
+                            <tr>
+                                <td class="ps-3 py-3">
+                                    <div>@item.Documentname</div>
+                                </td>
+                                <td class="pe-3 py-3 text-end">
+                                    <span class="text-muted me-3">@item.Documenttype</span>
+                                    <button class="btn btn-link text-dark p-0 me-2">
+                                        <i class="far fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-link text-dark p-0">
+                                        <a href="@item.Documenturl">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Videolar Tab -->
+        <div class="tab-pane fade" id="videolar">
+            <div class="px-3 py-3">
+                @foreach (var item in Model.ProductVideos)
+                {
+                    <div class="card border-0 mb-3">
+                        <div class="position-relative">
+                            <img src="@item.Thumbnailurl"
+                                 class="card-img-top rounded"
+                                 alt="@item.Videoname">
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <div class="bg-white rounded-circle p-3 shadow">
+                                    <a href="@item.Videourl">
+                                        <i class="fas fa-play text-dark ps-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body px-0 py-2">
+                            <p class="fw-bold mb-0">@item.Videoname</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Makaleler Tab -->
+        <div class="tab-pane fade" id="makaleler">
+            <div class="px-3 py-3">
+                <div class="row g-3">
+                    <!-- Makale içeriği buraya eklenebilir -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("_BottomNav")
+
+<style>
+    .sticky-top {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+    }
+
+    .tab-underline {
+        border-bottom: 2px solid #000;
+    }
+
+    .nav-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+    .nav-link {
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .table td {
+        vertical-align: middle;
+        font-size: 14px;
+    }
+
+    .lh-sm {
+        line-height: 1.25;
+    }
+
+    .btn-outline-secondary {
+        border-color: #dee2e6;
+        color: #6c757d;
+    }
+
+        .btn-outline-secondary:disabled {
+            opacity: 0.5;
+        }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.nav-link').forEach(tab => {
+            tab.addEventListener('click', function() {
+                this.closest('.nav-tabs').querySelectorAll('.nav-link').forEach(t => {
+                    t.classList.remove('tab-underline', 'text-dark');
+                    t.classList.add('text-muted');
+                });
+                this.classList.add('tab-underline', 'text-dark');
+                this.classList.remove('text-muted');
+            });
+        });
+    });
+</script>s

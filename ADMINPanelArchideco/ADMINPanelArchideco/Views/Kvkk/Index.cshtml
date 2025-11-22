@@ -1,0 +1,184 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    // Area kullanıyorsanız new { area = "Admin" } ekleyin
+    var URL_GET_ALL = Url.Action("GetAllKvkk", "Kvkk");
+    var URL_UPDATE = Url.Action("UpdateKvkkById", "Kvkk");
+}
+
+<head>
+    <link href="~/css/Aaboutus.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+    <style>
+        .swal2-popup {
+            background: #ffff !important;
+            color: #333 !important
+        }
+
+        .swal2-title, .swal2-icon {
+            color: #ff4d00 !important
+        }
+
+        .swal2-styled.swal2-confirm {
+            background-color: #ff4d00 !important
+        }
+
+        .swal2-styled.swal2-cancel {
+            background-color: #ffb8a5 !important
+        }
+
+        .section {
+            background: #fff;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #eee
+        }
+
+        .is-invalid + .invalid-feedback {
+            display: block
+        }
+
+        .muted {
+            color: #6c757d;
+            font-size: .9rem
+        }
+
+        .preview {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 16px
+        }
+    </style>
+</head>
+
+<div class="container py-1">
+    <h3 class="mb-4">KVKK Metni</h3>
+
+    <form id="kvkkForm" novalidate>
+        @Html.AntiForgeryToken()   <!-- Antiforgery token -->
+        <input type="hidden" id="kvkkId" />
+
+        <div class="section rounded-4">
+            <h5>Başlık <span class="text-danger">*</span></h5>
+            <input type="text" class="form-control mb-1 rounded-5" id="kvkkTitle" placeholder="Örn: KVKK Aydınlatma Metni" required />
+            <div class="invalid-feedback">Başlık zorunludur.</div>
+        </div>
+
+        <div class="section rounded-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Metin (HTML kabul eder) <span class="text-danger">*</span></h5>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="togglePreview">
+                    <label class="form-check-label" for="togglePreview">Önizleme</label>
+                </div>
+            </div>
+            <textarea class="form-control mt-2" rows="10" id="kvkkText" placeholder="<h1>KVKK</h1><p>İçerik...</p>" required></textarea>
+            <div class="invalid-feedback">Metin zorunludur.</div>
+
+            <div id="previewWrap" class="preview mt-3 d-none">
+                <div class="muted mb-2">Önizleme:</div>
+                <div id="kvkkPreview"></div>
+            </div>
+        </div>
+
+        <div class="text-end mt-3">
+            <button type="button" id="btnLoad" class="btn btn-outline-secondary rounded-5 me-2">Son Kaydı Yükle</button>
+            <button type="submit" class="btn btn-dark rounded-5" disabled>Kaydet</button>
+        </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(function () {
+      const URL_GET_ALL = '@URL_GET_ALL';
+      const URL_UPDATE  = '@URL_UPDATE';
+
+      loadLast();
+      $('#btnLoad').on('click', loadLast);
+
+      $('#togglePreview').on('change', function () {
+        const show = this.checked;
+        $('#previewWrap').toggleClass('d-none', !show);
+        if (show) $('#kvkkPreview').html(($('#kvkkText').val() || '').trim());
+      });
+
+      function toJson(x){ try{ return (typeof x==='string') ? JSON.parse(x) : x; }catch{ return x; } }
+      function extractList(payload){
+        if (Array.isArray(payload)) return payload; // düz dizi
+        if (payload && payload.Response !== undefined) { // ApiResult
+          if (Array.isArray(payload.Response)) return payload.Response;
+          if (typeof payload.Response === 'string' && payload.Response.length) {
+            const parsed = toJson(payload.Response);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        }
+        const parsed2 = toJson(payload);
+        if (Array.isArray(parsed2)) return parsed2;
+        return [];
+      }
+
+      function loadLast(){
+        $.ajax({
+          url: URL_GET_ALL,
+          type: 'POST',
+          success: function (raw) {
+            const list = extractList(raw);
+            if (!list.length) {
+              Swal.fire({ icon: 'info', title: 'Bilgi', text: 'Kayıt bulunamadı, yeni kayıt oluşturabilirsiniz.' });
+              return;
+            }
+            const item = list[0];
+            $('#kvkkId').val(item.Id ?? '');
+            $('#kvkkTitle').val(item.Title ?? '');
+            $('#kvkkText').val(item.Text ?? '');
+            if ($('#togglePreview').is(':checked')) $('#kvkkPreview').html(item.Text || '');
+            $('button[type="submit"]').prop('disabled', false);
+          },
+          error: function (_, status, error) {
+            Swal.fire({ icon: 'error', title: 'Hata', text: 'KVKK verisi alınamadı: ' + (error || status) });
+          }
+        });
+      }
+
+      // UPDATE
+      $('#kvkkForm').on('submit', function (e) {
+        e.preventDefault();
+        if (!this.checkValidity()) { $(this).addClass('was-validated'); return; }
+
+        const id    = ($('#kvkkId').val()    || '').trim();
+        const title = ($('#kvkkTitle').val() || '').trim();
+        const text  = ($('#kvkkText').val()  || '').trim();
+
+        const token = $('input[name="__RequestVerificationToken"]').val(); // antiforgery
+
+        $.ajax({
+          url: URL_UPDATE,
+          type: 'POST',
+          data: { id, title, text }, // x-www-form-urlencoded
+          headers: { 'RequestVerificationToken': token }, // antiforgery header
+          success: function (res) {
+            const api = toJson(res);
+            if (api && api.Status) {
+              Swal.fire({ icon: 'success', title: '', text: api.Message || 'KVKK metni güncellendi.' });
+            } else {
+              Swal.fire({ icon: 'success', title: 'Başarılı', text: (api && api.Message) || 'KVKK metni güncellendi.' });
+            }
+          },
+          error: function (xhr, status, error) {
+            Swal.fire({ icon: 'error', title: 'Hata', text: 'Güncelleme sırasında hata: ' + (xhr?.status || '') + ' ' + (error || status) });
+          }
+        });
+      });
+
+      $('#kvkkText').on('input', function(){
+        if ($('#togglePreview').is(':checked')) $('#kvkkPreview').html(($(this).val() || '').trim());
+      });
+      $('#kvkkTitle, #kvkkText').on('input', function () {
+        $('button[type="submit"]').prop('disabled', false);
+      });
+    });
+</script>

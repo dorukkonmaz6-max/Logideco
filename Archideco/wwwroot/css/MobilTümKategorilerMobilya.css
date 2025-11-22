@@ -1,0 +1,52 @@
+﻿.product-card {
+    position: relative;
+    border: 1px solid #eaeaea;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.bookmark-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    padding: 6px;
+    box-shadow: 0 0 4px rgba(0,0,0,0.1);
+}
+
+.card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.card-text {
+    font-size: 0.8rem;
+}
+
+nav.kategori-bar {
+    background-color: #f8f9fa;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+}
+/* Ortak border-radius butonlara */
+.rounded-btn {
+    border-radius: 12px;
+    padding: 10px 20px; /* Dikey ve yatay padding artırıldı */
+    font-size: 1rem; /* Yazı boyutu büyütüldü */
+}
+
+/* Sonraki buton turuncu */
+.btn-next {
+    background-color: #F28C7B; /* Turuncu */
+    border-color: #F28C7B;
+    color: white;
+}
+
+    /* Sonraki buton hover efekti */
+    .btn-next:hover {
+        background-color: #F28C7B;
+        border-color: #F28C7B;
+        color: white;
+    }

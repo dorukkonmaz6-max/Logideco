@@ -1,0 +1,256 @@
+﻿@{
+    ViewData["Title"] = "Hakkımızda";
+}
+
+@model AboutusWithFaqViewModel
+
+<div class="container-fluid p-0 d-md-none">
+    <!-- Header -->
+    <div class="bg-white border-bottom">
+        <div class="p-3">
+            <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-dark">
+                <i class="fas fa-chevron-left me-2"></i>
+                <a class="fw-bold text-dark text-decoration-none">Hakkımızda</a>
+            </a>
+        </div>
+
+        <!-- Tab Navigation -->
+        <ul class="nav nav-tabs border-0" role="tablist">
+            <li class="nav-item flex-fill text-center">
+                <a class="fw-bolder nav-link active border-0 pb-3 tab-underline text-dark" data-bs-toggle="tab" href="#hakkimizda">Hakkımızda</a>
+            </li>
+            <li class="nav-item flex-fill text-center">
+                <a class="fw-bolder nav-link border-0 pb-3 text-muted" data-bs-toggle="tab" href="#iletisim">İletişim</a>
+            </li>
+            <li class="nav-item flex-fill text-center">
+                <a class="fw-bolder nav-link border-0 pb-3 text-muted" data-bs-toggle="tab" href="#sss">Sıkça Sorulan Sorular</a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Hakkımızda Tab -->
+        <div class="tab-pane fade show active" id="hakkimizda">
+            <!-- Hero Image -->
+            <div class="position-relative mt-2">
+                <img src="@Model.Aboutus.Imageurl" 
+                     class="w-100 rounded-5" 
+                     alt="Office Interior"
+                     style="height: 200px; object-fit: cover;">
+            </div>
+
+            <!-- Content -->
+            <div class="bg-white p-4">
+     
+                <!-- Stats -->
+                <div class="row text-center mb-4">
+                    <div class="col-4">
+                        <h2 class="fw-bold mb-0">+532</h2>
+                        <div class="border-bottom border-primary border-3 mx-auto mb-2" style="width: 50px;"></div>
+                        <p class="small text-muted mb-0">Kayıtlı<br>Firma</p>
+                    </div>
+                    <div class="col-4">
+                        <h2 class="fw-bold mb-0">+130<span class="text-warning">B</span></h2>
+                        <div class="border-bottom border-warning border-3 mx-auto mb-2" style="width: 50px;"></div>
+                        <p class="small text-muted mb-0">Kayıtlı<br>Kullanıcı</p>
+                    </div>
+                    <div class="col-4">
+                        <h2 class="fw-bold mb-0">+1.3<span class="text-secondary">M</span></h2>
+                        <div class="border-bottom border-secondary border-3 mx-auto mb-2" style="width: 50px;"></div>
+                        <p class="small text-muted mb-0">Listelenen<br>Ürün</p>
+                    </div>
+                </div>
+
+                <p class="mb-4" style="line-height: 1.8;">
+                    @Model.Aboutus.Contentturkish
+                </p>
+
+
+            </div>
+        </div>
+
+        <!-- İletişim Tab -->
+        <div class="tab-pane fade" id="iletisim">
+            <div class="bg-white p-4">
+                <h2 class="fw-bold mb-3">Talebinizi iletin</h2>
+                <p class="fw-bold mb-4">
+                    Ut faucibus proin et libero, velit sit imperdiet. Lectus lobortis et orci lobortis rutrum mattis id volutpat. Viverra leo sit tellus sit egestas neque enim, tellus massa.
+                </p>
+
+                <form>
+                    <!-- Talep türü -->
+                    <div class="mb-3">
+                        <select class="form-select py-3 rounded-5" required>
+                            <option value="">Talep türünüzü seçiniz*</option>
+                            <option value="1">Genel Bilgi</option>
+                            <option value="2">Teknik Destek</option>
+                            <option value="3">İş Ortaklığı</option>
+                        </select>
+                    </div>
+
+                    <!-- Ad -->
+                    <div class="mb-3">
+                        <input type="text" class="form-control py-3 rounded-5" placeholder="Adınız*" required>
+                    </div>
+
+                    <!-- Soyad -->
+                    <div class="mb-3">
+                        <input type="text" class="form-control py-3 rounded-5" placeholder="Soyadınız*" required>
+                    </div>
+
+                    <!-- Eposta -->
+                    <div class="mb-3">
+                        <input type="email" class="form-control py-3 rounded-5" placeholder="Eposta*" required>
+                    </div>
+
+                    <!-- Telefon -->
+                    <div class="mb-3">
+                        <input type="tel" class="form-control py-3 rounded-5" placeholder="Telefon*" required>
+                    </div>
+
+                    <!-- Firma Vergi Bilgileri -->
+                    <div class="border rounded p-3 mb-3">
+                        <h6 class="fw-bold mb-3">Firma Vergi Levhanızı Yükleyin</h6>
+                        <div class="border border-dashed rounded p-4 text-center">
+                            <input type="file" id="fileUpload" class="d-none" accept=".pdf,.jpg,.png">
+                            <label for="fileUpload" class="btn btn-dark rounded-pill px-4 py-2 mb-2 cursor-pointer">
+                                Dosya Seç
+                            </label>
+                            <p class="text-muted small mb-0">Desteklenen dosya türleri<br>(PDF, JPG, PNG)</p>
+                        </div>
+                    </div>
+
+                    <!-- KVKK -->
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="kvkk" required>
+                        <label class="form-check-label small" for="kvkk">
+                            KVKK metnini okudum, onaylıyorum.
+                        </label>
+                    </div>
+
+                    <!-- Aydınlatma Metni -->
+                    <div class="mb-4">
+                        <p class="small">
+                            <strong>Aydınlatma Metni:</strong> Bizim olarak sms, telefon, e-posta ve sair araçlarla elektronik ticari ileti almayı kabul ediyorum.
+                        </p>
+                    </div>
+
+                    <!-- reCAPTCHA -->
+                    <div class="mb-4">
+                        <div class="bg-light p-3 rounded d-flex align-items-center">
+                            <input class="form-check-input me-2" type="checkbox" id="notRobot" required>
+                            <label class="form-check-label" for="notRobot">
+                                I'm not a robot
+                            </label>
+                            <div class="ms-auto">
+                                <img src="https://www.gstatic.com/recaptcha/api2/logo_48.png" style="height: 40px;" alt="reCAPTCHA">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 rounded-pill py-3">Kaydet</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sıkça Sorulan Sorular Tab -->
+        <div class="tab-pane fade" id="sss">
+            <div class="bg-white">
+                <!-- Accordion -->
+                @foreach (var item in Model.Faqs)
+                {
+                    <div class="accordion accordion-flush" id="faqAccordion">
+                        <!-- Question 1 -->
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed py-3 px-4" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    <span class="fw-bold">@item.Questionturkish</span>
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body px-4">
+                                    <p>@item.Answerturkish</p>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                }   
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("_BottomNav")
+
+<style>
+    .tab-underline { 
+        border-bottom: 2px solid #000; 
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #dee2e6;
+        font-size: 14px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        box-shadow: none;
+        border-color: #495057;
+    }
+
+    .border-dashed {
+        border-style: dashed !important;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .accordion-button {
+        background-color: white;
+        color: #000;
+        font-size: 14px;
+    }
+
+    .accordion-button:not(.collapsed) {
+        background-color: white;
+        color: #000;
+        box-shadow: none;
+    }
+
+    .accordion-button:focus {
+        box-shadow: none;
+    }
+
+    .accordion-button::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23666'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+    }
+
+    .accordion-body {
+        font-size: 14px;
+        line-height: 1.8;
+        color: #495057;
+    }
+</style>
+
+<script>
+    // Tab değiştiğinde aktif tab'ın altını çiz
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.nav-link').forEach(tab => {
+            tab.addEventListener('click', function() {
+                this.closest('.nav-tabs').querySelectorAll('.nav-link').forEach(t => {
+                    t.classList.remove('tab-underline', 'text-dark');
+                    t.classList.add('text-muted');
+                });
+                this.classList.add('tab-underline', 'text-dark');
+                this.classList.remove('text-muted');
+            });
+        });
+    });
+
+</script>
+@Html.Partial("_BottomNav")

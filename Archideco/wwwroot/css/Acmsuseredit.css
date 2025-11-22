@@ -1,0 +1,43 @@
+﻿body {
+    background-color: #f7f7fa;
+    padding: 20px;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.form-label {
+    font-weight: 500;
+}
+
+.form-control {
+    border-radius: 25px;
+}
+
+.btn-danger, .btn-dark {
+    border-radius: 25px;
+    padding-left: 25px;
+    padding-right: 25px;
+}
+
+.btn svg {
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+.dropdown-menu {
+    border-radius: 10px;
+}
+
+.error-message {
+    color: red;
+    margin-top: 10px;
+}
+
+.form-section {
+    max-width: 750px;
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+}
+
+

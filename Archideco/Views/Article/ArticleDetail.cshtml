@@ -1,0 +1,635 @@
+﻿@model ArticleDetailViewModel
+
+<div class="d-none d-md-block">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>@Model.Article?.Title ?? "Makale Detayı" - Archideco</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background-color: #f8f9fa;
+                color: #333;
+            }
+
+            /* Breadcrumb */
+            .breadcrumb-section {
+                background-color: #fff;
+                padding: 1rem 0;
+                border-bottom: 1px solid #e9ecef;
+            }
+
+            .breadcrumb {
+                margin-bottom: 0;
+                background: transparent;
+                font-size: 0.9rem;
+            }
+
+            .breadcrumb-item + .breadcrumb-item::before {
+                content: "›";
+                color: #6c757d;
+            }
+
+            .breadcrumb-item a {
+                color: #0066cc;
+                text-decoration: none;
+            }
+
+                .breadcrumb-item a:hover {
+                    text-decoration: underline;
+                }
+
+            /* Hero Image */
+            .hero-image {
+                height: 250px;
+                width: 100%;
+                max-width: 1300px;
+                object-fit: cover;
+                border-radius: 1rem;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            }
+
+            /* Article Header */
+            .article-header {
+                background-color: #fff;
+                padding: 2rem 0;
+            }
+
+            .article-title {
+                font-size: 2.2rem;
+                font-weight: 700;
+                color: #212529;
+                line-height: 1.3;
+            }
+
+            .article-meta {
+                color: #6c757d;
+            }
+
+                .article-meta i {
+                    color: #0066cc;
+                }
+
+            /* Article Content */
+            .article-content {
+                background-color: #fff;
+                padding: 2.5rem;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+                line-height: 1.8;
+                font-size: 1.05rem;
+            }
+
+                .article-content p {
+                    margin-bottom: 1.2rem;
+                }
+
+                .article-content h2 {
+                    margin-top: 2rem;
+                    margin-bottom: 1rem;
+                    font-size: 1.75rem;
+                    font-weight: 600;
+                }
+
+                .article-content h3 {
+                    margin-top: 1.5rem;
+                    margin-bottom: 0.75rem;
+                    font-size: 1.4rem;
+                    font-weight: 600;
+                }
+
+            /* Sidebar */
+            .sidebar {
+                position: sticky;
+                top: 20px;
+            }
+
+                .sidebar h3 {
+                    font-size: 1.3rem;
+                    font-weight: 600;
+                    margin-bottom: 1.2rem;
+                    color: #212529;
+                }
+
+                .sidebar h4 {
+                    font-size: 1.1rem;
+                    font-weight: 600;
+                    margin-bottom: 1rem;
+                    color: #212529;
+                }
+
+            /* Company Card */
+            .company-card {
+                background: #fff;
+                padding: 1rem;
+                border-radius: 12px;
+                border: 1px solid #e9ecef;
+                transition: all 0.3s ease;
+            }
+
+                .company-card:hover {
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+                    transform: translateY(-2px);
+                }
+
+            .company-logo {
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 2px solid #e9ecef;
+            }
+
+            .company-name {
+                font-size: 1rem;
+                font-weight: 600;
+                color: #212529;
+                margin-bottom: 0.2rem;
+            }
+
+            .company-location {
+                font-size: 0.85rem;
+                color: #6c757d;
+            }
+
+            /* Social Share */
+            .social-share {
+                background: #fff;
+                padding: 1.5rem;
+                border-radius: 12px;
+                border: 1px solid #e9ecef;
+            }
+
+            .social-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 45px;
+                height: 45px;
+                border-radius: 50%;
+                color: #fff;
+                text-decoration: none;
+                transition: all 0.3s ease;
+            }
+
+                .social-btn:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+                }
+
+                .social-btn.facebook {
+                    background-color: #1877f2;
+                }
+
+                .social-btn.twitter {
+                    background-color: #1da1f2;
+                }
+
+                .social-btn.pinterest {
+                    background-color: #e60023;
+                }
+
+                .social-btn.linkedin {
+                    background-color: #0a66c2;
+                }
+
+            /* Related Products - Yeni Slider Tasarımı */
+            .related-products {
+                background-color: #fff;
+                padding: 2.5rem;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+                margin-top: 2rem;
+                overflow: hidden;
+            }
+
+                .related-products h3 {
+                    font-size: 1.5rem;
+                    font-weight: 600;
+                    margin-bottom: 2rem;
+                    color: #212529;
+                }
+
+            .slider {
+                position: relative;
+                overflow: hidden;
+            }
+
+            .slider-wrapper {
+                display: flex;
+                transition: transform 0.4s ease;
+            }
+
+            .slide {
+                min-width: 100%;
+                display: flex;
+                align-items: stretch;
+                background: #f8f9fa;
+                border-radius: 12px;
+                overflow: hidden;
+            }
+
+            .slide-image {
+                position: relative;
+                width: 45%;
+                min-height: 350px;
+                overflow: hidden;
+                cursor: pointer;
+            }
+
+                .slide-image img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transition: transform 0.3s ease;
+                }
+
+                .slide-image:hover img {
+                    transform: scale(1.05);
+                }
+
+            .overlay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0);
+                transition: background-color 0.5s ease;
+            }
+
+            .slide-image:hover .overlay {
+                background-color: rgba(0, 0, 0, 0.3);
+            }
+
+            .slide-content {
+                width: 55%;
+                padding: 2rem 2.5rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                background: #fff;
+            }
+
+            .slide-brand {
+                color: #0066cc;
+                font-size: 0.9rem;
+                font-weight: 500;
+                letter-spacing: 0.5px;
+                text-transform: uppercase;
+                margin-bottom: 0.8rem;
+                opacity: 0.8;
+            }
+
+            .slide-title {
+                font-size: 1.4rem;
+                font-weight: 600;
+                letter-spacing: 0.02rem;
+                line-height: 1.6;
+                color: #212529;
+                margin-bottom: 1rem;
+                max-height: 4.8em;
+                overflow: hidden;
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+            }
+
+            .slide-text {
+                font-size: 0.95rem;
+                line-height: 1.6;
+                color: #6c757d;
+                margin-bottom: 1.5rem;
+                max-height: 4.8em;
+                overflow: hidden;
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+            }
+
+            .slide-more {
+                display: inline-block;
+                background-color: #000;
+                color: #fff;
+                padding: 0.75rem 1.8rem;
+                border-radius: 25px;
+                font-size: 0.9rem;
+                font-weight: 500;
+                letter-spacing: 0.5px;
+                text-decoration: none;
+                transition: all 0.3s ease;
+                align-self: flex-start;
+            }
+
+                .slide-more:hover {
+                    background-color: #333;
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    color: #fff;
+                }
+
+            /* Slider Arrows - SAĞDA VE SOLDA */
+            .arrows {
+                position: absolute;
+                width: 100%;
+                top: 50%;
+                transform: translateY(-50%);
+                display: flex;
+                justify-content: space-between;
+                padding: 0 1rem;
+                z-index: 10;
+            }
+
+            .arrow {
+                display: inline-block;
+                width: 50px;
+                height: 50px;
+                background: #000;
+                border-radius: 50%;
+                text-indent: -9999px;
+                transition: all 0.3s ease;
+                text-decoration: none;
+                position: relative;
+                cursor: pointer;
+            }
+
+                .arrow::before {
+                    content: '';
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    width: 12px;
+                    height: 12px;
+                    border-top: 2px solid #fff;
+                    border-left: 2px solid #fff;
+                    transition: all 0.3s ease;
+                }
+
+                .arrow.prev::before {
+                    transform: translate(-40%, -50%) rotate(-45deg);
+                }
+
+                .arrow.next::before {
+                    transform: translate(-60%, -50%) rotate(135deg);
+                }
+
+                .arrow:hover {
+                    background-color: #333;
+                    transform: scale(1.1);
+                }
+
+                    .arrow:hover::before {
+                        border-color: #0066cc;
+                    }
+
+            /* Empty State */
+            .empty-state {
+                background: #f8f9fa;
+                padding: 3rem;
+                border-radius: 12px;
+                text-align: center;
+                border: 2px dashed #dee2e6;
+            }
+
+                .empty-state p {
+                    color: #6c757d;
+                    margin: 0;
+                    font-size: 1rem;
+                }
+
+            /* Responsive */
+            @@media (max-width: 991px) {
+                .article-title {
+                    font-size: 1.8rem;
+                }
+
+                .sidebar {
+                    position: static;
+                    margin-top: 2rem;
+                }
+
+                .slide {
+                    flex-direction: column;
+                }
+
+                .slide-image,
+                .slide-content {
+                    width: 100%;
+                }
+
+                .slide-image {
+                    min-height: 250px;
+                }
+
+                .arrows {
+                    bottom: 1rem;
+                    top: auto;
+                    transform: translateY(0);
+                    justify-content: center;
+                }
+
+                .hero-image {
+                    width: 100%;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="breadcrumb-section">
+            <div class="container">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Archideco</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="Article" asp-action="Index">Makaleler</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">@Model.Article?.Title</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container my-4">
+            @if (Model.Article != null)
+            {
+                <img src="@Model.Article.Thumbnailurl"
+                     alt="@Model.Article.Title"
+                     class="hero-image d-block mx-auto" />
+            }
+            else
+            {
+                <img class="hero-image d-block mx-auto"
+                     src="/images/default-article-hero.jpg"
+                     alt="Varsayılan Makale Görseli" />
+            }
+        </div>
+
+        <div class="article-header">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <h1 class="article-title">@Model.Article?.Title</h1>
+                        <div class="article-meta d-flex flex-wrap gap-3">
+                            <span><i class="far fa-clock me-1"></i> @($"{Model.Article?.Readtime ?? 0} dakika okuma")</span>
+                            <span><i class="far fa-calendar me-1"></i> @Model.Article?.Publishdate?.ToString("dd MMMM yyyy")</span>
+                            <span><i class="far fa-user me-1"></i> @Model.Article?.Authorname</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container my-5">
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="article-content">
+                        @Html.Raw(Model.Article?.Content ?? "<p>İçerik bulunamadı.</p>")
+                    </div>
+
+                    <div class="related-products mt-4">
+                        <h3>İlgili Ürünler</h3>
+
+                        @if (Model.ArticleProduct != null && Model.ArticleProduct.Any())
+                        {
+                            var productList = Model.ArticleProduct.ToList();
+
+                            <div class="slider">
+                                <div class="slider-wrapper" id="sliderWrapper">
+                                    @for (var i = 0; i < productList.Count; i++)
+                                    {
+                                        var product = productList[i];
+
+                                        <div class="slide">
+                                            <div class="slide-image slider-link @(i == 0 ? "prev" : "next")">
+                                                <img src="@(product.ProductImage ?? "/images/default-product.jpg")"
+                                                     alt="@product.ProductName" />
+                                                <div class="overlay"></div>
+                                            </div>
+                                            <div class="slide-content">
+                                                <div class="slide-brand">@(product.ProductName ?? "Archideco")</div>
+                                                <div class="slide-title">@product.ProductName</div>
+                                                <div class="slide-text">@product.ProductDescription</div>
+                                                @if (!string.IsNullOrWhiteSpace(product.ButtonUrl))
+                                                {
+                                                    <a href="@product.ButtonUrl"
+                                                       class="slide-more"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer">
+                                                        @(product.ButtonName ?? "DETAYLI İNCELE")
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="arrows">
+                                    <a href="#" class="arrow prev" id="prevBtn">Previous</a>
+                                    <a href="#" class="arrow next" id="nextBtn">Next</a>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="empty-state">
+                                <p>Bu makale için önerilen ürün bulunamadı.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <aside class="col-lg-4">
+                    <div class="sidebar">
+
+                        @if (Model.RelevantCompanies != null && Model.RelevantCompanies.Any())
+                        {
+                            <div class="mb-4">
+                                <h3>İlgili Firmalar</h3>
+                                <div class="d-flex flex-column gap-3">
+                                    @foreach (var company in Model.RelevantCompanies)
+                                    {
+                                        <a asp-controller="Company"
+                                           asp-action="FirmDetail"
+                                           asp-route-id="@company.Id"
+                                           class="text-decoration-none text-dark">
+
+                                            <div class="company-card d-flex align-items-center">
+                                                <img src="@(!string.IsNullOrEmpty(company.LogoUrl) ? company.LogoUrl : "/images/default-company-logo.png")"
+                                                     alt="@company.CompanyName"
+                                                     class="company-logo me-3"
+                                                     style="background-color: #fff;" />
+
+                                                <div>
+                                                    <div class="company-name">@company.CompanyName</div>
+                                                    <div class="company-location">
+                                                        @if (!string.IsNullOrEmpty(company.CityName))
+                                                        {
+                                                            <span>@company.CityName / </span>
+                                                        }
+                                                        @company.CountryName
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <div class="social-share">
+                            <h4>Paylaş</h4>
+                            <div class="d-flex gap-2">
+                                <a href="#" class="social-btn facebook" title="Facebook">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a href="#" class="social-btn twitter" title="Twitter">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                                <a href="#" class="social-btn pinterest" title="Pinterest">
+                                    <i class="fab fa-pinterest"></i>
+                                </a>
+                                <a href="#" class="social-btn linkedin" title="LinkedIn">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            // Custom Slider Script
+            document.addEventListener('DOMContentLoaded', function() {
+                const wrapper = document.getElementById('sliderWrapper');
+                const prevBtn = document.getElementById('prevBtn');
+                const nextBtn = document.getElementById('nextBtn');
+
+                if (!wrapper || !prevBtn || !nextBtn) return;
+
+                const slides = wrapper.querySelectorAll('.slide');
+                const slideCount = slides.length;
+                let currentIndex = 0;
+
+                function updateSlider() {
+                    const offset = -currentIndex * 100;
+                    wrapper.style.transform = `translateX(${offset}%)`;
+                }
+
+                nextBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentIndex = (currentIndex + 1) % slideCount;
+                    updateSlider();
+                });
+
+                prevBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentIndex = (currentIndex - 1 + slideCount) % slideCount;
+                    updateSlider();
+                });
+            });
+        </script>
+    </body>
+</div>

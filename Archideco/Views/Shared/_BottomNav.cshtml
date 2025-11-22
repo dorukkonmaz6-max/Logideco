@@ -1,0 +1,906 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobil Menü ve Sohbet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- MOBİL MESAJLAŞMA STİLLERİ --- */
+        .chat-container {
+            display: flex;
+            height: 100%;
+            position: relative;
+        }
+
+        .chat-sidebar {
+            width: 100%;
+            background: #fff;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .search-container {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            background: #fff;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+        }
+
+            .search-input:focus {
+                border-color: #f48f80;
+            }
+
+        .chat-list {
+            overflow-y: auto;
+            height: calc(100% - 65px);
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+            .chat-item:hover, .chat-item:active {
+                background: #f8f9fa;
+            }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .chat-last-message {
+            font-size: 13px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+
+        .chat-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .chat-badge {
+            background: #f48f80;
+            color: white;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* Chat Main Area */
+        .chat-main {
+            width: 100%;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 15px;
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-header-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 15px 80px 15px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: flex-end;
+        }
+
+            .message.sent {
+                justify-content: flex-end;
+            }
+
+            .message.received {
+                justify-content: flex-start;
+            }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            position: relative;
+            font-size: 14px;
+        }
+
+        .message.sent .message-bubble {
+            background: #f48f80;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received .message-bubble {
+            background: #fff;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .message-time {
+            font-size: 11px;
+            margin-top: 4px;
+            opacity: 0.7;
+            text-align: right;
+        }
+
+        .user-initial {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f48f80;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .system-message {
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .chat-input-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+
+            .chat-input:focus {
+                border-color: #f48f80;
+            }
+
+        .send-button {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #f48f80;
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+            .send-button:hover:not(:disabled) {
+                background: #e67e6f;
+            }
+
+            .send-button:disabled {
+                background: #ccc;
+                cursor: not-allowed;
+            }
+
+        /* Placeholder ekran */
+        #mobileChatPlaceholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #999;
+        }
+
+        /* --- YENİ EKLENEN: MOBİL ÜRÜN KARTI STİLLERİ --- */
+        .mobile-product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #eee;
+            max-width: 240px;
+            cursor: pointer;
+            margin-bottom: 5px;
+            /* Baloncuk içinde güzel dursun diye */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        /* Gönderen tarafında kartın çerçevesi hafif renkli olabilir */
+        .message.sent .mobile-product-card {
+            border-color: #e67e6f;
+        }
+
+        .mobile-product-img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+        }
+
+        .mobile-product-info {
+            padding: 10px;
+            background: #fff;
+        }
+
+        .mobile-product-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        .mobile-product-brand {
+            font-size: 11px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mobile-loader {
+            padding: 15px;
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bottom-nav d-md-none d-flex justify-content-around align-items-center py-2 px-3 bg-white shadow-lg position-fixed w-100"
+         style="bottom: 0; left: 0; z-index: 3050;">
+
+        <a href="/" class="btn btn-light rounded-circle p-3 d-flex justify-content-center align-items-center"
+           style="width: 60px; height: 60px;">
+            <i class="fa-solid fa-house fs-1" style="color: #f48f80;"></i>
+        </a>
+
+        <button id="kategoriToggleBtn" type="button"
+                class="btn btn-light rounded-circle p-3 d-flex justify-content-center align-items-center"
+                style="width: 60px; height: 60px;">
+            <i class="fa-solid fa-layer-group fs-1 text-dark"></i>
+        </button>
+
+        <button id="mesajlarToggleBtn" type="button"
+                class="btn btn-light rounded-circle p-3 d-flex justify-content-center align-items-center"
+                style="width: 60px; height: 60px;">
+            <i class="fa-solid fa-message fs-1 text-dark"></i>
+        </button>
+
+        <button id="menuToggleBtn" class="btn btn-light rounded-circle p-3 d-flex justify-content-center align-items-center"
+                style="width: 60px; height: 60px;">
+            <i class="fa-solid fa-bars fs-1 text-dark"></i>
+        </button>
+
+    </div>
+
+    <div id="moreMenuPanel" class="position-fixed bottom-0 mb-5 start-0 h-100 w-100 bg-white shadow-lg border-top rounded-top d-none"
+         style="z-index: 1060; max-height: 60%; overflow-y: auto; padding-bottom: 60px;">
+        <div class="container py-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <button id="backBtn" class="btn btn-link p-0 d-none">
+                    <i class="fa-solid fa-arrow-left fs-5"></i>
+                </button>
+                <h6 id="modalTitle" class="fw-bold mb-0">Tüm Kategoriler</h6>
+                <div style="width: 24px;"></div>
+            </div>
+
+            <div id="categoryGrid" class="row row-cols-4 g-3 text-center"></div>
+        </div>
+    </div>
+
+    <div id="menuPanel" class="position-fixed bottom-0 start-0 w-100 bg-white shadow-lg border-top rounded-top d-none"
+         style="z-index: 1060; height: 100vh; overflow-y: auto;">
+        <div class="container py-3 fw-bolder">
+            <ul style="font-size: 17px;" class="list-unstyled">
+                <li class="mb-4">
+                    <div id="kategoriToggleBtnMenu" class="d-flex justify-content-between align-items-center link-dark text-decoration-none py-2 px-2 rounded" style="cursor: pointer;">
+                        <span>Kategoriler</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </li>
+                <li class="mb-4">
+                    <a asp-controller="MobileFirms" asp-action="Index" class="d-flex justify-content-between align-items-center link-dark text-decoration-none py-2 px-2 rounded">
+                        <span>Firmalar</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </li>
+                <li class="mb-4">
+                    <a asp-controller="MobileArticles" asp-action="Index" class="d-flex justify-content-between align-items-center link-dark text-decoration-none py-2 px-2 rounded">
+                        <span>Makaleler</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </li>
+                <li class="mb-4">
+                    <a asp-controller="MobileAboutUs" asp-action="Index" class="d-flex justify-content-between align-items-center link-dark text-decoration-none py-2 px-2 rounded">
+                        <span>Sıkça Sorulan Sorular</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </li>
+                <li class="mb-4">
+                    <a asp-controller="MobileAboutUs" asp-action="Index" class="d-flex justify-content-between align-items-center link-dark text-decoration-none py-2 px-2 rounded">
+                        <span>Hakkımızda</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </li>
+
+                <hr />
+
+                <li class="mb-4">
+                    <a asp-controller="MobileAccountAndLists" asp-action="Index" class="d-flex justify-content-between align-items-center link-dark text-decoration-none py-2 px-2 rounded">
+                        <span>Hesap ve Listeler</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </li>
+                <li class="mb-4 d-flex justify-content-between align-items-center px-2 py-2 rounded">
+                    <span><i class="fa-solid fa-globe p-2"></i> Site Dili</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </li>
+                <li class="mt-4">
+                    <a asp-controller="Login" asp-action="Index" class="d-flex align-items-center link-dark text-decoration-none px-2 py-2 rounded">
+                        <i class="fa-solid fa-arrow-right-from-bracket p-2"></i>Çıkış Yap
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="mesajPanel" class="position-fixed start-0 w-100 bg-white shadow-lg border-top rounded-top d-none"
+         style="z-index: 1060; height: calc(100vh - 65px); overflow: hidden; top: 0; bottom: 65px;">
+
+        <div class="chat-container" style="height: 100%;">
+
+            <div class="chat-sidebar" id="mobileChatSidebar" style="height: 100%;">
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="Sohbet Ara..." id="mobileSearchInput" autocomplete="off" />
+                </div>
+                <div class="chat-list" id="mobileChatList">
+                    <div style="text-align: center; padding: 20px; color:#888;">Yükleniyor...</div>
+                </div>
+            </div>
+
+            <div class="chat-main" id="mobileChatMain" style="display: none; height: 100%;">
+                <div class="chat-header">
+                    <div class="chat-header-info">
+                        <button id="mobileChatBackBtn" class="btn btn-link me-2 p-0" style="color: #333;">
+                            <i class="fa-solid fa-arrow-left fs-5"></i>
+                        </button>
+                        <img src="" alt="Avatar" class="chat-header-avatar" id="mobileChatHeaderAvatar" />
+                        <div class="chat-header-name" id="mobileChatHeaderName">Sohbet</div>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="mobileChatMessages">
+                    <div class="system-message">
+                        Bu alanda yaptığınız yazışmalar gerektiğinde incelenecektir.
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <input type="text" class="chat-input" placeholder="Bir mesaj yazın..." id="mobileMessageInput" disabled autocomplete="off" />
+                        <button class="send-button" id="mobileSendButton" disabled title="Mesaj gönder">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-main" id="mobileChatPlaceholder" style="display: none; height: 100%;">
+                <div class="text-center">
+                    <i class="fa-solid fa-message fs-1 mb-3" style="color: #ccc;"></i>
+                    <p style="color: #999;">Görüntülemek için bir sohbet seçin</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Panel Kontrol ve Diğer Mantıklar
+        function hideAllPanels() {
+            $('#moreMenuPanel').addClass('d-none');
+            $('#menuPanel').addClass('d-none');
+            $('#mesajPanel').addClass('d-none');
+            $('body').removeClass('overflow-hidden');
+
+            // Alt menüyü tekrar göster
+            $('.bottom-nav').show();
+        }
+
+        var allCategories = [];
+
+        function loadCategories() {
+            $.ajax({
+                type: "POST",
+                url: "/Category/GetAllCategories",
+                contentType: "application/json",
+                data: JSON.stringify([]),
+                success: function (response) {
+                    if (response.status && response.response) {
+                        allCategories = JSON.parse(response.response);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Kategori yükleme hatası:", error);
+                }
+            });
+        }
+
+        function showMainCategories() {
+            $('#modalTitle').text('Tüm Kategoriler');
+            $('#backBtn').addClass('d-none');
+
+            var html = '';
+            allCategories.forEach(function (cat) {
+                if (cat.Maincategoryid === 0) {
+                    var hasSub = allCategories.some(sub => sub.Maincategoryid === cat.Id);
+                    if (hasSub) {
+                        html += `<div class="col"><div onclick="showSubCategories(${cat.Id}, '${cat.Nameturkish}', event)" style="cursor: pointer;" class="d-block text-decoration-none text-dark"><div class="rounded shadow-sm mb-1 overflow-hidden" style="aspect-ratio: 1/1;"><img src="${cat.Categoryimageurl || 'https://via.placeholder.com/150'}" alt="${cat.Nameturkish}" class="img-fluid w-100 h-100 object-fit-cover"></div><small>${cat.Nameturkish}</small></div></div>`;
+                    } else {
+                        html += `<div class="col"><a href="/MobileCategoryPage/Index/${cat.Id}" class="d-block text-decoration-none text-dark"><div class="rounded shadow-sm mb-1 overflow-hidden" style="aspect-ratio: 1/1;"><img src="${cat.Categoryimageurl || 'https://via.placeholder.com/150'}" alt="${cat.Nameturkish}" class="img-fluid w-100 h-100 object-fit-cover"></div><small>${cat.Nameturkish}</small></a></div>`;
+                    }
+                }
+            });
+
+            $('#categoryGrid').html(html);
+            $('#moreMenuPanel').removeClass('d-none');
+            $('body').addClass('overflow-hidden');
+        }
+
+        function showSubCategories(parentId, parentName, event) {
+            if (event) event.stopPropagation();
+            $('#modalTitle').text(parentName);
+            $('#backBtn').removeClass('d-none');
+
+            var html = '';
+            allCategories.forEach(function(cat) {
+                if (cat.Maincategoryid === parentId) {
+                    html += `<div class="col"><a href="/MobileCategoryPage/Index/${cat.Id}" class="d-block text-decoration-none text-dark"><div class="rounded shadow-sm mb-1 overflow-hidden" style="aspect-ratio: 1/1;"><img src="${cat.Categoryimageurl || 'https://via.placeholder.com/150'}" alt="${cat.Nameturkish}" class="img-fluid w-100 h-100 object-fit-cover"></div><small>${cat.Nameturkish}</small></a></div>`;
+                }
+            });
+            $('#categoryGrid').html(html);
+        }
+
+        // --- ANA JS BAŞLANGICI ---
+        $(document).ready(function () {
+            loadCategories();
+
+            $('#backBtn').click(function () { showMainCategories(); });
+
+            $('#kategoriToggleBtn').click(function (e) {
+                e.preventDefault(); e.stopPropagation(); hideAllPanels();
+                if (allCategories.length > 0) showMainCategories();
+            });
+
+            $(document).on('click', '#kategoriToggleBtnMenu', function (e) {
+                e.preventDefault(); e.stopPropagation();
+                if (allCategories.length > 0) { hideAllPanels(); setTimeout(function() { showMainCategories(); }, 5); }
+                else { loadCategories(); }
+            });
+
+            $('#mesajlarToggleBtn').click(function (e) {
+                e.preventDefault(); e.stopPropagation(); hideAllPanels();
+                $('#mesajPanel').removeClass('d-none');
+                $('body').addClass('overflow-hidden');
+                $('.bottom-nav').show(); // Liste görünümünde alt menü kalsın
+                mobileLoadChatList();
+                $('#mobileChatSidebar').show();
+                $('#mobileChatMain').hide();
+                $('#mobileChatPlaceholder').hide();
+            });
+
+            $('#menuToggleBtn').click(function (e) {
+                e.preventDefault(); e.stopPropagation(); hideAllPanels();
+                $('#menuPanel').removeClass('d-none');
+                $('body').addClass('overflow-hidden');
+            });
+
+            $(document).on('click', function (e) {
+                var target = $(e.target);
+                var isMenuButton = target.closest('#kategoriToggleBtn, #kategoriToggleBtnMenu, #mesajlarToggleBtn, #menuToggleBtn').length > 0;
+                var isPanel = target.closest('#moreMenuPanel, #mesajPanel, #menuPanel').length > 0;
+                if (!isMenuButton && !isPanel) hideAllPanels();
+            });
+
+            // --- MESAJLAŞMA MANTIĞI ---
+            let mobileCurrentChat = null;
+            let mobileChatInterval = null;
+
+            // Sohbet Listesini Yükle
+            function mobileLoadChatList() {
+                $.ajax({
+                    url: '/Messages/GetMessages',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    success: function (data) {
+                        if (data.redirect) { window.location.href = data.redirect; return; }
+                        const $chatList = $('#mobileChatList');
+                        $chatList.empty();
+
+                        if (!data || data.length === 0) {
+                            $chatList.append('<div style="text-align: center; padding: 20px; color:#888;">Henüz sohbet yok</div>');
+                            return;
+                        }
+
+                        data.forEach(item => {
+                            const badgeHtml = item.unreadMessageCount > 0 ? `<div class="chat-badge">${item.unreadMessageCount}</div>` : '';
+                            const chatItem = `
+                                <div class="chat-item" data-chat-id="${item.senderId}" data-chat-name="${item.senderName}" data-avatar="https://img.freepik.com/premium-vektor/furniture-logo-template-design_23-2148633672.jpg">
+                                    <img src="https://img.freepik.com/premium-vektor/furniture-logo-template-design_23-2148633672.jpg" alt="${item.senderName}" class="chat-avatar" />
+                                    <div class="chat-info">
+                                        <div class="chat-name">${escapeHtml(item.senderName)}</div>
+                                        <div class="chat-last-message">${formatDate(item.lastSendDate)}</div>
+                                    </div>
+                                    <div class="chat-meta">
+                                        <div class="chat-time">${formatDate(item.lastSendDate)}</div>
+                                        ${badgeHtml}
+                                    </div>
+                                </div>`;
+                            $chatList.append(chatItem);
+                        });
+
+                        bindMobileChatItemClick();
+                    },
+                    error: function () {
+                        $('#mobileChatList').html(`<div style="text-align: center; padding: 20px; color:#dc3545;">Liste yüklenemedi</div>`);
+                    }
+                });
+            }
+
+            // Sohbet Item'a Tıklama
+            function bindMobileChatItemClick() {
+                $('#mobileChatList .chat-item').off('click').on('click', function () {
+                    mobileCurrentChat = {
+                        id: $(this).data('chat-id'),
+                        name: $(this).data('chat-name'),
+                        avatar: $(this).data('avatar')
+                    };
+
+                    $('#mobileChatHeaderName').text(mobileCurrentChat.name);
+                    $('#mobileChatHeaderAvatar').attr('src', mobileCurrentChat.avatar);
+                    $('#mobileMessageInput').prop('disabled', false);
+                    $('#mobileSendButton').prop('disabled', false);
+                    $('#mobileChatMessages').empty();
+
+                    // Panel geçişi
+                    $('#mobileChatSidebar').hide();
+                    $('#mobileChatPlaceholder').hide();
+                    $('#mobileChatMain').css('display', 'flex');
+
+                    // Alt menüyü GİZLE (Sohbet ekranı tam boy olsun)
+                    $('.bottom-nav').hide();
+
+                    $('#mobileMessageInput').focus();
+
+                    mobileLoadMessages(mobileCurrentChat.id);
+                    mobileMarkMessagesRead(mobileCurrentChat.id);
+
+                    if (mobileChatInterval) clearInterval(mobileChatInterval);
+                    mobileChatInterval = setInterval(() => {
+                        if (mobileCurrentChat && mobileCurrentChat.id) {
+                            mobileLoadMessages(mobileCurrentChat.id);
+                        }
+                    }, 5000);
+                });
+            }
+
+            // Geri Butonu
+            $('#mobileChatBackBtn').on('click', function() {
+                $('#mobileChatMain').hide();
+                $('#mobileChatSidebar').show();
+                $('#mobileChatPlaceholder').hide();
+
+                mobileCurrentChat = null;
+                if (mobileChatInterval) clearInterval(mobileChatInterval);
+                mobileLoadChatList();
+
+                // Alt menüyü TEKRAR GÖSTER
+                $('.bottom-nav').show();
+            });
+
+            // Mesajları Yükle (ÜRÜN KARTI ENTEGRASYONU EKLENDİ)
+            function mobileLoadMessages(chatId) {
+                $.ajax({
+                    url: '/Messages/GetMessagesBetweenUsers',
+                    method: 'POST',
+                    data: { _senderId: chatId },
+                    success: function (messages) {
+                        const $chatMessages = $('#mobileChatMessages');
+                        let messageList = (messages && messages.Response) ? JSON.parse(messages.Response) : messages;
+                        if (!messageList) messageList = [];
+
+                        if ($chatMessages.find('.message').length !== messageList.length) {
+                            $chatMessages.empty();
+
+                            if (messageList.length === 0) {
+                                $chatMessages.append('<div class="system-message">Henüz mesaj yok</div>');
+                                return;
+                            }
+
+                            messageList.forEach((msg) => {
+                                const isSent = (msg.senderId && msg.senderId.toString() !== chatId.toString()) ||
+                                               (msg.SenderId && msg.SenderId.toString() !== chatId.toString());
+
+                                var content = msg.content || msg.Content || "";
+                                var productMatch = content.match(/^\[PRODUCT:(\d+)\]$/);
+                                var contentHtml = "";
+                                var bubbleStyle = "";
+
+                                if (productMatch) {
+                                    // Ürün Kartı
+                                    var productId = productMatch[1];
+                                    var loaderId = "m_loader_" + productId + "_" + Math.floor(Math.random() * 10000);
+
+                                    // Kart yüklenene kadar loader göster
+                                    contentHtml = `
+                                        <div id="${loaderId}" class="mobile-loader">
+                                            <div class="spinner-border spinner-border-sm text-primary"></div>
+                                            <span>Ürün yükleniyor...</span>
+                                        </div>`;
+
+                                    // Baloncuk stilini kaldır (kart şık dursun diye)
+                                    bubbleStyle = "background: transparent; padding: 0; box-shadow: none; border: none;";
+
+                                    // Ürün detayını asenkron çek
+                                    loadMobileProductCard(productId, loaderId);
+                                } else {
+                                    // Normal Mesaj
+                                    contentHtml = escapeHtml(content).replace(/\n/g, '<br>');
+                                    contentHtml += `<div class="message-time">${formatDate(msg.sendDate || msg.SendDate)}</div>`;
+                                }
+
+                                const messageHtml = `
+                                    <div class="message ${isSent ? 'sent' : 'received'}">
+                                        <div class="message-bubble" style="${bubbleStyle}">
+                                            ${contentHtml}
+                                        </div>
+                                        ${isSent ? '<div class="user-initial">Ben</div>' : ''}
+                                    </div>`;
+
+                                $chatMessages.append(messageHtml);
+                            });
+
+                            scrollToBottom($('#mobileChatMessages'));
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error('Messages load error:', xhr.responseText);
+                        $('#mobileChatMessages').html(`<div class="system-message" style="color:#dc3545;">Mesajlar yüklenemedi</div>`);
+                    }
+                });
+            }
+
+            // Ürün Kartı Yükleyici (YENİ EKLENDİ)
+            function loadMobileProductCard(productId, loaderId) {
+                $.ajax({
+                    url: '/ProductDetail/Index/' + productId,
+                    method: 'GET',
+                    success: function(html) {
+                        // Gelen HTML'den verileri çek
+                        var $html = $(html);
+                        var pName = $html.find('h1.product-title').first().text().trim() || 'Ürün';
+                        var cName = $html.find('.brand-link').first().text().trim() || 'Firma';
+                        var pImg = $html.find('.main-image-container img').first().attr('src') ||
+                                   $html.find('.thumbnail').first().attr('src') ||
+                                   '/images/default-product.png';
+
+                        var cardHtml = `
+                            <a href="/ProductDetail/Index/${productId}" class="text-decoration-none">
+                                <div class="mobile-product-card shadow-sm">
+                                    <img src="${pImg}" class="mobile-product-img" alt="Ürün" onerror="this.src='/images/default-product.png'">
+                                    <div class="mobile-product-info">
+                                        <div class="mobile-product-title">${escapeHtml(pName)}</div>
+                                        <div class="mobile-product-brand">
+                                            <i class="fa-solid fa-store text-muted"></i> ${escapeHtml(cName)}
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>`;
+
+                        $('#' + loaderId).replaceWith(cardHtml);
+                        scrollToBottom($('#mobileChatMessages'));
+                    },
+                    error: function() {
+                        $('#' + loaderId).html('<small class="text-danger bg-white p-2 rounded border">Ürün bilgisi alınamadı</small>');
+                    }
+                });
+            }
+
+            // Okundu İşaretle
+            function mobileMarkMessagesRead(senderId) {
+                $.ajax({
+                    url: '/Messages/MarkAsRead',
+                    method: 'POST',
+                    data: { senderId: senderId},
+                    success: function () {
+                        $(`#mobileChatList .chat-item[data-chat-id="${senderId}"] .chat-badge`).remove();
+                    }
+                });
+            }
+
+            // Mesaj Gönder
+            $('#mobileSendButton').on('click', function () { mobileSendMessage(); });
+            $('#mobileMessageInput').on('keypress', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); mobileSendMessage(); }
+            });
+
+            function mobileSendMessage() {
+                const message = $('#mobileMessageInput').val().trim();
+                if (!message || !mobileCurrentChat) return;
+                $('#mobileSendButton').prop('disabled', true);
+
+                const messageData = { ReceiverId: mobileCurrentChat.id, Content: message, ProductId: null };
+                $('#mobileMessageInput').val('');
+
+                $.ajax({
+                    url: '/Messages/AddMessage',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(messageData),
+                    success: function (addedMessage) {
+                        if (addedMessage) {
+                            const now = new Date();
+                            const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+                            const messageHtml = `
+                                <div class="message sent">
+                                    <div class="message-bubble">
+                                        ${escapeHtml(addedMessage.content || message)}
+                                        <div class="message-time">${time}</div>
+                                    </div>
+                                    <div class="user-initial">Ben</div>
+                                </div>`;
+                            $('#mobileChatMessages').append(messageHtml);
+                            $('#mobileMessageInput').focus();
+                            scrollToBottom($('#mobileChatMessages'));
+                        }
+                        $('#mobileSendButton').prop('disabled', false);
+                    },
+                    error: function () {
+                        alert('Mesaj gönderilemedi.');
+                        $('#mobileMessageInput').val(message);
+                        $('#mobileSendButton').prop('disabled', false);
+                    }
+                });
+            }
+
+            // Arama
+            $('#mobileSearchInput').on('input', function () {
+                const searchTerm = $(this).val().toLowerCase();
+                $('#mobileChatList .chat-item').each(function () {
+                    const name = $(this).data('chat-name').toLowerCase();
+                    $(this).toggle(name.includes(searchTerm));
+                });
+            });
+
+            // Yardımcı Fonksiyonlar
+            function escapeHtml(text) {
+                if (!text) return '';
+                return text.replace(/[&<>"']/g, function (m) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+                });
+            }
+
+            function formatDate(dateString) {
+                if (!dateString) return '';
+                const d = new Date(dateString);
+                const now = new Date();
+                const isToday = d.toDateString() === now.toDateString();
+                if (isToday) {
+                    return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+                } else {
+                    return d.getDate().toString().padStart(2, '0') + '/' + (d.getMonth() + 1).toString().padStart(2, '0') + '/' + d.getFullYear();
+                }
+            }
+
+            function scrollToBottom($chatMessagesElement) {
+                const element = $chatMessagesElement[0];
+                if(element) {
+                    element.scrollTop = element.scrollHeight;
+                    setTimeout(() => element.scrollTop = element.scrollHeight, 100);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

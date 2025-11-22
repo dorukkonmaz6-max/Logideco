@@ -1,0 +1,162 @@
+﻿@{
+    ViewData["Title"] = "Ürün Opsiyonları Ekle";
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    int productId = (int)ViewBag.ProductId;
+}
+
+<div class="container mt-4">
+    <h3>Ürün Opsiyonları Ekle</h3>
+    <p><strong>Ürün ID:</strong> @productId</p>
+
+    <div class="mb-3">
+        <label for="optionGroupSelect" class="form-label">Opsiyon Grubu Seç</label>
+        <select id="optionGroupSelect" class="form-select">
+            <option value="">-- Seçiniz --</option>
+        </select>
+    </div>
+
+    <div id="optionsContainer" class="mb-3"></div>
+
+    <button id="saveOptionBtn" class="btn btn-primary">Opsiyonu Kaydet</button>
+    <button id="continueBtn" class="btn btn-success ms-2">Devam Et</button>
+
+    <div id="resultMessage" class="mt-3"></div>
+
+    <hr />
+
+    <h5>Eklenen Opsiyonlar:</h5>
+    <ul id="addedOptionsList"></ul>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    const productId = @productId;
+
+    $(document).ready(function () {
+        loadOptionGroups();
+
+        $('#optionGroupSelect').on('change', function () {
+            const groupId = $(this).val();
+            if (groupId) {
+                loadOptions(groupId);
+            } else {
+                $('#optionsContainer').empty();
+            }
+            clearMessage();
+        });
+
+           $('#saveOptionBtn').on('click', function () {
+        clearMessage();
+
+        const selectedOption = $('input[name="productOption"]:checked').val();
+
+        if (!selectedOption) {
+            showMessage('Lütfen bir opsiyon seçin.', 'warning');
+            return;
+        }
+
+        const parameters = [
+            { Key: "_optionid", Value: selectedOption },
+            { Key: "_productid", Value: productId.toString() }
+        ];
+
+        $.ajax({
+            url: '/ProductOptions/AddProductOption',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(parameters),
+            success: function (response) {
+                if (response.status) {
+                    showMessage(response.message || 'Opsiyon başarıyla kaydedildi.', 'success');
+                    addOptionToList(selectedOption);
+                    $('input[name="productOption"]').prop('checked', false);
+                } else {
+                    showMessage(response.message || 'Opsiyon kaydetme hatası.', 'danger');
+                }
+            },
+            error: function () {
+                showMessage('Sunucu hatası oluştu.', 'danger');
+            }
+        });
+    });
+
+        $('#continueBtn').on('click', function () {
+           window.location.href = '/CompanyProducts/AddVideo/' + productId;
+
+        });
+    });
+
+    function loadOptionGroups() {
+        $.ajax({
+            url: '/ProductOptions/GetAllOptionGroups',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify([]),
+            success: function (response) {
+                if (response.status) {
+                    const groups = JSON.parse(response.response);
+                    let optionsHtml = '<option value="">-- Seçiniz --</option>';
+                    groups.forEach(group => {
+                        optionsHtml += `<option value="${group.Id}">${group.Name}</option>`;
+                    });
+                    $('#optionGroupSelect').html(optionsHtml);
+                } else {
+                    showMessage('Opsiyon grupları yüklenemedi: ' + (response.message || ''), 'danger');
+                }
+            },
+            error: function () {
+                showMessage('Opsiyon grupları yüklenirken hata oluştu.', 'danger');
+            }
+        });
+    }
+
+    function loadOptions(groupId) {
+        $.ajax({
+            url: '/ProductOptions/GetAllOptions',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify([]),
+            success: function (response) {
+                if (response.status) {
+                    const options = JSON.parse(response.response);
+                    const filtered = options.filter(o => o.Optiongroupid == groupId);
+
+                    if (filtered.length === 0) {
+                        $('#optionsContainer').html('<div class="alert alert-info">Bu gruba ait opsiyon yok.</div>');
+                        return;
+                    }
+
+                    let html = '<label class="form-label">Opsiyonlar:</label>';
+                    filtered.forEach(option => {
+                        html += `
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" value="${option.Id}" id="opt_${option.Id}" name="productOption">
+                                <label class="form-check-label" for="opt_${option.Id}">${option.Name}</label>
+                            </div>`;
+                    });
+                    $('#optionsContainer').html(html);
+                } else {
+                    $('#optionsContainer').html('<div class="alert alert-danger">Opsiyonlar yüklenemedi.</div>');
+                }
+            },
+            error: function () {
+                $('#optionsContainer').html('<div class="alert alert-danger">Opsiyonlar yüklenirken hata oluştu.</div>');
+            }
+        });
+    }
+
+    function showMessage(message, type) {
+        const html = `<div class="alert alert-${type}">${message}</div>`;
+        $('#resultMessage').html(html);
+    }
+
+    function clearMessage() {
+        $('#resultMessage').empty();
+    }
+
+    function addOptionToList(optionId) {
+        const label = $(`input#opt_${optionId}`).next('label').text();
+        $('#addedOptionsList').append(`<li>${label}</li>`);
+    }
+</script>

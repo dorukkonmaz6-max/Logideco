@@ -1,0 +1,159 @@
+﻿@using Newtonsoft.Json
+@model Archideco.DAL.Models.CategoryDetailViewModel
+
+@{
+    var selectedCompanies = ViewData["SelectedCompanies"] as List<int> ?? new List<int>();
+}
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Model.SelectedCategory?.Nameturkish</title>
+    <link href="~/css/HFurnitureCategory.css" rel="stylesheet" />
+</head>
+
+<div class="d-none d-md-block">
+    <div class="furniture-container">
+        <!-- Sol Sidebar (filtreler) -->
+        <aside class="furniture-sidebar">
+            <h3>Filtreler</h3>
+
+            <!-- Marka Filtreleri -->
+            <div class="filter-group">
+                <h5>Marka</h5>
+                @foreach (var company in Model.Companies)
+                {
+                    <div>
+                        <input type="checkbox"
+                               class="company-filter"
+                               id="company-@company.Id"
+                               value="@company.Id"
+                        @(selectedCompanies.Contains(company.Id) ? "checked" : "") />
+                        <label for="company-@company.Id">@company.Companyname</label>
+                    </div>
+                }
+            </div>
+
+            <!-- Opsiyon Grupları (varsa) -->
+            @if (Model.Optiongroup != null && Model.Optiongroup.Any())
+            {
+                foreach (var og in Model.Optiongroup)
+                {
+                    <div class="filter-group">
+                        <h5>@og.Name</h5>
+                        <div id="dv_@og.Id"></div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p>Opsiyon grubu bulunamadı.</p>
+            }
+
+            <button id="applyFiltersBtn" class="btn btn-primary mt-3">Filtrele</button>
+        </aside>
+
+        <!-- Ana İçerik -->
+        <main class="furniture-main-content">
+            <div class="furniture-header">
+                <h1>@Model.SelectedCategory?.Nameturkish</h1>
+                <select class="sort-dropdown rounded-5">
+                    <option>Sırala</option>
+                    <option>Fiyat (Düşükten Yükseğe)</option>
+                    <option>Fiyat (Yüksekten Düşüğe)</option>
+                    <option>En Yeniler</option>
+                </select>
+            </div>
+
+            <div class="products-grid">
+                @foreach (var product in Model.products)
+                {
+                    <a asp-controller="ProductDetail" asp-action="Index" asp-route-id="@product.Id" class="product-card">
+                        <div class="product-image">
+                            <img src="@product.ImageUrl" alt="@product.NameTurkish" />
+                        </div>
+                        <h4>@product.CompanyName</h4>
+                        <p>@product.NameTurkish</p>
+                    </a>
+                }
+            </div>
+
+            <div class="furniture-pagination">
+                <button>&lt;</button>
+                <button class="active">1</button>
+                <button>2</button>
+                <button>3</button>
+                <span class="dots">...</span>
+                <button>10</button>
+                <button>&gt;</button>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    const categoryId = @(Model.SelectedCategory?.Id ?? 0);
+    const optionGroupIds = @Html.Raw(JsonConvert.SerializeObject(Model.Optiongroup.Select(o => o.Id)));
+
+    const selectedOptions = @Html.Raw(JsonConvert.SerializeObject(ViewData["SelectedOptions"] ?? new List<int>()));
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        optionGroupIds.forEach(function (groupId) {
+            getOptionByGroupId(groupId);
+        });
+    });
+
+    document.getElementById("applyFiltersBtn").addEventListener("click", function () {
+        const selectedCompanies = Array.from(document.querySelectorAll(".company-filter:checked")).map(e => e.value);
+        const selectedOptionValues = Array.from(document.querySelectorAll(".option-filter:checked")).map(e => e.value);
+
+        let url = '@Url.Action("Index", "ProductList")' + `?id=${categoryId}`;
+
+        if (selectedCompanies.length > 0) {
+            url += "&companies=" + encodeURIComponent(selectedCompanies.join(","));
+        }
+
+        if (selectedOptionValues.length > 0) {
+            url += "&options=" + encodeURIComponent(selectedOptionValues.join(","));
+        }
+
+        window.location.href = url;
+    });
+
+    function getOptionByGroupId(groupId) {
+        $.ajax({
+            url: '/ProductList/GetOptionsByGroupId',
+            type: 'GET',
+            data: { groupId: groupId },
+            success: function (data) {
+                if (data && data.length > 0) {
+                    let container = $("#dv_" + groupId);
+                    container.empty();
+
+                    data.forEach(function (opt) {
+
+                        const optId = opt.Id ?? opt.id;
+                        const optName = opt.Name ?? opt.name;
+
+                        const isChecked = selectedOptions.map(id => parseInt(id)).includes(parseInt(optId));
+                        container.append(`
+                            <div>
+                                <input type="checkbox" class="option-filter" id="option-${optId}" value="${optId}" ${isChecked ? "checked" : ""} />
+                                <label for="option-${optId}">${optName}</label>
+                            </div>
+                        `);
+                    });
+                }
+
+            },
+            error: function () {
+                alert("Sunucu hatası oluştu.");
+            }
+        });
+    }
+</script>
+
+

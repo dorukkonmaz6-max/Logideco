@@ -1,0 +1,202 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+<div class="container my-0">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">Kullanıcılar</li>
+        </ol>
+    </nav>
+
+    <!-- Kullanıcı Bilgileri -->
+    <div class="mb-4">
+        <h1 class="fw-bold mb-4 user-fullname">Yükleniyor...</h1>
+        <div class="row">
+            <div class="col-md-2">
+                <h3>Adı</h3>
+                <div class="user-name">-</div>
+            </div>
+            <div class="col-md-2">
+                <h3>Soyadı</h3>
+                <div class="user-surname">-</div>
+            </div>
+            <div class="col-md-4">
+                <h3>Eposta</h3>
+                <div class="user-email">-</div>
+            </div>
+            <div class="col-md-3">
+                <h3>Telefon</h3>
+                <div class="user-phone">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kullanıcı İstatistikleri -->
+    <div class="mb-4">
+        <h5 class="fw-bold">Kullanıcı İstatistikleri</h5>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="border rounded p-3 bg-white text-center">
+                    <div class="text-muted">Oluşturulan liste sayısı</div>
+                    <div class="fs-4 fw-bold list-count">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="border rounded p-3 bg-white text-center">
+                    <div class="text-muted">Listelere eklenen toplam ürün sayısı</div>
+                    <div class="fs-4 fw-bold product-count">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Takip Edilen Firmalar -->
+    <div class="mb-4">
+        <h5 class="fw-bold">Takip Edilen Firmalar</h5>
+        <div id="followedCompaniesContainer" class="row g-3">
+            <div class="text-muted">Yükleniyor...</div>
+        </div>
+    </div>
+
+    <!-- Ayarlar -->
+    <div class="mb-4">
+        <h5 class="fw-bold">Ayarlar</h5>
+        <p>Kullanıcıyı sildiğinizde tüm oluşturulan listeler ve bilgiler kaybolacaktır.</p>
+        <button type="button" id="deleteUserBtn" class="btn btn-dark rounded-5 mb-3">
+            <i class="bi bi-trash3 me-1"></i> Kullanıcıyı Sil
+        </button>
+    </div>
+</div>
+
+<!-- CSS & JS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+        var userId = '@ViewBag.UserId';
+        var userParams = [{ key: "_id", value: userId }];
+
+        // --- Kullanıcı bilgilerini getir ---
+        $.ajax({
+            url: '/Users/GetUserById',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(userParams),
+            success: function (response) {
+                if (response.status && response.response) {
+                    var user = JSON.parse(response.response);
+                    $('.user-name').text(user.Firstname);
+                    $('.user-surname').text(user.Lastname);
+                    $('.user-email').text(user.Email);
+                    $('.user-phone').text(user.Phone);
+                    $('.user-fullname').text(user.Firstname + " " + user.Lastname);
+                    $('.list-count').text(user.TotalListCount || 0);
+                    $('.product-count').text(user.TotalProductCount || 0);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Hata',
+                        text: response.message || "Kullanıcı bilgisi getirilemedi.",
+                        confirmButtonColor: '#ff7f00'
+                    });
+                }
+            },
+            error: function () {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Sunucu Hatası',
+                    text: "Sunucu hatası oluştu.",
+                    confirmButtonColor: '#ff7f00'
+                });
+            }
+        });
+
+        // --- Takip edilen firmaları getir ---
+        $.ajax({
+            url: '/Users/GetFollowedCompaniesByUserId',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify([{ key: "_userid", value: userId }]),
+            success: function (response) {
+                if (response.status && response.response) {
+                    var companies = JSON.parse(response.response);
+                    var html = '';
+                    $.each(companies, function (i, c) {
+                        html += `
+                            <div class="col-md-4">
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-body">
+                                        <h5 class="fw-bold mb-1">${c.Companyname}</h5>
+                                        <p class="text-muted mb-1">${c.Email || 'E-posta yok'}</p>
+                                        <p class="text-muted mb-0">${c.Phone || 'Telefon yok'}</p>
+                                        <p class="text-muted mb-0">${c.Website || ''}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    $('#followedCompaniesContainer').html(html);
+                } else {
+                    $('#followedCompaniesContainer').html('<div class="text-danger">' + (response.message || 'Firma bulunamadı.') + '</div>');
+                }
+            },
+            error: function () {
+                $('#followedCompaniesContainer').html('<div class="text-danger">Sunucu hatası oluştu.</div>');
+            }
+        });
+
+        // --- Kullanıcı silme ---
+        $('#deleteUserBtn').on('click', function () {
+            Swal.fire({
+                title: 'Emin misiniz?',
+                text: "Bu kullanıcıyı silmek tüm bilgilerini kaybedecektir!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff7f00', // Turuncu buton
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Evet, sil!',
+                cancelButtonText: 'İptal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '/Users/DeleteSiteUserById',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify([{ key: "_id", value: userId }]),
+                        success: function (response) {
+                            if (response.status) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Başarılı',
+                                    text: 'Kullanıcı başarıyla silindi.',
+                                    confirmButtonColor: '#ff7f00'
+                                }).then(() => {
+                                    window.location.href = "/Users";
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Hata',
+                                    text: response.message || "Silme işlemi başarısız.",
+                                    confirmButtonColor: '#ff7f00'
+                                });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Sunucu Hatası',
+                                text: "Silme işlemi yapılamadı.",
+                                confirmButtonColor: '#ff7f00'
+                            });
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>

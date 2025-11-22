@@ -1,0 +1,76 @@
+﻿body {
+    background-color: #f9f9f9;
+}
+
+.sidebar {
+    background-color: white;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+    .sidebar .active {
+        background-color: #ffe7df;
+        font-weight: bold;
+    }
+
+.product-img {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.product-item {
+    padding: 10px 5px;
+}
+
+.product-card {
+    background-color: white;
+    padding: 10px;
+    border-radius: 10px;
+    height: 260px;
+}
+
+.product-title {
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.product-desc {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 200px);
+    gap: 5px;
+    justify-content: start;
+}
+
+.profile-sidebar {
+    background-color: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.profile-initials {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    background-color: #f0f0f0;
+    color: #333;
+    margin: 0 auto 10px auto;
+    font-size: 1.2rem;
+}
+
+.nav-pills .nav-link.active {
+    background-color: #ffe7df;
+    color: #000;
+    font-weight: bold;
+}
+

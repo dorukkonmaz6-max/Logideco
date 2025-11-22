@@ -1,0 +1,242 @@
+﻿@{
+    ViewData["Title"] = "Ürün Dökümanları";
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    int productId = (int)ViewBag.ProductId;
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container mt-4">
+    <h3>Ürün Dökümanları</h3>
+
+    <!-- Dosya Upload Alanı -->
+    <div class="card mb-4">
+        <div class="card-header"><h5>Belge Yükle</h5></div>
+        <div class="card-body">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <input type="file" class="form-control mb-2" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip" />
+                <button type="button" id="btnUploadFile" class="btn btn-primary" disabled>
+                    <span id="btnUploadText">Belge Yükle</span>
+                    <span id="uploadSpinner" class="spinner-border spinner-border-sm ms-2" style="display:none;"></span>
+                </button>
+                <div id="uploadMessage" class="mt-2" style="display:none;"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Döküman Formu -->
+    <div class="card mb-4">
+        <div class="card-header"><h5>Belge Bilgileri</h5></div>
+        <div class="card-body">
+            <form id="documentForm" autocomplete="off">
+                <input type="hidden" id="ProductId" value="@productId" />
+                <input type="hidden" id="DocumentUrl" />
+
+                <div class="mb-3">
+                    <label for="DocumentName" class="form-label">Belge Adı</label>
+                    <input type="text" class="form-control" id="DocumentName" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="TitleTurkish" class="form-label">Başlık (TR)</label>
+                    <input type="text" class="form-control" id="TitleTurkish" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="TitleEnglish" class="form-label">Başlık (EN)</label>
+                    <input type="text" class="form-control" id="TitleEnglish" />
+                </div>
+
+                <button type="submit" class="btn btn-success">Döküman Ekle</button>
+            </form>
+        </div>
+    </div>
+
+    <hr />
+
+    <h5>Eklenen Dökümanlar</h5>
+    <ul id="addedDocumentsList" class="list-group mb-3"></ul>
+
+    <button id="btnSaveAndContinue" class="btn btn-warning float-end">Kaydet ve Devam Et</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(function () {
+        var productId = $('#ProductId').val();
+
+        // SweetAlert turuncu tema (toasts)
+        const swalToast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            background: '#ff9f43',
+            color: '#fff',
+            showConfirmButton: false,
+            timer: 2500,
+            timerProgressBar: true
+        });
+
+        // ======== Dosya Upload ========
+        const $fileInput = $("#fileInput");
+        const $btnUploadFile = $("#btnUploadFile");
+        const $uploadSpinner = $("#uploadSpinner");
+
+        $fileInput.change(function () {
+            if (this.files && this.files[0]) {
+                $btnUploadFile.prop('disabled', false);
+            } else {
+                swalToast.fire({ icon: 'warning', title: 'Bir dosya seçmelisiniz!' });
+                $btnUploadFile.prop('disabled', true);
+            }
+        });
+
+        $("#btnUploadFile").click(function () {
+            const file = $fileInput[0].files[0];
+            if (!file) return swalToast.fire({ icon: 'warning', title: 'Dosya seçilmedi!' });
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            $btnUploadFile.prop('disabled', true);
+            $uploadSpinner.show();
+
+            $.ajax({
+                url: '/Home/UploadFile',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (r) {
+                    if (r.success) {
+                        $('#DocumentUrl').val(r.filePath);
+                        swalToast.fire({ icon: 'success', title: 'Belge başarıyla yüklendi!' });
+                    } else {
+                        swalToast.fire({ icon: 'error', title: 'Yükleme başarısız oldu!' });
+                    }
+                },
+                error: function () {
+                    swalToast.fire({ icon: 'error', title: 'Sunucu hatası!' });
+                },
+                complete: function () {
+                    $uploadSpinner.hide();
+                    $btnUploadFile.prop('disabled', false);
+                }
+            });
+        });
+
+        // ======== Döküman Kaydet ========
+        $('#documentForm').on('submit', function (e) {
+            e.preventDefault();
+
+            var documentUrl = $('#DocumentUrl').val();
+            if (!documentUrl) return swalToast.fire({ icon: 'warning', title: 'Lütfen önce belge yükleyin!' });
+
+            var data = [
+                { key: "_productid", value: String($('#ProductId').val()) },
+                { key: "_documentname", value: $('#DocumentName').val() },
+                { key: "_titleturkish", value: $('#TitleTurkish').val() },
+                { key: "_titleenglish", value: $('#TitleEnglish').val() },
+                { key: "_documenturl", value: documentUrl }
+            ];
+
+            $.ajax({
+                url: '/CompanyProducts/AddDocument',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function (response) {
+                    var res = typeof response === "string" ? JSON.parse(response) : response;
+                    if (res.status) {
+                        swalToast.fire({ icon: 'success', title: 'Döküman eklendi!' });
+                        $('#documentForm')[0].reset();
+                        $('#DocumentUrl').val('');
+                        loadDocuments();
+                    } else {
+                        swalToast.fire({ icon: 'error', title: res.message || 'Hata oluştu!' });
+                    }
+                },
+                error: function () {
+                    swalToast.fire({ icon: 'error', title: 'Sunucu hatası!' });
+                }
+            });
+        });
+
+        // ======== Döküman Listesi ========
+        function loadDocuments() {
+            $.ajax({
+                url: '/CompanyProducts/GetDocumentsByProductId',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify([{ key: "_productid", value: String(productId) }]),
+                success: function (res) {
+                    $('#addedDocumentsList').empty();
+                    if (res.status) {
+                        var docs = typeof res.response === "string" ? JSON.parse(res.response) : res.response;
+                        if (!docs || docs.length === 0) {
+                            $('#addedDocumentsList').append('<li class="list-group-item text-muted">Henüz döküman eklenmemiş.</li>');
+                        } else {
+                            docs.forEach(function (doc) {
+                                $('#addedDocumentsList').append(
+                                    `<li class="list-group-item d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <strong>${doc.Documentname || "Döküman"}</strong>
+                                            <span class="text-muted small">(${doc.Titleturkish || ""})</span><br/>
+                                            <a href="${doc.Documenturl}" target="_blank">Görüntüle</a>
+                                        </div>
+                                        <button class="btn btn-danger btn-sm" onclick="deleteDocument('${doc.Id}')">Sil</button>
+                                    </li>`
+                                );
+                            });
+                        }
+                    } else {
+                        $('#addedDocumentsList').append('<li class="list-group-item text-danger">Dökümanlar getirilemedi.</li>');
+                    }
+                },
+                error: function () {
+                    $('#addedDocumentsList').append('<li class="list-group-item text-danger">Dökümanlar getirilemedi.</li>');
+                }
+            });
+        }
+
+        loadDocuments();
+
+        // ======== Silme İşlemi ========
+        window.deleteDocument = function (documentId) {
+            Swal.fire({
+                title: 'Emin misiniz?',
+                text: "Bu döküman silinecek!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff9f43',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Evet, sil!',
+                cancelButtonText: 'Vazgeç'
+            }).then((r) => {
+                if (r.isConfirmed) {
+                    $.ajax({
+                        url: '/CompanyProducts/DeleteProductDocumentById',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify([{ key: "_id", value: String(documentId) }]),
+                        success: function (res) {
+                            if (res.status) {
+                                swalToast.fire({ icon: 'success', title: 'Döküman silindi!' });
+                                loadDocuments();
+                            } else {
+                                swalToast.fire({ icon: 'error', title: res.message || 'Silme hatası!' });
+                            }
+                        },
+                        error: function () {
+                            swalToast.fire({ icon: 'error', title: 'Sunucu hatası!' });
+                        }
+                    });
+                }
+            });
+        };
+
+        $('#btnSaveAndContinue').on('click', function () {
+            window.history.back();
+        });
+    });
+</script>

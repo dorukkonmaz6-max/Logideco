@@ -1,0 +1,363 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    ViewData["Title"] = "Firma Ekle";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>@ViewData["Title"]</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+
+    <style>
+        /* ==== SweetAlert Tema — Senin Paletin ==== */
+        .swal2-popup {
+            background: #ffff !important;
+            color: #333 !important;
+        }
+
+        .swal2-title, .swal2-icon {
+            color: #ff4d00 !important;
+        }
+
+        .swal2-styled.swal2-confirm {
+            background-color: #ff4d00 !important;
+            color: #fff !important;
+            border: 0 !important;
+        }
+
+            .swal2-styled.swal2-confirm:hover {
+                filter: brightness(0.95);
+            }
+
+        .swal2-styled.swal2-cancel {
+            background-color: #ffb8a5 !important;
+            color: #fff !important;
+            border: 0 !important;
+        }
+
+            .swal2-styled.swal2-cancel:hover {
+                filter: brightness(0.95);
+            }
+
+        /* Icon sınır/tema uyumu */
+        .swal2-icon.swal2-warning,
+        .swal2-icon.swal2-info,
+        .swal2-icon.swal2-question {
+            border-color: #ff4d00 !important;
+            color: #ff4d00 !important;
+        }
+        /* Success tik rengi */
+        .swal2-icon.swal2-success .swal2-success-ring {
+            border-color: #ff4d0040 !important;
+        }
+
+        .swal2-icon.swal2-success [class^='swal2-success-line'] {
+            background-color: #ff4d00 !important;
+        }
+
+        .swal2-icon.swal2-success .swal2-success-ring {
+            box-shadow: 0 0 0 2px #ff4d001a;
+        }
+
+        /* Toast arkaplanı okunaklı kalsın */
+        .swal2-toast {
+            background: #ffff !important;
+            color: #333 !important;
+        }
+
+        /* ==== Sayfa stili ==== */
+        .section {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgb(0 0 0 / .1);
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        .thumb {
+            height: 64px;
+            width: 96px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .mini-hint {
+            font-size: .8rem;
+            color: #6c757d
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container my-5">
+        <h3 class="mb-4">Yeni Firma Ekle</h3>
+
+        <form id="companyAddForm" method="post" novalidate>
+            <!-- Firma Bilgileri -->
+            <div class="section">
+                <h5>Firma Bilgileri</h5>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label for="companyname" class="form-label">Firma Adı <span class="text-danger">*</span></label>
+                        <input type="text" id="companyname" name="_companyname" class="form-control rounded-4" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="website" class="form-label">Web Sitesi</label>
+                        <input type="url" id="website" name="_website" class="form-control rounded-4" placeholder="https://..." />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="professiongroup" class="form-label">Meslek Grubu</label>
+                        <input type="text" id="professiongroup" name="_professiongroup" class="form-control rounded-4" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="taxnumber" class="form-label">Vergi Numarası</label>
+                        <input type="text" id="taxnumber" name="_taxnumber" class="form-control rounded-4" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="tradetitle" class="form-label">Ticaret Unvanı</label>
+                        <input type="text" id="tradetitle" name="_tradetitle" class="form-control rounded-4" />
+                    </div>
+
+                    <div class="col-12">
+                        <label for="descriptionturkish" class="form-label">Tanıtım Yazısı (Türkçe)</label>
+                        <textarea id="descriptionturkish" name="_descriptionturkish" class="form-control rounded-4" rows="3"></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="descriptionenglish" class="form-label">Tanıtım Yazısı (İngilizce)</label>
+                        <textarea id="descriptionenglish" name="_descriptionenglish" class="form-control rounded-4" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- İletişim Bilgileri -->
+            <div class="section">
+                <h5>İletişim Bilgileri</h5>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-4">
+                        <label for="origin" class="form-label">Menşei (Origin)</label>
+                        <input type="text" id="origin" name="_origin" class="form-control rounded-4" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="phone" class="form-label">Telefon</label>
+                        <input type="text" id="phone" name="_phone" class="form-control rounded-4" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="fax" class="form-label">Fax</label>
+                        <input type="text" id="fax" name="_fax" class="form-control rounded-4" />
+                    </div>
+
+                    <div class="col-12">
+                        <label for="adress" class="form-label">Adres</label>
+                        <textarea id="adress" name="_adress" class="form-control rounded-4" rows="2"></textarea>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="facebook" class="form-label">Facebook</label>
+                        <input type="url" id="facebook" name="_facebook" class="form-control rounded-4" placeholder="https://www.facebook.com/..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="instagram" class="form-label">Instagram</label>
+                        <input type="url" id="instagram" name="_instagram" class="form-control rounded-4" placeholder="https://www.instagram.com/..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="twitter" class="form-label">Twitter</label>
+                        <input type="url" id="twitter" name="_twitter" class="form-control rounded-4" placeholder="https://www.twitter.com/..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="youtube" class="form-label">Youtube</label>
+                        <input type="url" id="youtube" name="_youtube" class="form-control rounded-4" placeholder="https://www.youtube.com/..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="linkedIn" class="form-label">LinkedIn</label>
+                        <input type="url" id="linkedIn" name="_linkedIn" class="form-control rounded-4" placeholder="https://www.linkedin.com/..." />
+                    </div>
+
+                    <!-- Logo Upload -->
+                    <div class="col-md-4">
+                        <label class="form-label">Logo</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="file" id="logoFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg" class="form-control" />
+                            <button type="button" id="btnUploadLogo" class="btn btn-outline-dark">Yükle</button>
+                        </div>
+                        <img id="logoPreview" class="thumb mt-2" alt="Logo Önizleme" />
+                        <input type="hidden" id="logourl" name="_logourl" />
+                        <div id="logoHint" class="mini-hint"></div>
+                    </div>
+
+                    <!-- Kapak Upload -->
+                    <div class="col-md-4">
+                        <label class="form-label">Kapak Görseli</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="file" id="coverFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg" class="form-control" />
+                            <button type="button" id="btnUploadCover" class="btn btn-outline-dark">Yükle</button>
+                        </div>
+                        <img id="coverPreview" class="thumb mt-2" alt="Kapak Önizleme" />
+                        <input type="hidden" id="coverimgurl" name="_coverimgurl" />
+                        <div id="coverHint" class="mini-hint"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yetkili -->
+            <div class="section">
+                <h5>Firma Yetkili Bilgileri</h5>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-3">
+                        <label for="authorizedname" class="form-label">Yetkili Adı & Soyadı</label>
+                        <input type="text" id="authorizedname" name="_companyauthorized" class="form-control rounded-4" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-success rounded-4 px-5">
+                    <i class="bi bi-check2-circle"></i> Kaydet
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // --- SweetAlert helpers ---
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            timer: 2200,
+            showConfirmButton: false,
+            timerProgressBar: true
+        });
+
+        function showLoading(title='İşlem yapılıyor...') {
+            Swal.fire({
+                title: title,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => Swal.showLoading()
+            });
+        }
+
+        // ---- ApiResult yardımcıları (UploadFile & AddCompany dönüşü için) ----
+        function isOk(res){ return res && (res.Status === true || res.status === true || res.success === true); }
+        function pickFileUrl(res){
+            var r = res.Response || res.response || res;
+            if(!r) return null;
+            if(r.fileUrl) return r.fileUrl; // server absolute verdiyse
+            if(r.filePath){
+                try { return new URL(r.filePath, window.location.origin).href; } catch(e){ return r.filePath; }
+            }
+            return null;
+        }
+
+        function uploadOne(inputEl, hintEl, previewEl, hiddenEl){
+            var f = inputEl[0].files[0];
+            if(!f){
+                Swal.fire('Uyarı','Lütfen dosya seçin.','warning');
+                return;
+            }
+
+            var fd = new FormData();
+            fd.append("file", f);
+
+            showLoading('Yükleniyor...');
+            $.ajax({
+                url: '/Home/UploadFile',
+                type: 'POST',
+                data: fd,
+                processData: false,
+                contentType: false,
+                success: function(res){
+                    Swal.close();
+                    if(isOk(res)){
+                        var url = pickFileUrl(res);
+                        if(!url){
+                            Swal.fire('Uyarı','Yükleme başarılı ama URL alınamadı.','warning');
+                            return;
+                        }
+                        hiddenEl.val(url);                     // ABSOLUTE URL
+                        previewEl.attr("src", url).show();     // küçük önizleme
+                        hintEl.textContent = url;
+                        Toast.fire({ icon:'success', title:'Dosya yüklendi' });
+                    } else {
+                        Swal.fire('Hata', (res.Message || res.message || 'Yükleme başarısız.'), 'error');
+                    }
+                },
+                error: function(xhr, status, error){
+                    Swal.close();
+                    const msg = xhr?.responseJSON?.Message || xhr?.responseJSON?.message || error || 'Sunucu hatası.';
+                    Swal.fire('Hata', msg, 'error');
+                }
+            });
+        }
+
+        // --- Upload butonları ---
+        $("#btnUploadLogo").on("click", function(){
+            uploadOne($("#logoFile"), document.getElementById("logoHint"), $("#logoPreview"), $("#logourl"));
+        });
+        $("#btnUploadCover").on("click", function(){
+            uploadOne($("#coverFile"), document.getElementById("coverHint"), $("#coverPreview"), $("#coverimgurl"));
+        });
+
+        // --- Firma kaydet ---
+        $('#companyAddForm').on('submit', function (e) {
+            e.preventDefault();
+
+            if (!$('#companyname').val().trim()) {
+                Swal.fire('Uyarı','Firma Adı zorunludur.','warning');
+                return;
+            }
+
+            var formData = $(this).serializeArray();
+            var paramList = [];
+            formData.forEach(function (item) {
+                paramList.push({ key: item.name, value: item.value });
+            });
+
+            showLoading('Kaydediliyor...');
+            $.ajax({
+                url: '/Companies/AddCompany',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(paramList),
+                success: function (res) {
+                    Swal.close();
+                    var ok = res.status === true || res.Status === true;
+                    var msg = res.message || res.Message || '';
+                    if (ok) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Başarılı',
+                            text: 'Firma başarıyla eklendi.',
+                            confirmButtonText: 'Listeye dön'
+                        }).then(()=> window.location.href = "/Companies/");
+                    } else {
+                        Swal.fire('Hata', msg || 'Firma eklenemedi.', 'error');
+                    }
+                },
+                error: function (xhr) {
+                    Swal.close();
+                    const msg = xhr?.responseJSON?.Message || xhr?.responseJSON?.message || xhr?.statusText || 'Sunucu hatası.';
+                    Swal.fire('Hata', msg, 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+
+
+
+<head>
+    <link href="~/css/AdminHome.css" rel="stylesheet" />
+    <style>
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 1040;
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 0;
+            width: 400px;
+            height: 400px;
+            max-width: 90%;
+            z-index: 1050;
+            display: none;
+        }
+
+        .modal.show {
+            display: block;
+        }
+
+        .modal-backdrop.show {
+            display: block;
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6c757d;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #6c757d;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .btn-save {
+            background-color: #1a1a1a;
+            color: white;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            display: block;
+            margin: 24px auto 0;
+        }
+
+        .btn-save:hover {
+            background-color: #333;
+        }
+    </style>
+</head>
+
+<div class="container-fluid px-4">
+    <h5 class="mb-4 mt-2">Anasayfa</h5>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 5%"></th>
+                            <th>Alan Türü</th>
+                            <th>Başlık</th>
+                            <th>Öğe Sayısı</th>
+                            <th>Durum</th>
+                            <th style="width: 150px;">
+                                <button class="btn btn-sm btn-danger rounded-pill" onclick="openModal()">
+                                    + Yeni Alan Ekle
+                                </button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Slider</td>
+                            <td>Slider</td>
+                            <td>-</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a class="btn btn-primary rounded-5" asp-controller="SlideList" asp-action="Index"> <i class="fa-solid fa-pen-to-square">Düzenle</i> </a> 
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Ürün Listesi Alanı (Otomatik)</td>
+                            <td>Mobilya</td>
+                            <td>-</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a asp-controller="FeaturedProducts" asp-action="FirstSideProducts" class="btn btn-primary rounded-5">
+                                    <i class="fa-solid fa-pen-to-square"> Düzenle</i>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Ürün Listesi Alanı (Manuel)</td>
+                            <td>Aydınlatma</td>
+                            <td>-</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a class="btn btn-primary rounded-5" asp-controller="FeaturedProducts" asp-action="SecondSideProducts"><i class="fa-solid fa-pen-to-square">Düzenle</i></a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Ürün Listesi (Manuel)</td>
+                            <td>Dekorasyon</td>
+                            <td>16</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a asp-controller="FeaturedProducts" asp-action="ThirdSideProducts" class="btn btn-primary rounded-5">
+                                    <i class="fa-solid fa-pen-to-square"> Düzenle</i>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Üye Ol Alanı</td>
+                            <td>Aydınlatma</td>
+                            <td>16</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a asp-controller="BecomeMember" asp-action="Index" class="btn btn-primary rounded-5">
+                                    <i class="fa-solid fa-pen-to-square"> Düzenle</i>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Öne Çıkan Firmalar</td>
+                            <td>-</td>
+                            <td>10</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a asp-controller="FeaturedCompanies" asp-action="Index" class="btn btn-primary rounded-5">
+                                    <i class="fa-solid fa-pen-to-square"> Düzenle</i>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Paket Ürünler</td>
+                            <td>-</td>
+                            <td>2</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a asp-controller="PackageProducts" asp-action="Index" class="btn btn-primary rounded-5">
+                                    <i class="fa-solid fa-pen-to-square"> Düzenle</i>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Firma Reklam</td>
+                            <td>Aydınlatma</td>
+                            <td>16</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a asp-controller="CompanyAD" asp-action="Index" class="btn btn-primary rounded-5">
+                                    <i class="fa-solid fa-pen-to-square"> Düzenle</i>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Ürün Listesi (Otomatik)</td>
+                            <td>Dekorasyon</td>
+                            <td>16</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a asp-controller="FeaturedProducts" asp-action="FourthSideProducts" class="btn btn-primary rounded-5">
+                                    <i class="fa-solid fa-pen-to-square"> Düzenle</i>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><i class="bi bi-grip-vertical text-muted"></i></td>
+                            <td>Makaleler</td>
+                            <td>Aydınlatma</td>
+                            <td>16</td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" checked>
+                                </div>
+                            </td>
+                            <td>
+                                <a asp-controller="Articles" asp-action="Index" class="btn btn-primary rounded-5">
+                                    <i class="fa-solid fa-pen-to-square"> Düzenle</i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModal()"></div>
+<div class="modal" id="addFieldModal">
+    <div class="modal-header">
+        <h5 class="modal-title">Yeni Alan Ekle</h5>
+        <button type="button" class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+        <form>
+            <div class="form-group">
+                <label class="form-label">Alan türü seçiniz*</label>
+                <select class="form-select" id="fieldType">
+                    <option value="">Ürün Listesi (Manuel)</option>
+                    <option value="slider">Slider</option>
+                    <option value="auto-product">Ürün Listesi (Otomatik)</option>
+                    <option value="manual-product">Ürün Listesi (Manuel)</option>
+                    <option value="member">Üye Ol Alanı</option>
+                    <option value="package">Paket Ürünler</option>
+                    <option value="featured">Öne Çıkan Firmalar</option>
+                    <option value="ad">Firma Reklam</option>
+                    <option value="articles">Makaleler</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Başlık giriniz (Türkçe)*</label>
+                <input type="text" class="form-input" id="titleTr" placeholder="Başlık giriniz">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Başlık giriniz (İngilizce)*</label>
+                <input type="text" class="form-input" id="titleEn" placeholder="Enter title">
+            </div>
+
+            <button type="button" class="btn-save" onclick="saveField()">Devam Et</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal() {
+        document.getElementById('modalBackdrop').classList.add('show');
+        document.getElementById('addFieldModal').classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        document.getElementById('modalBackdrop').classList.remove('show');
+        document.getElementById('addFieldModal').classList.remove('show');
+        document.body.style.overflow = 'auto';
+    }
+
+    function saveField() {
+
+        const fieldType = document.getElementById('fieldType').value;
+        const titleTr = document.getElementById('titleTr').value;
+        const titleEn = document.getElementById('titleEn').value;
+
+
+        if (!titleTr || !titleEn) {
+            alert('Lütfen tüm alanları doldurun');
+            return;
+        }
+
+   
+        
+
+
+        closeModal();
+
+
+        document.getElementById('fieldType').selectedIndex = 0;
+        document.getElementById('titleTr').value = '';
+        document.getElementById('titleEn').value = '';
+    }
+</script>

@@ -1,0 +1,201 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    var sliderId = Context.Request.Query["id"];
+}
+
+<div class="container my-4">
+    <h4 class="mb-4">Slider Düzenle</h4>
+
+    <form id="sliderEditForm" enctype="multipart/form-data">
+        <input type="hidden" id="sliderId" value="@sliderId" />
+
+        <div class="mb-3">
+            <img id="imageUrlPreview" src="" alt="Önizleme"
+                 style="height: 60px; width: 80px; object-fit: cover; border-radius: 5px; margin-bottom: 30px; margin-top: 10px; display: none;" />
+            <br />
+
+            <label class="form-label fw-bold">Slider Görseli</label>
+            <div class="d-flex align-items-center gap-2">
+                <input type="file" name="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.gif,.svg" />
+                <button type="button" id="btnUpload" class="btn btn-outline-dark">Yükle</button>
+            </div>
+
+            <input type="hidden" id="imageUrlInput" />
+            <div class="small text-muted mt-1" id="imgInfo" style="display:none;"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="titleTr" class="form-label fw-bold">Başlık (Türkçe)</label>
+            <input type="text" class="form-control rounded-5" id="titleTr" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="titleEn" class="form-label fw-bold">Başlık (İngilizce)</label>
+            <input type="text" class="form-control rounded-5" id="titleEn" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="descTr" class="form-label fw-bold">Açıklama (Türkçe)</label>
+            <input type="text" class="form-control rounded-5" id="descTr" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="descEn" class="form-label fw-bold">Açıklama (İngilizce)</label>
+            <input type="text" class="form-control rounded-5" id="descEn" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="buttonTextTr" class="form-label fw-bold">Buton Yazısı (Türkçe)</label>
+            <input type="text" class="form-control rounded-5" id="buttonTextTr" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="buttonTextEn" class="form-label fw-bold">Buton Yazısı (İngilizce)</label>
+            <input type="text" class="form-control rounded-5" id="buttonTextEn" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="buttonUrl" class="form-label fw-bold">Buton Yönlendirme Linki</label>
+            <input type="text" class="form-control rounded-5" id="buttonUrl" required />
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-dark rounded-5">Kaydet</button>
+        </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    const swalBase = Swal.mixin({
+        confirmButtonColor: "#ff4d00",
+        cancelButtonColor: "#6c757d",
+        buttonsStyling: true
+    });
+
+    function isOk(res) {
+        return res && (res.Status === true || res.status === true || res.success === true);
+    }
+    function pickFileUrl(res) {
+        var r = res.Response || res.response || res;
+        if (!r) return null;
+        if (r.fileUrl) return r.fileUrl;
+        if (r.filePath) {
+            try { return new URL(r.filePath, window.location.origin).href; } catch { return r.filePath; }
+        }
+        return null;
+    }
+
+    $(function () {
+        // --- Upload ---
+        $("#btnUpload").on("click", function () {
+            var f = $("#fileInput")[0].files[0];
+            if (!f) {
+                swalBase.fire("Uyarı", "Lütfen dosya seçin.", "warning");
+                return;
+            }
+
+            var fd = new FormData();
+            fd.append("file", f);
+
+            $.ajax({
+                url: '/Home/UploadFile',
+                type: 'POST',
+                data: fd,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (isOk(res)) {
+                        var url = pickFileUrl(res);
+                        if (!url) {
+                            swalBase.fire("Hata", "Yükleme başarılı ama URL alınamadı.", "error");
+                            return;
+                        }
+
+                        $("#imageUrlInput").val(url);
+                        $("#imageUrlPreview").attr("src", url).show();
+                        $("#imgInfo").text(url).show();
+
+                        swalBase.fire("Başarılı", "Görsel yüklendi.", "success");
+                    } else {
+                        swalBase.fire("Hata", res.Message || res.message || "Yükleme başarısız.", "error");
+                    }
+                },
+                error: () => swalBase.fire("Hata", "Yükleme sırasında sunucu hatası oluştu.", "error")
+            });
+        });
+
+        var sliderId = $('#sliderId').val();
+
+        // --- Detayı çek ---
+        $.ajax({
+            type: 'POST',
+            url: '/SlideList/GetSlideById',
+            contentType: 'application/json',
+            data: JSON.stringify([{ key: "_id", value: sliderId }]),
+            success: function (response) {
+                if (!isOk(response)) {
+                    swalBase.fire("Hata", response.message || "Slider verisi alınamadı.", "error");
+                    return;
+                }
+
+                let slide = typeof response.response === 'string'
+                    ? JSON.parse(response.response)
+                    : (response.response || {});
+
+                $('#titleTr').val(slide.Titleturkish || '');
+                $('#titleEn').val(slide.Titleenglish || '');
+                $('#descTr').val(slide.Descriptionturkish || '');
+                $('#descEn').val(slide.Descriptionenglish || '');
+                $('#buttonTextTr').val(slide.Buttontextturkish || '');
+                $('#buttonTextEn').val(slide.Buttontextenglish || '');
+                $('#buttonUrl').val(slide.Buttonurl || '');
+
+                if (slide.Imageurl) {
+                    $('#imageUrlInput').val(slide.Imageurl);
+                    $('#imageUrlPreview').attr('src', slide.Imageurl).show();
+                    $('#imgInfo').text(slide.Imageurl).show();
+                }
+            },
+            error: () => swalBase.fire("Hata", "Slider verisi alınırken sunucu hatası oluştu.", "error")
+        });
+
+        // --- Update ---
+        $('#sliderEditForm').on('submit', function (e) {
+            e.preventDefault();
+
+            var parameters = [
+                { key: "_id", value: $('#sliderId').val() },
+                { key: "_imageurl", value: $('#imageUrlInput').val() },
+                { key: "_titleturkish", value: $('#titleTr').val() },
+                { key: "_titleenglish", value: $('#titleEn').val() },
+                { key: "_descriptionturkish", value: $('#descTr').val() },
+                { key: "_descriptionenglish", value: $('#descEn').val() },
+                { key: "_buttontextturkish", value: $('#buttonTextTr').val() },
+                { key: "_buttontextenglish", value: $('#buttonTextEn').val() },
+                { key: "_buttonurl", value: $('#buttonUrl').val() }
+            ];
+
+            var $btn = $(this).find('button[type="submit"]');
+            $btn.prop('disabled', true).text('Kaydediliyor...');
+
+            $.ajax({
+                url: '/SlideList/UpdateSlide',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(parameters),
+                success: function (res) {
+                    if (isOk(res)) {
+                        swalBase.fire("Başarılı", "Slider güncellendi.", "success")
+                            .then(() => window.location.href = "/SlideList");
+                    } else {
+                        swalBase.fire("Hata", res.message || "Güncelleme başarısız.", "error");
+                    }
+                },
+                error: () => swalBase.fire("Hata", "Güncelleme sırasında sunucu hatası oluştu.", "error"),
+                complete: () => $btn.prop('disabled', false).text('Kaydet')
+            });
+        });
+    });
+</script>

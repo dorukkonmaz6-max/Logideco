@@ -1,0 +1,21 @@
+﻿@model Archideco.DAL.Models.CategoryDetailViewModel
+
+<div class="container mt-3">
+    <h2 class="mb-4">Tüm Kategoriler</h2>
+    <div class="row">
+        @foreach (var item in Model?.mainCategories ?? new List<Archideco.DAL.Entities.Category>())
+        {
+                <div class="col-md-3 mb-4">
+                    <div class="card productcardshw">
+                        <a asp-controller="CategoryPage" asp-action="Index" asp-route-id="@item.Id">
+                            <img src="@item.Categoryimageurl" class="card-img-top rounded fixed-img" alt="@item.Nameturkish" />
+                        </a>
+                        <div class="card-body p-2">
+                            <strong>@item.Nameturkish</strong><br />
+                            <p class="p-1 text-start btn btn-secondary rounded-5" style="font-size: 10px;">Tümünü Gör</p>
+                        </div>
+                    </div>
+                </div>
+        }
+    </div>
+</div>

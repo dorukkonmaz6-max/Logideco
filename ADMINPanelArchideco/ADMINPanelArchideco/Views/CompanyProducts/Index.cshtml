@@ -1,0 +1,212 @@
+﻿@{
+    ViewData["Title"] = "Firma Ürünleri";
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+    var companyId = ViewBag.CompanyId?.ToString() ?? "";
+}
+
+<div class="container my-4">
+    <h3 class="mb-3">Firma Ürünleri</h3>
+
+    <div class="d-flex justify-content-end mb-3">
+        <a asp-controller="CompanyProducts" asp-action="AddProduct" asp-route-id="@companyId">
+            <button class="btn btn-sm rounded-5" style="background-color: #ff7b54; color: white; border: none;">
+                + Yeni Ürün Ekle
+            </button>
+        </a>
+    </div>
+
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Ad</th>
+                <th>Resim</th>
+                <th>Açıklama</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody id="productTableBody">
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title" id="productModalLabel">Yeni Ürün</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="productId" value="0" />
+                <div class="mb-3">
+                    <label for="productName" class="form-label">Ad</label>
+                    <input type="text" class="form-control" id="productName" />
+                </div>
+                <div class="mb-3">
+                    <label for="productDescription" class="form-label">Açıklama</label>
+                    <input type="text" class="form-control" id="productDescription" />
+                </div>
+                <div class="mb-3">
+                    <label for="productImage" class="form-label">Resim URL</label>
+                    <input type="text" class="form-control" id="productImage" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary rounded-4" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary rounded-4" onclick="saveProduct()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    const companyId = "@ViewBag.CompanyId";
+
+    $(document).ready(function () {
+        loadProducts();
+    });
+
+    function loadProducts() {
+        $.ajax({
+            type: "POST",
+            url: "/CompanyProducts/GetProductsByCompanyId",
+            contentType: "application/json",
+            data: JSON.stringify([{ key: "_companyId", value: companyId }]),
+            success: function (res) {
+                if (res.status && res.response) {
+                    let products = typeof res.response === "string" ? JSON.parse(res.response) : res.response;
+
+                    if (products.length > 0) {
+                        let html = "";
+                        products.forEach(item => {
+                            html += `
+                                <tr>
+                                    <td>${item.Nameturkish || item.Nameenglish || ''}</td>
+                                    <td><img src="${item.ImageUrl || '/images/default.png'}" class="rounded-5" style="width: 100px; height: 100px; object-fit:cover;" /></td>
+                                    <td>${item.Descriptionturkish || item.Descriptionenglish || ''}</td>
+                                    <td>
+                                        <a href="/CompanyProducts/EditProduct/${item.Id}" class="btn btn-sm btn-warning rounded-3 me-1"><i class="fa fa-edit"></i></a>
+                                        <button class="btn btn-sm btn-danger rounded-3 me-2" onclick="deleteProduct(${item.Id})">Sil</button>
+                                        <a href="/CompanyProducts/EditCategory/${item.Id}" class="btn btn-light btn-sm mx-1" title="Kategori Ata"><i class="fa fa-tags"></i></a>
+                                        <a href="/CompanyProducts/EditDocument/${item.Id}" class="btn btn-light btn-sm mx-1" title="Belgeler"><i class="fa fa-paperclip"></i></a>
+                                        <a href="/CompanyProducts/EditPhoto/${item.Id}" class="btn btn-light btn-sm mx-1" title="Görseller"><i class="fa fa-image"></i></a>
+                                        <a href="/CompanyProducts/EditOption/${item.Id}" class="btn btn-light btn-sm mx-1" title="Opsiyonlar"><i class="fa fa-sliders-h"></i></a>
+                                        <a href="/CompanyProducts/EditVideo/${item.Id}" class="btn btn-light btn-sm mx-1" title="Videolar"><i class="fa fa-video"></i></a>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                        $("#productTableBody").html(html);
+                    }
+                    else {
+                        $("#productTableBody").html("<tr><td colspan='4'>Ürün bulunamadı.</td></tr>");
+                    }
+                } else {
+                    $("#productTableBody").html("<tr><td colspan='4'>Ürün bulunamadı.</td></tr>");
+                }
+            },
+            error: function () {
+                $("#productTableBody").html("<tr><td colspan='4'>Sunucu hatası oluştu.</td></tr>");
+            }
+        });
+    }
+
+    function saveProduct() {
+        const id = parseInt($("#productId").val());
+        const name = $("#productName").val();
+        const description = $("#productDescription").val();
+        const imageurl = $("#productImage").val();
+
+        const data = [
+            { key: "_companyid", value: companyId },
+            { key: "_nameTurkish", value: name },
+            { key: "_descriptionTurkish", value: description },
+            { key: "_imageUrl", value: imageurl }
+        ];
+
+        let url = "/CompanyProducts/AddNewProduct";
+        if (id > 0) {
+            data.push({ key: "_productId", value: id.toString() });
+            url = "/CompanyProducts/UpdateProduct";
+        }
+
+        $.ajax({
+            type: "POST",
+            url: url,
+            contentType: "application/json",
+            data: JSON.stringify(data),
+            success: function (res) {
+                if (res.status) {
+                    $("#productModal").modal('hide');
+                    Swal.fire("Başarılı", "Ürün kaydedildi.", "success");
+                    loadProducts();
+                } else {
+                    Swal.fire("Hata", res.message || "İşlem başarısız oldu.", "error");
+                }
+            },
+            error: function () {
+                Swal.fire("Hata", "Sunucu hatası oluştu.", "error");
+            }
+        });
+    }
+
+    function editProduct(id, name, description, imageurl) {
+        $("#productId").val(id);
+        $("#productName").val(name);
+        $("#productDescription").val(description);
+        $("#productImage").val(imageurl);
+        $("#productModal").modal('show');
+    }
+
+    function deleteProduct(id) {
+        Swal.fire({
+            title: "Emin misiniz?",
+            text: "Bu ürünü silmek üzeresiniz!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Evet, sil",
+            cancelButtonText: "Vazgeç"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: "POST",
+                    url: "/CompanyProducts/DeleteProductWithRelations",
+                    contentType: "application/json",
+                    data: JSON.stringify([{ key: "_productId", value: id.toString() }]),
+                    success: function (res) {
+                        if (res.status) {
+                            Swal.fire("Silindi!", "Ürün başarıyla silindi.", "success");
+                            loadProducts();
+                        } else {
+                            Swal.fire("Hata", res.message || "Silme işlemi başarısız oldu.", "error");
+                        }
+                    },
+                    error: function () {
+                        Swal.fire("Hata", "Sunucu hatası oluştu.", "error");
+                    }
+                });
+            }
+        });
+    }
+
+    function openCategoryModal(productId) {
+        Swal.fire("Bilgi", "Kategori atama ekranı açılacak. Product ID: " + productId, "info");
+    }
+    function openDocuments(productId) {
+        Swal.fire("Bilgi", "Belge yönetimi açılacak. Product ID: " + productId, "info");
+    }
+    function openImages(productId) {
+        Swal.fire("Bilgi", "Görseller yönetimi açılacak. Product ID: " + productId, "info");
+    }
+    function openOptions(productId) {
+        Swal.fire("Bilgi", "Opsiyonlar ekranı açılacak. Product ID: " + productId, "info");
+    }
+    function openVideos(productId) {
+        Swal.fire("Bilgi", "Video yönetimi açılacak. Product ID: " + productId, "info");
+    }
+</script>

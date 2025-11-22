@@ -1,0 +1,763 @@
+﻿@model CompanyDetailViewModel
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@Model.CompanyName</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="~/css/HFirmaSayfası.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css" rel="stylesheet">
+
+    <style>
+        /* Chatbox Container ve Genel Stiller */
+        .chatbox-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 370px;
+            max-width: 90%;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1050;
+            display: none;
+            flex-direction: column;
+        }
+
+        .chatbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            cursor: move;
+        }
+
+        .chatbox-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chatbox-body {
+            height: 350px;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: #f5f5f5;
+        }
+
+        .chatbox-footer {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        #chatboxInput {
+            resize: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+        }
+
+        #chatboxSendBtn {
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+        }
+
+        /* Mesaj Baloncukları */
+        .chat-message {
+            display: flex;
+            width: 100%;
+        }
+
+        .message-bubble {
+            padding: 10px 14px;
+            border-radius: 18px;
+            max-width: 80%;
+            line-height: 1.4;
+            font-size: 14px;
+        }
+
+        .message-received {
+            justify-content: flex-start;
+        }
+
+        .bubble-received {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            color: #212529;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-sent {
+            justify-content: flex-end;
+        }
+
+        .bubble-sent {
+            background-color: #0d6efd;
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* --- POP-UP İÇİNDEKİ ÜRÜN KARTI STİLLERİ (YENİ) --- */
+        .popup-product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #eee;
+            max-width: 220px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+            .popup-product-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            }
+
+        .popup-product-img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .popup-product-info {
+            padding: 8px;
+        }
+
+        .popup-product-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .popup-product-brand {
+            font-size: 10px;
+            color: #666;
+        }
+
+        .popup-loader {
+            padding: 10px;
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-top py-2 bg-light border-bottom rounded-5 w-75 mx-auto mt-2">
+        <div class="container d-flex">
+            <a class="fw-bolder mx-2" href="#">Firmalar ></a>
+            <a class="fw-bolder" href="#">@Model.CompanyName</a>
+        </div>
+    </div>
+
+    <header class="position-relative">
+        <img src="@Model.CompanyBannerUrl"
+             class="img-fluid mx-auto w-75 w-md-75 rounded-4 d-block mt-3"
+             style="height: 200px; object-fit: cover;"
+             alt="Banner Görseli" />
+
+        <div class="position-absolute top-100 start-50 translate-middle mt-n4 w-75 w-md-75 px-3">
+            <div class="bg-white p-4 rounded-4 shadow d-flex flex-column flex-md-row align-items-center justify-content-between">
+                <div class="d-flex align-items-center mb-3 mb-md-0 mx-4">
+                    <img src="@Model.CompanyLogoUrl" alt="Logo" class="me-3" style="width: 60px; height: 60px; border-radius: 50%; border: 1px solid #ccc;">
+                    <div>
+                        <h5 class="mb-0 fw-bold">@Model.CompanyName</h5>
+                        <small class="text-muted">@Model.CompanyLocation</small>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-4 flex-wrap">
+                    <button id="openChatBtn"
+                            class="btn btn-dark rounded-5"
+                            data-companyid="@Model.CompanyId"
+                            data-companyname="@Model.CompanyName"
+                            data-companylogo="@Model.CompanyLogoUrl">
+                        Mesaj At
+                    </button>
+                    <a href="@Model.CompanyWebsiteUrl"><button class="btn btn-light rounded-5">Web Sitesi</button></a>
+                    <button id="followBtn" class="btn btn-light rounded-5" data-companyid="@Model.CompanyId">
+                        <i class="fas fa-link"></i> Takip Et
+                    </button>
+                    <button class="btn btn-light rounded-5"><i class="fas fa-share-alt"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <div style="position: relative; top: 30px;" class="container mt-5">
+            <ul class="nav nav-tabs nav-tabs-custom">
+                <li class="nav-item"><a class="nav-link active fw-bolder" data-section="urunler" href="#">Ürünler</a></li>
+                <li class="nav-item"><a class="nav-link fw-bolder" data-section="kataloglar" href="#">Kataloglar</a></li>
+                <li class="nav-item"><a class="nav-link fw-bolder" data-section="videolar" href="#">Videolar</a></li>
+                <li class="nav-item"><a class="nav-link fw-bolder" data-section="makaleler" href="#">Makaleler</a></li>
+                <li class="nav-item ms-auto"><a class="nav-link fw-bolder" data-section="firma-bilgileri" href="#">Firma Bilgileri</a></li>
+                <li class="nav-item"><a class="nav-link fw-bolder" data-section="iletisim-bilgileri" href="#">İletişim Bilgileri</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section id="urunler" class="products-section">
+        <div class="container">
+            <h1 class="section-title">Ürünler <span class="product-count">(@Model.Products.Count ürün)</span></h1>
+
+            <div class="filter-row" id="selectedFiltersRow" style="display: none;">
+                <div class="filter-label mb-2 fw-bold">Seçilen Filtreler</div>
+                <div class="d-block flex-column gap-2" id="selectedFiltersContainer"></div>
+            </div>
+            <div class="filter-row">
+                <span class="filter-label">Filtreler</span>
+                <button class="btn btn-link text-danger" id="clearFiltersBtn" style="display: none;">Temizle</button>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="sidebar-filters">
+                        <div class="filter-section">
+                            <div class="filter-title"><span>Ürün Ara</span><i class="fas fa-search"></i></div>
+                            <div class="px-2 pb-2"><input type="text" id="productSearchInput" class="form-control form-control-sm" placeholder="Ürün adı, açıklama..."></div>
+                        </div>
+                        <div class="filter-section">
+                            <div class="filter-title" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#brandFilters"><span>Marka</span><i class="fas fa-chevron-down"></i></div>
+                            <div id="brandFilters" class="collapse show"><div id="brandFilterOptions"></div></div>
+                        </div>
+                        <div class="filter-section">
+                            <div class="filter-title" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#propertyFilters"><span>Özellikler</span><i class="fas fa-chevron-down"></i></div>
+                            <div id="propertyFilters" class="collapse"><div id="propertyFilterOptions"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="row" id="productsContainer">
+                        @foreach (var item in Model.Products)
+                        {
+                            var propertyNamesJson = item.ProductProperties != null && item.ProductProperties.Any() ? string.Join(",", item.ProductProperties.Select(p => p.PropertyNameTurkish?.ToLower())) : "";
+                            var propertyValuesJson = item.ProductProperties != null && item.ProductProperties.Any() ? string.Join(",", item.ProductProperties.Select(p => p.PropertyValueTurkish?.ToLower())) : "";
+
+                            <div class="col-md-2 product-item" data-product-id="@item.Id" data-product-name="@item.NameTurkish?.ToLower()" data-product-desc="@item.DescriptionTurkish?.ToLower()" data-product-brand="@item.BrandName?.ToLower()" data-property-names="@propertyNamesJson" data-property-values="@propertyValuesJson">
+                                <div class="product-card">
+                                    <div class="product-image position-relative overflow-hidden">
+                                        <a asp-controller="ProductDetail" asp-action="Index" asp-route-id="@item.Id" class="d-block h-100">
+                                            <img class="w-100 h-100 object-fit-cover" src="@item.ImageUrl" alt="Product">
+                                        </a>
+                                    </div>
+                                    <div class="product-info" style="height: 100px;">
+                                        <div class="product-brand">@item.NameTurkish</div>
+                                        <div class="product-description">
+                                            @(item.DescriptionTurkish.Trim().Length > 35 ? item.DescriptionTurkish.Trim().Substring(0, 35) + "..." : item.DescriptionTurkish.Trim())
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div id="noProductsMessage" class="alert alert-info text-center" style="display: none;">
+                        <i class="fas fa-info-circle"></i> Filtrelere uygun ürün bulunamadı.
+                    </div>
+                    <div class="pagination-wrapper">
+                        <button class="page-btn"><i class="fas fa-chevron-left"></i></button>
+                        <button class="page-btn active">1</button>
+                        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="kataloglar" class="products-section" style="display: none;">
+        <div class="container">
+            <h1 class="section-title">Kataloglar</h1>
+            <div class="row">
+                @foreach (var item in Model.CompanyCatalogs)
+                {
+                    <div class="col-md-3">
+                        <div class="catalog-card">
+                            <div class="catalog-image"><a href="@item.CatalogFileUrl" target="_blank"><img src="@item.CatalogImgUrl" alt="Catalog" class="img-fluid" /></a></div>
+                            <div class="catalog-subtitle">@item.CatalogName</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section id="videolar" class="products-section" style="display: none;">
+        <div class="container">
+            <h1 class="section-title">Videolar</h1>
+            <div class="row">
+                @foreach (var item in Model.CompanyVideos)
+                {
+                    <div class="col-md-4">
+                        <div class="video-card">
+                            <div class="video-thumbnail position-relative">
+                                <img src="@item.ThumbnailUrl" alt="Video" class="img-fluid">
+                                <a href="@item.VideoUrl" target="_blank" class="play-button position-absolute top-50 start-50 translate-middle"><i class="fas fa-play fa-2x text-white"></i></a>
+                            </div>
+                            <div class="video-title mt-2">@item.VideoName</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section id="makaleler" class="products-section" style="display: none;">
+        <div class="container">
+            <h1 class="section-title">Makaleler</h1>
+            <div class="row">
+                @foreach (var item in Model.CompanyArticles)
+                {
+                    <div class="col-md-4">
+                        <div class="article-card">
+                            <div class="article-image"><img src="@item.CoverImg" alt="Article"></div>
+                            <div class="article-content">
+                                <h3 class="article-title">@item.ArticleName</h3>
+                                <p class="article-meta">Devamını Oku</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section id="firma-bilgileri" class="products-section" style="display: none;">
+        <div class="container">
+            <h1 class="section-title">Firma Bilgileri</h1>
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="mb-5"><p style="font-size: 16px; line-height: 1.8; color: #333;">@Model.CompanyDescriptionTurkish</p></div>
+                    <div class="company-info-table mt-5">
+                        <table class="table table-borderless" style="font-size: 15px;">
+                            <tbody>
+                                <tr>
+                                    <td style="width: 200px; color: #666;">Firma Adı</td>
+                                    <td>@Model.CompanyName</td>
+                                    <td style="width: 200px; color: #666;">Ticaret Ünvanı</td>
+                                    <td>@Model.CompanyTradeTitle</td>
+                                </tr>
+                                <tr>
+                                    <td style="color: #666;">Vergi Numarası</td>
+                                    <td>@Model.CompanyTaxNumber</td>
+                                    <td style="color: #666;">Meslek Grubu</td>
+                                    <td>@Model.CompanyProfessionGroup</td>
+                                </tr>
+                                <tr>
+                                    <td style="color: #666;">Firma Yetkilisi</td>
+                                    <td>@Model.CompanyAuthorized</td>
+                                    <td style="color: #666;">Menşei</td>
+                                    <td>@Model.CompanyLocation / @Model.Origin</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="iletisim-bilgileri" class="products-section" style="display: none;">
+        <div class="container">
+            <h1 class="section-title">İletişim Bilgileri</h1>
+            <div class="row mt-5">
+                <div class="col-md-4">
+                    <h3>Adres</h3><p><strong>@Model.CompanyName</strong><br />@Model.CompanyAdress</p>
+                </div>
+                <div class="col-md-4">
+                    <h3>Telefon</h3><p><strong>Tel :</strong> @Model.CompanyPhoneNumber<br /><strong>Fax :</strong> @Model.CompanyFaxNumber</p>
+                </div>
+                <div class="col-md-4">
+                    <h3>Sosyal Medya</h3>
+                    <div class="social-icons" style="display: flex; gap: 20px;">
+                        <a href="@Model.Lınkldn"><i class="fab fa-linkedin"></i></a>
+                        <a href="@Model.Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="@Model.Facebook"><i class="fab fa-facebook"></i></a>
+                        <a href="@Model.Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="@Model.Youtube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="companyChatBox" class="chatbox-container" style="display: none;">
+        <div class="chatbox-header">
+            <div class="d-flex align-items-center">
+                <img id="chatboxCompanyLogo" src="" alt="Logo" class="chatbox-logo me-2">
+                <h6 id="chatboxCompanyName" class="mb-0 fw-bold"></h6>
+            </div>
+            <button id="chatboxCloseBtn" class="btn-close"></button>
+        </div>
+        <div id="chatboxBody" class="chatbox-body">
+            <div class="text-center p-3">
+                <div class="spinner-border spinner-border-sm" role="status">
+                    <span class="visually-hidden">Yükleniyor...</span>
+                </div>
+            </div>
+        </div>
+        <div class="chatbox-footer">
+            <textarea id="chatboxInput" class="form-control" rows="1" placeholder="Mesaj yazın..."></textarea>
+            <button id="chatboxSendBtn" class="btn btn-dark ms-2"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
+    <script src="~/js/FirmaSayfası.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // --- DEĞİŞKENLER ---
+            var chatPollInterval = null;
+            var currentMessageCount = 0;
+            var notificationSound = new Audio('/sounds/notification.mp3'); // Ses dosyasının yolunu kontrol edin
+            var activeUserId = parseInt('@ViewBag.ActiveUserId');
+            var companyId = $("#followBtn").data("companyid");
+            var $followBtn = $("#followBtn");
+
+            // --- TAKİP İŞLEMLERİ ---
+            function checkFollowStatus() {
+                $.ajax({
+                    url: "/Company/CheckUserFollowingCompany",
+                    type: "POST",
+                    data: { companyId: companyId },
+                    success: function (response) {
+                        if (response && (response.status || response.Status)) {
+                            try {
+                                var responseData = response.response || response.Response;
+                                var isFollowing = responseData === "true" || responseData === true;
+                                updateFollowButton(isFollowing);
+                            } catch (e) { updateFollowButton(false); }
+                        } else { updateFollowButton(false); }
+                    },
+                    error: function () { updateFollowButton(false); }
+                });
+            }
+
+            function updateFollowButton(isFollowing) {
+                if (isFollowing) {
+                    $followBtn.removeClass("btn-light").addClass("btn-danger").prop('disabled', false).html('<i class="fas fa-times"></i> Takibi Bırak');
+                } else {
+                    $followBtn.removeClass("btn-danger").addClass("btn-light").prop('disabled', false).html('<i class="fas fa-link"></i> Takip Et');
+                }
+            }
+
+            checkFollowStatus();
+
+            $followBtn.click(function () {
+                var $btn = $(this);
+                var isFollowing = $btn.hasClass("btn-danger");
+                $btn.prop('disabled', true);
+
+                var url = isFollowing ? "/Company/UnfollowCompany" : "/Company/FollowCompany";
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    data: { companyId: companyId },
+                    success: function (response) {
+                        if (response && (response.status || response.Status)) {
+                            updateFollowButton(!isFollowing);
+                            Swal.fire({ icon: 'success', title: 'Başarılı', text: isFollowing ? 'Takipten çıktınız.' : 'Takip ediyorsunuz.', timer: 1500, showConfirmButton: false });
+                        } else {
+                             if (!isFollowing && (response.code === 409 || response.Code === 409)) {
+                                 updateFollowButton(true);
+                                 Swal.fire({ icon: 'info', title: 'Bilgi', text: 'Zaten takip ediyorsunuz.', timer: 2000, showConfirmButton: false });
+                             } else {
+                                 Swal.fire({ icon: 'error', title: 'Hata', text: 'İşlem başarısız.', confirmButtonColor: '#d33' });
+                                 updateFollowButton(isFollowing);
+                             }
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({ icon: 'error', title: 'Hata', text: 'Sunucu hatası.', confirmButtonColor: '#d33' });
+                        updateFollowButton(isFollowing);
+                    }
+                });
+            });
+
+            setInterval(function() { if (!$followBtn.is(':disabled')) checkFollowStatus(); }, 30000);
+
+            // --- CHATBOX MANTIĞI ---
+            var $chatBox = $("#companyChatBox");
+            var $chatBody = $("#chatboxBody");
+            var $chatInput = $("#chatboxInput");
+            var $chatSendBtn = $("#chatboxSendBtn");
+            var currentChatCompanyId = 0;
+
+            $("#openChatBtn").click(function() {
+                var cId = $(this).data("companyid");
+                var cName = $(this).data("companyname");
+                var cLogo = $(this).data("companylogo");
+
+                $("#chatboxCompanyName").text(cName);
+                $("#chatboxCompanyLogo").attr("src", cLogo);
+                currentChatCompanyId = cId;
+
+                $chatBox.css("display", "flex");
+                loadMessageHistory(cId, false);
+                markAsRead(cId);
+
+                if (chatPollInterval) clearInterval(chatPollInterval);
+                chatPollInterval = setInterval(function() {
+                    if (currentChatCompanyId > 0) loadMessageHistory(currentChatCompanyId, true);
+                }, 5000);
+            });
+
+            $("#chatboxCloseBtn").click(function() {
+                $chatBox.hide();
+                $chatBody.html("");
+                currentChatCompanyId = 0;
+                if (chatPollInterval) clearInterval(chatPollInterval);
+                currentMessageCount = 0;
+            });
+
+            $chatSendBtn.click(function() { sendMessage(); });
+            $chatInput.on('keypress', function(e) { if (e.which === 13 && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+            function sendMessage() {
+                var content = $chatInput.val().trim();
+                if (content === "" || currentChatCompanyId === 0) return;
+
+                $chatInput.prop("disabled", true);
+                $chatSendBtn.prop("disabled", true);
+
+                var sentMessageHtml = `<div class="chat-message message-sent"><div class="message-bubble bubble-sent">${escapeHtml(content).replace(/\n/g, '<br>')}</div></div>`;
+                $chatBody.append(sentMessageHtml);
+                scrollToBottom();
+                $chatInput.val("");
+
+                $.ajax({
+                    url: "/Company/SendMessage",
+                    type: "POST",
+                    data: { receiverId: currentChatCompanyId, content: content },
+                    success: function(res) {
+                        if (res && (res.status || res.Status)) {
+                            currentMessageCount++;
+                        } else {
+                            Swal.fire('Hata', 'Mesaj gönderilemedi.', 'error');
+                            $chatBody.find(".message-sent").last().remove();
+                        }
+                    },
+                    error: function() {
+                        Swal.fire('Hata', 'Sunucu hatası.', 'error');
+                        $chatBody.find(".message-sent").last().remove();
+                    },
+                    complete: function() {
+                        $chatInput.prop("disabled", false).focus();
+                        $chatSendBtn.prop("disabled", false);
+                    }
+                });
+            }
+
+            // --- MESAJ YÜKLEME VE ÜRÜN KARTI PARSE ETME ---
+            function loadMessageHistory(companyId, isRefresh = false) {
+                if (!isRefresh) $chatBody.html('<div class="text-center p-3"><div class="spinner-border spinner-border-sm"></div></div>');
+
+                $.ajax({
+                    url: "/Company/GetMessages",
+                    type: "POST",
+                    data: { companyId: companyId },
+                    success: function(res) {
+                        if (res && (res.status || res.Status) && res.response) {
+                            try {
+                                var messages = JSON.parse(res.response);
+
+                                if (isRefresh && messages.length > currentMessageCount) {
+                                    if (messages[messages.length - 1].SenderId !== activeUserId) {
+                                        notificationSound.play().catch(e => {});
+                                    }
+                                    scrollToBottom();
+                                }
+
+                                if (currentMessageCount !== messages.length) {
+                                    $chatBody.html("");
+                                    currentMessageCount = messages.length;
+
+                                    if (messages.length === 0) {
+                                        $chatBody.html('<div class="text-center text-muted p-3">Görüşme Geçmişi Yok</div>');
+                                        return;
+                                    }
+
+                                    messages.forEach(function(msg) {
+                                        var isSent = msg.SenderId === activeUserId;
+                                        var msgClass = isSent ? "message-sent" : "message-received";
+                                        var bubClass = isSent ? "bubble-sent" : "bubble-received";
+
+                                        var content = msg.Content || "";
+                                        var productMatch = content.match(/^\[PRODUCT:(\d+)\]$/);
+                                        var contentHtml = "";
+
+                                        if (productMatch) {
+                                            var pid = productMatch[1];
+                                            var loaderId = "loader_" + pid + "_" + Math.floor(Math.random() * 10000);
+                                            contentHtml = `<div id="${loaderId}" class="popup-loader"><div class="spinner-border spinner-border-sm"></div><span>Ürün...</span></div>`;
+                                            loadPopupProductCard(pid, loaderId);
+                                        } else {
+                                            contentHtml = escapeHtml(content).replace(/\n/g, '<br>');
+                                        }
+
+                                        var html = `<div class="chat-message ${msgClass}"><div class="message-bubble ${bubClass}" style="${productMatch ? 'padding:0;background:transparent;border:none;' : ''}">${contentHtml}</div></div>`;
+                                        $chatBody.append(html);
+                                    });
+                                    scrollToBottom();
+                                }
+                            } catch (e) { if (!isRefresh) $chatBody.html('<div class="text-danger p-3">Hata oluştu.</div>'); }
+                        } else { if (!isRefresh) $chatBody.html('<div class="text-center text-muted p-3">Görüşme Geçmişi Yok</div>'); currentMessageCount = 0; }
+                    }
+                });
+            }
+
+            // Ürün Kartı Yükleyici (Pop-up için)
+            function loadPopupProductCard(productId, loaderId) {
+                $.ajax({
+                    url: '/ProductDetail/Index/' + productId,
+                    method: 'GET',
+                    success: function(html) {
+                        var $html = $(html);
+                        var pName = $html.find('h1.product-title').first().text().trim() || 'Ürün';
+                        var cName = $html.find('.brand-link').first().text().trim() || 'Firma';
+                        var pImg = $html.find('.main-image-container img').first().attr('src') || $html.find('.thumbnail').first().attr('src') || '/images/default-product.png';
+
+                        var cardHtml = `
+                            <a href="/ProductDetail/Index/${productId}" target="_blank" style="text-decoration:none;">
+                                <div class="popup-product-card">
+                                    <img src="${pImg}" class="popup-product-img" alt="Ürün" onerror="this.src='/images/default-product.png'">
+                                    <div class="popup-product-info">
+                                        <div class="popup-product-title">${escapeHtml(pName)}</div>
+                                        <div class="popup-product-brand"><i class="fas fa-store me-1"></i> ${escapeHtml(cName)}</div>
+                                    </div>
+                                </div>
+                            </a>`;
+                        $('#' + loaderId).parent().html(cardHtml);
+                        scrollToBottom();
+                    },
+                    error: function() { $('#' + loaderId).html('<small class="text-danger">Ürün yüklenemedi.</small>'); }
+                });
+            }
+
+            function markAsRead(companyId) {
+                $.ajax({ url: "/Company/MarkMessagesAsRead", type: "POST", data: { senderId: companyId } });
+            }
+
+            function scrollToBottom() {
+                $chatBody.scrollTop($chatBody[0].scrollHeight);
+                setTimeout(() => $chatBody.scrollTop($chatBody[0].scrollHeight), 200);
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                return text.replace(/[&<>"']/g, function (m) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+                });
+            }
+
+            // --- FİLTRELEME ---
+            var selectedFilters = { brands: [], properties: {}, searchText: '' };
+            function initializeFilters() {
+                var brands = new Set();
+                var propsMap = {};
+                $('.product-item').each(function() {
+                    var b = $(this).data('product-brand');
+                    if (b) brands.add(b);
+                    var pNames = $(this).data('property-names');
+                    var pVals = $(this).data('property-values');
+                    if (pNames && pVals) {
+                        var names = pNames.split(','), values = pVals.split(',');
+                        for (var i=0; i<names.length; i++) {
+                            var n = names[i].trim(), v = values[i].trim();
+                            if (n && v) { if (!propsMap[n]) propsMap[n] = new Set(); propsMap[n].add(v); }
+                        }
+                    }
+                });
+
+                var bContainer = $('#brandFilterOptions'); bContainer.empty();
+                if (brands.size === 0) bContainer.html('<div class="text-muted small px-2">Yok</div>');
+                else Array.from(brands).sort().forEach((b, i) => bContainer.append(`<div class="filter-option"><input type="checkbox" id="brand_${i}" class="brand-filter" value="${b}"><label for="brand_${i}" style="text-transform: capitalize;">${b}</label></div>`));
+
+                var pContainer = $('#propertyFilterOptions'); pContainer.empty();
+                if (Object.keys(propsMap).length === 0) pContainer.html('<div class="text-muted small px-2">Yok</div>');
+                else Object.keys(propsMap).sort().forEach(pN => {
+                    var html = `<div class="filter-subsection mb-2"><div class="fw-bold small px-2 py-1" style="text-transform: capitalize;font-size:12px;">${pN}</div>`;
+                    Array.from(propsMap[pN]).sort().forEach((pV, i) => html += `<div class="filter-option"><input type="checkbox" id="prop_${pN.replace(/\W/g,'_')}_${i}" class="property-filter" data-property-name="${pN}" value="${pV}"><label for="prop_${pN.replace(/\W/g,'_')}_${i}" style="text-transform: capitalize;font-size:11px;">${pV}</label></div>`);
+                    pContainer.append(html + '</div>');
+                });
+            }
+
+            function applyFilters() {
+                var count = 0;
+                $('.product-item').each(function() {
+                    var $t = $(this), pN = $t.data('product-name')||'', pD = $t.data('product-desc')||'', pB = $t.data('product-brand')||'', propN = $t.data('property-names')||'', propV = $t.data('property-values')||'';
+                    var matchS = true, matchB = true, matchP = true;
+
+                    if (selectedFilters.searchText) {
+                        var s = selectedFilters.searchText.toLowerCase();
+                        matchS = pN.includes(s) || pD.includes(s) || propN.includes(s) || propV.includes(s);
+                    }
+                    if (selectedFilters.brands.length > 0) matchB = selectedFilters.brands.includes(pB);
+                    if (Object.keys(selectedFilters.properties).length > 0) {
+                        matchP = true;
+                        for (var k in selectedFilters.properties) {
+                            if (selectedFilters.properties[k].length > 0) {
+                                var gMatch = false, names = propN.split(','), values = propV.split(',');
+                                for (var i=0; i<names.length; i++) if (names[i].trim() === k && selectedFilters.properties[k].includes(values[i].trim())) { gMatch = true; break; }
+                                if (!gMatch) { matchP = false; break; }
+                            }
+                        }
+                    }
+
+                    if (matchS && matchB && matchP) { $t.show(); count++; } else $t.hide();
+                });
+                $('.product-count').text('(' + count + ' ürün)');
+                count === 0 ? ($('#noProductsMessage').show(), $('#productsContainer').hide()) : ($('#noProductsMessage').hide(), $('#productsContainer').show());
+                updateChips();
+            }
+
+            function updateChips() {
+                var $c = $('#selectedFiltersContainer').empty(), has = false;
+                if (selectedFilters.searchText) { has=true; $c.append(`<span class="filter-chip" data-type="search">Arama: "${selectedFilters.searchText}" <i class="fas fa-times ms-2"></i></span>`); }
+                selectedFilters.brands.forEach(b => { has=true; $c.append(`<span class="filter-chip" data-type="brand" data-val="${b}">${b} <i class="fas fa-times ms-2"></i></span>`); });
+                for (var k in selectedFilters.properties) selectedFilters.properties[k].forEach(v => { has=true; $c.append(`<span class="filter-chip" data-type="prop" data-name="${k}" data-val="${v}">${k}: ${v} <i class="fas fa-times ms-2"></i></span>`); });
+                has ? ($('#selectedFiltersRow').show(), $('#clearFiltersBtn').show()) : ($('#selectedFiltersRow').hide(), $('#clearFiltersBtn').hide());
+            }
+
+            $('#productSearchInput').on('input', function() { selectedFilters.searchText = $(this).val().trim(); applyFilters(); });
+            $(document).on('change', '.brand-filter', function() { var v=$(this).val(); $(this).is(':checked') ? selectedFilters.brands.push(v) : selectedFilters.brands = selectedFilters.brands.filter(x=>x!==v); applyFilters(); });
+            $(document).on('change', '.property-filter', function() { var n=$(this).data('property-name'), v=$(this).val(); if(!selectedFilters.properties[n]) selectedFilters.properties[n]=[]; $(this).is(':checked') ? selectedFilters.properties[n].push(v) : selectedFilters.properties[n] = selectedFilters.properties[n].filter(x=>x!==v); if(selectedFilters.properties[n].length===0) delete selectedFilters.properties[n]; applyFilters(); });
+
+            $(document).on('click', '.filter-chip i', function() {
+                var $chip = $(this).closest('.filter-chip'), type = $chip.data('type');
+                if (type === 'search') { selectedFilters.searchText = ''; $('#productSearchInput').val(''); }
+                else if (type === 'brand') { var v = $chip.data('val'); selectedFilters.brands = selectedFilters.brands.filter(x=>x!==v); $(`.brand-filter[value="${v}"]`).prop('checked', false); }
+                else if (type === 'prop') { var n = $chip.data('name'), v = $chip.data('val'); selectedFilters.properties[n] = selectedFilters.properties[n].filter(x=>x!==v); if(selectedFilters.properties[n].length===0) delete selectedFilters.properties[n]; $(`.property-filter[data-property-name="${n}"][value="${v}"]`).prop('checked', false); }
+                applyFilters();
+            });
+
+            $('#clearFiltersBtn').click(function() { selectedFilters={brands:[], properties:{}, searchText:''}; $('#productSearchInput').val(''); $('input[type=checkbox]').prop('checked', false); applyFilters(); });
+            initializeFilters();
+        });
+    </script>
+</body>
+</html>

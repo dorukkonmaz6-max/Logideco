@@ -1,0 +1,353 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminPanelSideBar.cshtml";
+}
+<head>
+    <meta charset="UTF-8" />
+    <title>Hero Bölümü</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="~/css/Aslidelist.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+    <style>
+        .swal2-popup {
+            background: #ffff !important;
+            color: #333 !important;
+        }
+
+        .swal2-title, .swal2-icon {
+            color: #ff4d00 !important;
+        }
+
+        .swal2-styled.swal2-confirm {
+            background-color: #ff4d00 !important;
+        }
+
+        .swal2-styled.swal2-cancel {
+            background-color: #ffb8a5 !important;
+        }
+
+        .content-preview {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 12px;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+        }
+
+            .content-preview::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: url('data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%239C27B0" fill-opacity="0.03"><circle cx="30" cy="30" r="4"/></g></g></svg>') repeat;
+                opacity: 0.5;
+                z-index: 0;
+            }
+
+        .preview-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .edit-form {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .btn-save {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            transition: all .3s;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+
+            .btn-save:hover {
+                background: linear-gradient(45deg, #218838, #1c7c64);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+                color: white;
+            }
+
+        .char-counter {
+            font-size: .8rem;
+            color: #6c757d;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+        }
+
+        .form-control:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 .2rem rgba(40,167,69,.15);
+        }
+
+        .preview-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            line-height: 1.3;
+            margin-bottom: 2rem;
+        }
+
+        .preview-button {
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all .3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+            .preview-button:hover {
+                background: #333;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(0,0,0,.2);
+                color: white;
+            }
+    </style>
+</head>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-1">Anasayfa &gt; Üye Ol</h4>
+            <small class="text-muted">Ana sayfa hero bölümündeki metinleri buradan düzenleyebilirsiniz</small>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-success px-3 py-2">
+                <i class="fas fa-check me-1"></i> Aktif
+            </span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="row g-0">
+
+                        <div class="col-lg-7">
+                            <div class="p-4">
+                                <h6 class="text-muted mb-3"><i class="fas fa-eye me-2"></i>Mevcut Görünüm</h6>
+                                <div class="content-preview">
+                                    <div class="preview-content">
+                                        <h1 class="preview-title" id="previewMainTitle">
+                                            Hemen üye olun 10.000 üzeri firma ile iletişime geçme fırsatı yakalayın
+                                        </h1>
+                                        <a href="#" class="preview-button" id="previewButton" target="_blank" rel="noopener noreferrer">
+                                            <span id="previewButtonText">Şimdi üye ol</span>
+                                            <i class="fas fa-arrow-right ms-2"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5 bg-light">
+                            <div class="p-4">
+                                <h6 class="text-muted mb-4"><i class="fas fa-edit me-2"></i>İçeriği Düzenle</h6>
+                                <form class="edit-form" id="heroForm" novalidate>
+                                    <div class="mb-4">
+                                        <label for="mainTitle" class="form-label fw-semibold">Ana Başlık <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="mainTitle" rows="4" placeholder="Ana başlık metnini buraya yazın..." maxlength="200" required></textarea>
+                                        <div class="invalid-feedback">Ana Başlık zorunludur.</div>
+                                        <div class="char-counter mt-2"><span id="mainTitleCount">0</span>/200 karakter</div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="buttonText" class="form-label fw-semibold">Buton Metni <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="buttonText" placeholder="Buton üzerinde görünecek metin" maxlength="50" required />
+                                        <div class="invalid-feedback">Buton Metni zorunludur.</div>
+                                        <div class="char-counter mt-2"><span id="buttonTextCount">0</span>/50 karakter</div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="buttonUrl" class="form-label fw-semibold">Buton Bağlantısı <span class="text-danger">*</span></label>
+                                        <input type="url" class="form-control" id="buttonUrl" placeholder="https://example.com/register" required />
+                                        <div class="invalid-feedback">Geçerli bir URL giriniz (https:// ile başlayın).</div>
+                                        <small class="text-muted mt-1 d-block">Butona tıklandığında yönlendirilecek sayfa</small>
+                                    </div>
+                                    <button class="btn btn-save w-100" id="btnSave">
+                                        <i class="fas fa-save me-2"></i>Değişiklikleri Kaydet
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>
+                                Son güncelleme: <strong>@DateTime.Now.ToString("dd.MM.yyyy HH:mm")</strong>
+                            </small>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <small class="text-muted">
+                                <i class="fas fa-user me-1"></i>
+                                Güncelleyen: <strong>Admin User</strong>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+        var heroId = 0;
+
+
+        const urlRegex = /^(https?:\/\/)[^\s/$.?#].[^\s]*$/i;
+
+ 
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("GetAllHeroContents", "BecomeMember")',
+            contentType: "application/json",
+            success: function (res) {
+                if ((res.status || res.Status) && res.response) {
+                    try {
+                        var dataList = typeof res.response === 'string' ? JSON.parse(res.response) : res.response;
+                        if (Array.isArray(dataList) && dataList.length > 0) {
+                            var hero = dataList[0];
+                            heroId = hero.Id;
+                            $('#mainTitle').val(hero.Maintitle || '');
+                            $('#buttonText').val(hero.Buttontext || '');
+                            $('#buttonUrl').val(hero.Buttonurl || '');
+                         
+                            $('#mainTitle').trigger('input');
+                            $('#buttonText').trigger('input');
+                            $('#buttonUrl').trigger('input');
+                        }
+                    } catch (e) {
+                        Swal.fire({ icon: 'error', title: 'Hata', text: 'Gelen veri çözümlenemedi.', confirmButtonText: 'Tamam' });
+                    }
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Hata', text: 'Hero içerik verisi getirilemedi.', confirmButtonText: 'Tamam' });
+                }
+            },
+            error: function () {
+                Swal.fire({ icon: 'error', title: 'Hata', text: 'Sunucu ile bağlantı kurulamadı.', confirmButtonText: 'Tamam' });
+            }
+        });
+
+   
+        $('#mainTitle').on('input', function () {
+            const text = ($(this).val() || '');
+            $('#mainTitleCount').text(text.length);
+            $('#previewMainTitle').text(text.trim() || 'Hemen üye olun 10.000 üzeri firma ile iletişime geçme fırsatı yakalayın');
+            $(this).removeClass('is-invalid');
+        });
+        $('#buttonText').on('input', function () {
+            const text = ($(this).val() || '');
+            $('#buttonTextCount').text(text.length);
+            $('#previewButtonText').text(text.trim() || 'Şimdi üye ol');
+            $(this).removeClass('is-invalid');
+        });
+        $('#buttonUrl').on('input', function () {
+            const url = ($(this).val() || '').trim();
+            $('#previewButton').attr('href', url || '#');
+           
+            if (urlRegex.test(url)) { $(this).removeClass('is-invalid'); }
+        });
+
+      
+        $('#btnSave').off('click').on('click', function (e) {
+            e.preventDefault();
+
+            if (heroId <= 0) {
+                Swal.fire({ icon: 'error', title: 'Hata', text: "Hero içeriğin ID'si alınamadı. Lütfen sayfayı yenileyip tekrar deneyin.", confirmButtonText: 'Tamam' });
+                return;
+            }
+
+          
+            const mainTitle  = ($('#mainTitle').val() || '').trim();
+            const buttonText = ($('#buttonText').val() || '').trim();
+            const buttonUrl  = ($('#buttonUrl').val() || '').trim();
+
+           
+            const errors = [];
+            if (!mainTitle)  errors.push('Ana Başlık zorunlu.');
+            if (!buttonText) errors.push('Buton Metni zorunlu.');
+            if (!buttonUrl)  errors.push('Buton URL zorunlu.');
+            if (mainTitle.length > 200)  errors.push('Ana Başlık en fazla 200 karakter olmalı.');
+            if (buttonText.length > 50)  errors.push('Buton Metni en fazla 50 karakter olmalı.');
+            if (buttonUrl && !urlRegex.test(buttonUrl)) errors.push('Buton URL geçerli bir adres olmalı. (https:// ile başlayın)');
+
+          
+            ['#mainTitle', '#buttonText', '#buttonUrl'].forEach(sel => $(sel).removeClass('is-invalid'));
+            if (!mainTitle || mainTitle.length > 200) $('#mainTitle').addClass('is-invalid');
+            if (!buttonText || buttonText.length > 50) $('#buttonText').addClass('is-invalid');
+            if (!buttonUrl || !urlRegex.test(buttonUrl)) $('#buttonUrl').addClass('is-invalid');
+
+            if (errors.length > 0) {
+                Swal.fire({
+                    icon: 'error', title: 'Eksik / Hatalı Alanlar',
+                    html: '<ul style="text-align:left;margin:0;">' + errors.map(e => `<li>${e}</li>`).join('') + '</ul>',
+                    confirmButtonText: 'Tamam'
+                });
+                return;
+            }
+
+            const parameters = [
+                { Key: "_id",         Value: heroId.toString() },
+                { Key: "_maintitle",  Value: mainTitle },
+                { Key: "_buttontext", Value: buttonText },
+                { Key: "_buttonurl",  Value: buttonUrl }
+            ];
+
+            const $btn = $(this);
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Kaydediliyor...');
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("UpdateHeroContentById", "BecomeMember")',
+                data: JSON.stringify(parameters),
+                contentType: "application/json",
+                success: function (response) {
+                    const ok = response?.status === true || response?.Status === true;
+                    if (ok) {
+                        Swal.fire({ icon: 'success', title: 'Başarılı', text: 'İçerik başarıyla güncellendi.', confirmButtonText: 'Tamam' });
+                    } else {
+                        const msg = response?.message || response?.Message || 'Güncelleme başarısız.';
+                        Swal.fire({ icon: 'error', title: 'Hata', text: msg, confirmButtonText: 'Tamam' });
+                    }
+                },
+                error: function () {
+                    Swal.fire({ icon: 'error', title: 'Hata', text: 'Sunucuya bağlanırken hata oluştu.', confirmButtonText: 'Tamam' });
+                },
+                complete: function () {
+                    $btn.prop('disabled', false).html('<i class="fas fa-save me-2"></i>Değişiklikleri Kaydet');
+                }
+            });
+        });
+    });
+</script>
